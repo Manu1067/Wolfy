@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# builds
+frontend/dist/
+backend/target/
+mcp-adapter/dist/
+ai-service/dist/
+
+# environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and OS
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# logs
+*.log
