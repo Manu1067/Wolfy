@@ -22,7 +22,7 @@ UPDATE colleges SET submitted_at = created_at WHERE submitted_at IS NULL;
 ALTER TABLE colleges ADD CONSTRAINT chk_colleges_onboarding_status
     CHECK (onboarding_status IN ('PENDING_REVIEW', 'VERIFIED', 'REJECTED', 'NEEDS_MORE_INFORMATION', 'SUSPENDED'));
 
-ALTER TABLE colleges ADD CONSTRAINT uq_colleges_email_domain UNIQUE (official_email_domain);
+CREATE INDEX IF NOT EXISTS idx_colleges_official_email_domain ON colleges (official_email_domain);
 
 CREATE TABLE IF NOT EXISTS college_verification_history (
     id UUID PRIMARY KEY,

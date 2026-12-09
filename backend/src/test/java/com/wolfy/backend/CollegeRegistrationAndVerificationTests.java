@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -97,7 +98,7 @@ class CollegeRegistrationAndVerificationTests {
 
         String collegeId = objectMapper.readTree(createdResult.getResponse().getContentAsString()).get("id").asText();
 
-        // 3. Duplicate prevention: same rep cannot submit another college; different rep cannot reuse domain, code, or name+city
+        // 3. Duplicate prevention: same rep cannot submit another college; duplicate campus code or exact same campus is rejected
         mockMvc.perform(post("/api/v1/colleges/register")
                         .header("Authorization", "Bearer " + repToken)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -111,13 +112,6 @@ class CollegeRegistrationAndVerificationTests {
                         .content(objectMapper.writeValueAsString(buildCollegePayload("Beta College", campusCode, "beta-" + suffix.toLowerCase() + ".edu", "Erode", "Tamil Nadu"))))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error").value("CAMPUS_CODE_ALREADY_EXISTS"));
-
-        mockMvc.perform(post("/api/v1/colleges/register")
-                        .header("Authorization", "Bearer " + otherRepToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(buildCollegePayload("Beta College", "BETA-" + suffix, domain, "Erode", "Tamil Nadu"))))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("COLLEGE_DOMAIN_ALREADY_EXISTS"));
 
         mockMvc.perform(post("/api/v1/colleges/register")
                         .header("Authorization", "Bearer " + otherRepToken)
@@ -255,6 +249,115 @@ class CollegeRegistrationAndVerificationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statistics.verified").isNumber())
                 .andExpect(jsonPath("$.colleges[0].campusCode").value(campusCode));
+    }
+
+    @Test
+    void sharedEmailDomainCampusesCoexistWithStrictAdminAndStudentIsolation() throws Exception {
+        String bhopalAdminToken = createAndLoginUser("bhopal.admin." + UUID.randomUUID() + "@iiib.ac.in", "Bhopal Admin", UserRole.COLLEGE_ADMIN);
+        String bangaloreAdminToken = createAndLoginUser("blr.admin." + UUID.randomUUID() + "@iiib.ac.in", "Bangalore Admin", UserRole.COLLEGE_ADMIN);
+        String secondCampusAdminToken = createAndLoginUser("north.admin." + UUID.randomUUID() + "@iiib.ac.in", "Bhopal North Admin", UserRole.COLLEGE_ADMIN);
+        String platformAdminToken = createAndLoginUser("padmin2." + UUID.randomUUID() + "@wolfy.local", "Wolfy Approver", UserRole.PLATFORM_ADMIN);
+
+        // Two distinct colleges sharing the exact same official email domain iiib.ac.in
+        MvcResult bhopalReg = mockMvc.perform(post("/api/v1/colleges/register")
+                        .header("Authorization", "Bearer " + bhopalAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(buildCollegePayload(
+                                "Indian Institute Of Bhopal", "IIIT-BHOPAL", "iiib.ac.in", "Bhopal", "Madhya Pradesh"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.officialEmailDomain").value("iiib.ac.in"))
+                .andExpect(jsonPath("$.registrationStatus").value("PENDING_REVIEW"))
+                .andExpect(jsonPath("$.serviceabilityStatus").value("UNSERVICED"))
+                .andReturn();
+
+        MvcResult bangaloreReg = mockMvc.perform(post("/api/v1/colleges/register")
+                        .header("Authorization", "Bearer " + bangaloreAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(buildCollegePayload(
+                                "Indian Institute Of Bangalore", "IIIT-BANGALORE", "iiib.ac.in", "Bangalore", "Karnataka"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.officialEmailDomain").value("iiib.ac.in"))
+                .andExpect(jsonPath("$.registrationStatus").value("PENDING_REVIEW"))
+                .andExpect(jsonPath("$.serviceabilityStatus").value("UNSERVICED"))
+                .andReturn();
+
+        UUID bhopalId = UUID.fromString(objectMapper.readTree(bhopalReg.getResponse().getContentAsString()).get("id").asText());
+        UUID bangaloreId = UUID.fromString(objectMapper.readTree(bangaloreReg.getResponse().getContentAsString()).get("id").asText());
+
+        // Same campus code must still be rejected
+        mockMvc.perform(post("/api/v1/colleges/register")
+                        .header("Authorization", "Bearer " + secondCampusAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(buildCollegePayload(
+                                "Indian Institute Of Bhopal North", "IIIT-BHOPAL", "iiib.ac.in", "Bhopal", "Madhya Pradesh"))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("CAMPUS_CODE_ALREADY_EXISTS"));
+
+        // Exact duplicate campus (same name + city + deliveryPoint) must be rejected
+        mockMvc.perform(post("/api/v1/colleges/register")
+                        .header("Authorization", "Bearer " + secondCampusAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(buildCollegePayload(
+                                "Indian Institute Of Bhopal", "IIIT-BHOPAL-DUP", "iiib.ac.in", "Bhopal", "Madhya Pradesh"))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("COLLEGE_ALREADY_EXISTS"));
+
+        // Another legitimate campus in the same city with a distinct delivery point & campus code succeeds
+        Map<String, Object> northCampusPayload = buildCollegePayload(
+                "Indian Institute Of Bhopal", "IIIT-BHOPAL-NORTH", "iiib.ac.in", "Bhopal", "Madhya Pradesh");
+        northCampusPayload.put("deliveryPoint", "North Hostel Gate");
+        mockMvc.perform(post("/api/v1/colleges/register")
+                        .header("Authorization", "Bearer " + secondCampusAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(northCampusPayload)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.campusCode").value("IIIT-BHOPAL-NORTH"));
+
+        // Student with @iiib.ac.in enrolled explicitly in Indian Institute Of Bhopal
+        MvcResult studentReg = mockMvc.perform(post("/api/v1/auth/register/student")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Megha Sharma",
+                                "email", "megha." + UUID.randomUUID() + "@iiib.ac.in",
+                                "password", "WolfySecure123!",
+                                "collegeId", bhopalId,
+                                "studentIdCode", "IIIB-2026-042",
+                                "phoneNumber", "+91 9811223344"
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.college.id").value(bhopalId.toString()))
+                .andReturn();
+        UUID bhopalStudentId = UUID.fromString(objectMapper.readTree(studentReg.getResponse().getContentAsString())
+                .get("user").get("id").asText());
+
+        // Cross-college isolation: Bangalore admin cannot view Bhopal college or verify Bhopal's @iiib.ac.in student
+        mockMvc.perform(get("/api/v1/college-admin/colleges/" + bhopalId)
+                        .header("Authorization", "Bearer " + bangaloreAdminToken))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/v1/college-admin/colleges/" + bangaloreId + "/students/" + bhopalStudentId + "/verification")
+                        .header("Authorization", "Bearer " + bangaloreAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("collegeVerified", true))))
+                .andExpect(status().isForbidden());
+
+        // Bhopal admin CAN verify their own enrolled student
+        mockMvc.perform(patch("/api/v1/college-admin/colleges/" + bhopalId + "/students/" + bhopalStudentId + "/verification")
+                        .header("Authorization", "Bearer " + bhopalAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("collegeVerified", true))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.collegeVerified").value(true))
+                .andExpect(jsonPath("$.college.id").value(bhopalId.toString()));
+
+        // Platform admin approves Bhopal -> VERIFIED, while Swiggy serviceability remains UNSERVICED
+        mockMvc.perform(post("/api/v1/admin/colleges/" + bhopalId + "/approve")
+                        .header("Authorization", "Bearer " + platformAdminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("comments", "Verified Bhopal campus"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registrationStatus").value("VERIFIED"))
+                .andExpect(jsonPath("$.serviceabilityStatus").value("UNSERVICED"));
     }
 
     private Map<String, Object> buildCollegePayload(

@@ -51,7 +51,7 @@ public class College {
     @Column(name = "delivery_point", length = 200)
     private String deliveryPoint;
 
-    @Column(name = "official_email_domain", unique = true, length = 120)
+    @Column(name = "official_email_domain", length = 120)
     private String officialEmailDomain;
 
     @Column(name = "contact_email", length = 254)

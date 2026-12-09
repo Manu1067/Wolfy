@@ -54,8 +54,9 @@ public class CollegeRegistrationService {
         String domain = normalizeDomain(request.officialEmailDomain());
         String collegeName = request.collegeName().trim();
         String city = request.city().trim();
+        String deliveryPoint = request.deliveryPoint().trim();
 
-        validateDuplicateCollege(null, campusCode, domain, collegeName, city);
+        validateDuplicateCollege(null, campusCode, collegeName, city, deliveryPoint);
 
         College college = new College();
         college.setName(collegeName);
@@ -117,8 +118,9 @@ public class CollegeRegistrationService {
         String domain = normalizeDomain(request.officialEmailDomain());
         String collegeName = request.collegeName().trim();
         String city = request.city().trim();
+        String deliveryPoint = request.deliveryPoint().trim();
 
-        validateDuplicateCollege(null, campusCode, domain, collegeName, city);
+        validateDuplicateCollege(null, campusCode, collegeName, city, deliveryPoint);
 
         College college = new College();
         college.setName(collegeName);
@@ -196,7 +198,8 @@ public class CollegeRegistrationService {
         String domain = normalizeDomain(request.officialEmailDomain());
         String collegeName = request.collegeName().trim();
         String city = request.city().trim();
-        validateDuplicateCollege(college.getId(), null, domain, collegeName, city);
+        String deliveryPoint = request.deliveryPoint().trim();
+        validateDuplicateCollege(college.getId(), null, collegeName, city, deliveryPoint);
 
         CollegeOnboardingStatus previousStatus = college.getOnboardingStatus();
 
@@ -425,31 +428,25 @@ public class CollegeRegistrationService {
     private void validateDuplicateCollege(
             UUID excludingCollegeId,
             String campusCode,
-            String officialEmailDomain,
             String collegeName,
-            String city) {
+            String city,
+            String deliveryPoint) {
 
         if (campusCode != null && excludingCollegeId == null && collegeRepository.existsByCampusCodeIgnoreCase(campusCode)) {
             throw new ApiException(HttpStatus.CONFLICT, "CAMPUS_CODE_ALREADY_EXISTS",
                     "A college with this campus code is already registered");
         }
 
-        if (officialEmailDomain != null) {
-            boolean domainExists = excludingCollegeId == null
-                    ? collegeRepository.existsByOfficialEmailDomainIgnoreCase(officialEmailDomain)
-                    : collegeRepository.existsByOfficialEmailDomainIgnoreCaseAndIdNot(officialEmailDomain, excludingCollegeId);
-            if (domainExists) {
-                throw new ApiException(HttpStatus.CONFLICT, "COLLEGE_DOMAIN_ALREADY_EXISTS",
-                        "A college with this official email domain is already registered");
-            }
-        }
-
-        boolean nameCityExists = excludingCollegeId == null
-                ? collegeRepository.existsByNameIgnoreCaseAndCityIgnoreCase(collegeName, city)
-                : collegeRepository.existsByNameIgnoreCaseAndCityIgnoreCaseAndIdNot(collegeName, city, excludingCollegeId);
-        if (nameCityExists) {
+        // Multiple campuses/colleges may share an official email domain (e.g., iiib.ac.in),
+        // and multi-campus universities in the same city with distinct campus codes and delivery points may coexist.
+        boolean exactCampusExists = excludingCollegeId == null
+                ? collegeRepository.existsByNameIgnoreCaseAndCityIgnoreCaseAndDeliveryPointIgnoreCase(
+                        collegeName, city, deliveryPoint)
+                : collegeRepository.existsByNameIgnoreCaseAndCityIgnoreCaseAndDeliveryPointIgnoreCaseAndIdNot(
+                        collegeName, city, deliveryPoint, excludingCollegeId);
+        if (exactCampusExists) {
             throw new ApiException(HttpStatus.CONFLICT, "COLLEGE_ALREADY_EXISTS",
-                    "A college with this name and city is already registered with Wolfy");
+                    "A college campus with this name, city, and delivery point is already registered with Wolfy");
         }
     }
 
