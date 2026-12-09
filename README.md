@@ -1,6 +1,6 @@
-# WOLFY – Swiggy Campus Connect
+# WOLFY
 
-WOLFY is a campus-first food ordering and scheduled delivery platform. This monorepo provides the initial application skeleton only.
+WOLFY is a college-connected scheduled food delivery platform. This monorepo hosts the React frontend, Spring Boot backend, MCP adapter, and Gemini AI service.
 
 ## Structure
 

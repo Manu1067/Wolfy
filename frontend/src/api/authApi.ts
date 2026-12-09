@@ -1,0 +1,215 @@
+import type {
+  AccountStatus,
+  ActionMessageResponse,
+  ApiErrorPayload,
+  AuthTokenResponse,
+  CollegeAdminDashboardResponse,
+  CollegeOnboardingStatus,
+  CollegeServiceabilityStatus,
+  CollegeSummary,
+  PlatformDashboardResponse,
+  RegistrationResponse,
+  SessionView,
+  UserProfile,
+} from '../types/auth'
+
+const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:8080'
+
+export class ApiRequestError extends Error {
+  status: number
+  errorCode: string
+  fields: Record<string, string>
+
+  constructor(status: number, errorCode: string, message: string, fields: Record<string, string> = {}) {
+    super(message)
+    this.status = status
+    this.errorCode = errorCode
+    this.fields = fields
+  }
+}
+
+async function requestJson<T>(path: string, init: RequestInit = {}, accessToken?: string | null): Promise<T> {
+  const headers = new Headers(init.headers)
+  if (!headers.has('Content-Type') && init.body) {
+    headers.set('Content-Type', 'application/json')
+  }
+  if (accessToken) {
+    headers.set('Authorization', `Bearer ${accessToken}`)
+  }
+
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE}${path}`, { ...init, headers })
+  } catch {
+    throw new ApiRequestError(0, 'NETWORK_ERROR', 'Unable to reach Wolfy backend server. Verify the API is running.')
+  }
+
+  const text = await response.text()
+  const payload = text ? (JSON.parse(text) as ApiErrorPayload & T) : ({} as ApiErrorPayload & T)
+
+  if (!response.ok) {
+    throw new ApiRequestError(
+      response.status,
+      payload.error ?? 'REQUEST_FAILED',
+      payload.message ?? 'Request failed',
+      payload.fields ?? {},
+    )
+  }
+
+  return payload as T
+}
+
+export function fetchPublicColleges(): Promise<CollegeSummary[]> {
+  return requestJson<CollegeSummary[]>('/api/v1/public/colleges')
+}
+
+export function registerStudent(body: {
+  fullName: string
+  email: string
+  password: string
+  collegeId: string
+  studentIdCode: string
+  phoneNumber: string
+}): Promise<RegistrationResponse> {
+  return requestJson<RegistrationResponse>('/api/v1/auth/register/student', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+}
+
+export function registerCollegeAdmin(body: {
+  name: string
+  officialEmail: string
+  password: string
+  phoneNumber: string
+  designation: string
+  collegeName: string
+  campusCode: string
+  city: string
+  state: string
+  deliveryPoint: string
+  officialEmailDomain: string
+}): Promise<RegistrationResponse> {
+  return requestJson<RegistrationResponse>('/api/v1/auth/register/college-admin', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+}
+
+export function loginUser(body: { email: string; password: string; deviceLabel?: string }): Promise<AuthTokenResponse> {
+  return requestJson<AuthTokenResponse>('/api/v1/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  })
+}
+
+export function refreshTokens(refreshToken: string): Promise<AuthTokenResponse> {
+  return requestJson<AuthTokenResponse>('/api/v1/auth/refresh', {
+    method: 'POST',
+    body: JSON.stringify({ refreshToken }),
+  })
+}
+
+export function verifyEmail(token: string): Promise<ActionMessageResponse> {
+  return requestJson<ActionMessageResponse>('/api/v1/auth/verify-email', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  })
+}
+
+export function resendVerification(email: string): Promise<ActionMessageResponse> {
+  return requestJson<ActionMessageResponse>('/api/v1/auth/resend-verification', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  })
+}
+
+export function forgotPassword(email: string): Promise<ActionMessageResponse> {
+  return requestJson<ActionMessageResponse>('/api/v1/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  })
+}
+
+export function resetPassword(token: string, newPassword: string): Promise<ActionMessageResponse> {
+  return requestJson<ActionMessageResponse>('/api/v1/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, newPassword }),
+  })
+}
+
+export function fetchCurrentUser(accessToken: string): Promise<UserProfile> {
+  return requestJson<UserProfile>('/api/v1/auth/me', {}, accessToken)
+}
+
+export function logoutCurrentSession(accessToken: string): Promise<ActionMessageResponse> {
+  return requestJson<ActionMessageResponse>('/api/v1/auth/logout', { method: 'POST' }, accessToken)
+}
+
+export function logoutAllSessions(accessToken: string): Promise<ActionMessageResponse> {
+  return requestJson<ActionMessageResponse>('/api/v1/auth/logout-all', { method: 'POST' }, accessToken)
+}
+
+export function fetchActiveSessions(accessToken: string): Promise<SessionView[]> {
+  return requestJson<SessionView[]>('/api/v1/auth/sessions', {}, accessToken)
+}
+
+export function revokeSessionById(accessToken: string, sessionId: string): Promise<ActionMessageResponse> {
+  return requestJson<ActionMessageResponse>(`/api/v1/auth/sessions/${sessionId}`, { method: 'DELETE' }, accessToken)
+}
+
+export function updateStudentProfile(
+  accessToken: string,
+  body: { fullName: string; phoneNumber: string },
+): Promise<UserProfile> {
+  return requestJson<UserProfile>(
+    '/api/v1/students/me/profile',
+    { method: 'PATCH', body: JSON.stringify(body) },
+    accessToken,
+  )
+}
+
+export function fetchCollegeAdminDashboard(accessToken: string): Promise<CollegeAdminDashboardResponse> {
+  return requestJson<CollegeAdminDashboardResponse>('/api/v1/college-admin/dashboard', {}, accessToken)
+}
+
+export function updateStudentCollegeVerification(
+  accessToken: string,
+  collegeId: string,
+  studentId: string,
+  collegeVerified: boolean,
+): Promise<UserProfile> {
+  return requestJson<UserProfile>(
+    `/api/v1/college-admin/colleges/${collegeId}/students/${studentId}/verification`,
+    { method: 'PATCH', body: JSON.stringify({ collegeVerified }) },
+    accessToken,
+  )
+}
+
+export function fetchPlatformAdminDashboard(accessToken: string): Promise<PlatformDashboardResponse> {
+  return requestJson<PlatformDashboardResponse>('/api/v1/platform-admin/dashboard', {}, accessToken)
+}
+
+export function updateCollegeStatus(
+  accessToken: string,
+  collegeId: string,
+  body: { onboardingStatus?: CollegeOnboardingStatus; serviceabilityStatus?: CollegeServiceabilityStatus },
+): Promise<CollegeSummary> {
+  return requestJson<CollegeSummary>(
+    `/api/v1/platform-admin/colleges/${collegeId}/status`,
+    { method: 'PATCH', body: JSON.stringify(body) },
+    accessToken,
+  )
+}
+
+export function updateUserAccountStatus(
+  accessToken: string,
+  userId: string,
+  accountStatus: AccountStatus,
+): Promise<UserProfile> {
+  return requestJson<UserProfile>(
+    `/api/v1/platform-admin/users/${userId}/status`,
+    { method: 'PATCH', body: JSON.stringify({ accountStatus }) },
+    accessToken,
+  )
+}

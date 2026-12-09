@@ -2,8 +2,11 @@ import { useState, type FormEvent } from 'react'
 import {
   Bell, ChevronDown, Coffee, CookingPot, Heart, LayoutGrid, Leaf, MapPin,
   Menu, Send, Star, UtensilsCrossed, UserRound, X, Minus, Sandwich, PackageOpen,
-  Clock3, BadgeCheck, Percent, Truck, ArrowRight, CalendarDays,
+  Clock3, BadgeCheck, Percent, Truck, ArrowRight, CalendarDays, LogIn, UserPlus,
+  Building2, LayoutDashboard, LogOut,
 } from 'lucide-react'
+import { useAuthStore } from '../store/authStore'
+import type { AppView, CollegeSummary } from '../types/auth'
 
 export const categories = [
   { name: 'All', icon: LayoutGrid },
@@ -22,43 +25,245 @@ export const demoRestaurants = [
   { name: 'Southern Tiffins', kind: 'South Indian · Tiffin', time: '15–20 min', rating: '4.6', reviews: '2.1K', image: '/food/dosa.jpg', category: 'South Indian', campus: false },
 ]
 
-export function Navbar() {
+interface NavbarProps {
+  activeView: AppView
+  onNavigate: (view: AppView) => void
+  colleges: CollegeSummary[]
+  selectedCollege: CollegeSummary | null
+  onSelectCollege: (college: CollegeSummary) => void
+}
+
+export function Navbar({ activeView, onNavigate, colleges, selectedCollege, onSelectCollege }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [collegeOpen, setCollegeOpen] = useState(false)
   const [noticeOpen, setNoticeOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
 
+  const { user, logout } = useAuthStore()
+
+  const navigateHomeAnchor = (hash: string) => {
+    setMenuOpen(false)
+    onNavigate('home')
+    window.setTimeout(() => {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' })
+    }, 50)
+  }
+
   return (
     <header className="navbar">
-      <a className="brand" href="#top" aria-label="WOLFY home"><img src="/brand/wolfy-logo.jpg" alt="WOLFY" /></a>
+      <a
+        className="brand"
+        href="#top"
+        aria-label="WOLFY home"
+        onClick={(e) => {
+          e.preventDefault()
+          onNavigate('home')
+        }}
+      >
+        <img src="/brand/wolfy-logo.jpg" alt="WOLFY" />
+      </a>
       <nav className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Primary navigation">
-        <a className="active" href="#top" onClick={() => setMenuOpen(false)}>Home</a>
-        <a href="#restaurants" onClick={() => setMenuOpen(false)}>Restaurants</a>
-        <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How It Works</a>
-        <a href="#foxy" onClick={() => setMenuOpen(false)}>Foxy AI</a>
+        <a
+          className={activeView === 'home' ? 'active' : ''}
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault()
+            setMenuOpen(false)
+            onNavigate('home')
+          }}
+        >
+          Home
+        </a>
+        <a
+          href="#restaurants"
+          onClick={(e) => {
+            e.preventDefault()
+            navigateHomeAnchor('restaurants')
+          }}
+        >
+          Restaurants
+        </a>
+        <a
+          href="#how-it-works"
+          onClick={(e) => {
+            e.preventDefault()
+            navigateHomeAnchor('how-it-works')
+          }}
+        >
+          How It Works
+        </a>
+        <a
+          href="#foxy"
+          onClick={(e) => {
+            e.preventDefault()
+            navigateHomeAnchor('foxy')
+          }}
+        >
+          Foxy AI
+        </a>
       </nav>
       <div className="nav-actions">
         <div className="popover-wrap">
-          <button className="college-picker" type="button" aria-expanded={collegeOpen} onClick={() => setCollegeOpen(!collegeOpen)}>
-            <MapPin size={16} /><strong>IIT Tiruchirappalli</strong><ChevronDown size={15} />
+          <button
+            className="college-picker"
+            type="button"
+            aria-expanded={collegeOpen}
+            onClick={() => {
+              setCollegeOpen(!collegeOpen)
+              setNoticeOpen(false)
+              setProfileOpen(false)
+            }}
+          >
+            <MapPin size={16} />
+            <strong>{selectedCollege?.name ?? 'IIIT Tiruchirappalli'}</strong>
+            <ChevronDown size={15} />
           </button>
-          {collegeOpen && <div className="nav-popover"><b>IIT Tiruchirappalli</b><span>Scheduled campus delivery</span></div>}
+          {collegeOpen && (
+            <div className="nav-popover college-popover">
+              <b>{selectedCollege?.name ?? 'IIIT Tiruchirappalli'}</b>
+              <span>
+                Status: {selectedCollege?.serviceabilityStatus ?? 'UNSERVICED'} ·{' '}
+                {selectedCollege?.deliveryPoint ?? 'Main Academic Gate'}
+              </span>
+              {colleges.length > 0 && (
+                <div className="popover-list">
+                  {colleges.map((college) => (
+                    <button
+                      key={college.id}
+                      type="button"
+                      className={selectedCollege?.id === college.id ? 'popover-item active' : 'popover-item'}
+                      onClick={() => {
+                        onSelectCollege(college)
+                        setCollegeOpen(false)
+                      }}
+                    >
+                      <span>{college.name}</span>
+                      <small>{college.serviceabilityStatus}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <div className="popover-wrap">
-          <button className="icon-button notice-button" type="button" aria-label="Notifications" aria-expanded={noticeOpen} onClick={() => setNoticeOpen(!noticeOpen)}><Bell size={20} /><span>1</span></button>
-          {noticeOpen && <div className="nav-popover compact"><b>No new updates</b></div>}
+          <button
+            className="icon-button notice-button"
+            type="button"
+            aria-label="Notifications"
+            aria-expanded={noticeOpen}
+            onClick={() => {
+              setNoticeOpen(!noticeOpen)
+              setCollegeOpen(false)
+              setProfileOpen(false)
+            }}
+          >
+            <Bell size={20} />
+            <span>1</span>
+          </button>
+          {noticeOpen && (
+            <div className="nav-popover compact">
+              <b>Campus updates</b>
+              <span>
+                {user
+                  ? `Signed in as ${user.role.replace('_', ' ')}`
+                  : 'Sign in to view campus slot alerts.'}
+              </span>
+            </div>
+          )}
         </div>
         <div className="popover-wrap">
-          <button className="icon-button profile-button" type="button" aria-label="Student profile" aria-expanded={profileOpen} onClick={() => setProfileOpen(!profileOpen)}><UserRound size={19} /></button>
-          {profileOpen && <div className="nav-popover compact"><b>Verified student</b></div>}
+          <button
+            className="icon-button profile-button"
+            type="button"
+            aria-label="Account and authentication"
+            aria-expanded={profileOpen}
+            onClick={() => {
+              setProfileOpen(!profileOpen)
+              setCollegeOpen(false)
+              setNoticeOpen(false)
+            }}
+          >
+            <UserRound size={19} />
+          </button>
+          {profileOpen && (
+            <div className="nav-popover account-popover">
+              {user ? (
+                <>
+                  <b>{user.fullName}</b>
+                  <span>
+                    {user.role.replace('_', ' ')} · {user.accountStatus}
+                  </span>
+                  <div className="popover-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false)
+                        onNavigate('dashboard')
+                      }}
+                    >
+                      <LayoutDashboard size={14} /> Open Dashboard
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false)
+                        void logout().then(() => onNavigate('home'))
+                      }}
+                    >
+                      <LogOut size={14} /> Sign Out
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <b>Wolfy Account</b>
+                  <span>Student, College Admin & Platform access</span>
+                  <div className="popover-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false)
+                        onNavigate('login')
+                      }}
+                    >
+                      <LogIn size={14} /> Sign In
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false)
+                        onNavigate('register-student')
+                      }}
+                    >
+                      <UserPlus size={14} /> Student Sign Up
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false)
+                        onNavigate('register-college-admin')
+                      }}
+                    >
+                      <Building2 size={14} /> Register College
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
-        <button className="menu-button" type="button" aria-label="Menu" onClick={() => setMenuOpen(!menuOpen)}><Menu size={22} /></button>
+        <button className="menu-button" type="button" aria-label="Menu" onClick={() => setMenuOpen(!menuOpen)}>
+          <Menu size={22} />
+        </button>
       </div>
     </header>
   )
 }
 
-export function HeroSection({ onRegister }: { onRegister: () => void }) {
+export function HeroSection({ onRegister, onLogin }: { onRegister: () => void; onLogin: () => void }) {
+  const user = useAuthStore((state) => state.user)
+
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-accent" aria-hidden="true" />
@@ -69,6 +274,9 @@ export function HeroSection({ onRegister }: { onRegister: () => void }) {
         <div className="hero-actions">
           <a className="primary-action" href="#restaurants"><UtensilsCrossed size={17} /> Order Food <ArrowRight size={16} /></a>
           <button className="secondary-action" type="button" onClick={onRegister}>Register Your College</button>
+          <button className="secondary-action" type="button" onClick={onLogin}>
+            {user ? 'My Account' : 'Sign In'}
+          </button>
         </div>
       </div>
       <div className="hero-food" aria-label="A selection of campus meals">
@@ -111,11 +319,17 @@ export function RestaurantCard({ restaurant }: { restaurant: typeof demoRestaura
   )
 }
 
-export function RestaurantGrid({ active }: { active: string }) {
+export function RestaurantGrid({ active, collegeName }: { active: string; collegeName?: string }) {
   const visible = active === 'All' ? demoRestaurants : demoRestaurants.filter((item) => item.category === active)
   return (
     <section className="restaurants" id="restaurants">
-      <div className="section-heading"><div><h2>Nearby Restaurants</h2><p>Popular local restaurants near IIIT Trichy.</p></div><button type="button" onClick={() => document.getElementById('restaurants')?.scrollIntoView({ behavior: 'smooth' })}>View All <ArrowRight size={15} /></button></div>
+      <div className="section-heading">
+        <div>
+          <h2>Nearby Restaurants</h2>
+          <p>Sample local cuisines planned for {collegeName ?? 'IIIT Tiruchirappalli'}.</p>
+        </div>
+        <button type="button" onClick={() => document.getElementById('restaurants')?.scrollIntoView({ behavior: 'smooth' })}>View All <ArrowRight size={15} /></button>
+      </div>
       <div className="restaurant-grid">{visible.map((restaurant) => <RestaurantCard key={restaurant.name} restaurant={restaurant} />)}</div>
       {visible.length === 0 && <p className="empty-state">More {active} options will appear when restaurant data is connected.</p>}
     </section>
