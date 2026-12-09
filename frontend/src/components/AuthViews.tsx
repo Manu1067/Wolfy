@@ -82,8 +82,14 @@ export function AuthViews({ view, initialToken = '', onNavigate }: AuthViewProps
   const [adminDesignation, setAdminDesignation] = useState('')
   const [collegeName, setCollegeName] = useState('')
   const [campusCode, setCampusCode] = useState('')
+  const [addressLine, setAddressLine] = useState('')
   const [collegeCity, setCollegeCity] = useState('')
   const [collegeState, setCollegeState] = useState('')
+  const [pinCode, setPinCode] = useState('')
+  const [country, setCountry] = useState('India')
+  const [websiteUrl, setWebsiteUrl] = useState('')
+  const [collegeType, setCollegeType] = useState('Engineering & Technology')
+  const [affiliationDetails, setAffiliationDetails] = useState('')
   const [deliveryPoint, setDeliveryPoint] = useState('')
   const [officialEmailDomain, setOfficialEmailDomain] = useState('')
 
@@ -204,12 +210,23 @@ export function AuthViews({ view, initialToken = '', onNavigate }: AuthViewProps
     const passwordIssue = validatePasswordRule(adminPassword)
     if (passwordIssue) nextErrors.password = passwordIssue
     if (!/^\+?[0-9\s-]{8,20}$/.test(adminPhone.trim())) nextErrors.phoneNumber = 'Enter a valid contact phone number.'
-    if (collegeName.trim().length < 3) nextErrors.collegeName = 'Enter the college name.'
+    if (collegeName.trim().length < 3) nextErrors.collegeName = 'Enter the official college name.'
     if (!/^[A-Za-z0-9-]{3,32}$/.test(campusCode.trim())) {
       nextErrors.campusCode = 'Use 3–32 letters, numbers, or hyphens (e.g., IIIT-TRICHY).'
     }
+    if (!/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(officialEmailDomain.trim())) {
+      nextErrors.officialEmailDomain = 'Enter a valid domain (e.g., college.ac.in).'
+    }
+    if (addressLine.trim().length < 5) nextErrors.addressLine = 'Enter the complete college address.'
     if (!collegeCity.trim()) nextErrors.city = 'Enter city.'
     if (!collegeState.trim()) nextErrors.state = 'Enter state.'
+    if (!/^[A-Za-z0-9\s-]{4,16}$/.test(pinCode.trim())) nextErrors.pinCode = 'Enter a valid PIN code.'
+    if (!country.trim()) nextErrors.country = 'Enter country.'
+    if (!/^https?:\/\/.+/.test(websiteUrl.trim())) nextErrors.websiteUrl = 'Enter a website starting with http:// or https://'
+    if (!collegeType.trim()) nextErrors.collegeType = 'Select college type.'
+    if (affiliationDetails.trim().length < 3) {
+      nextErrors.affiliationDetails = 'Enter affiliation or recognition details (e.g., UGC / AICTE).'
+    }
     if (!deliveryPoint.trim()) nextErrors.deliveryPoint = 'Enter campus delivery gate/drop point.'
 
     if (Object.keys(nextErrors).length > 0) {
@@ -232,6 +249,12 @@ export function AuthViews({ view, initialToken = '', onNavigate }: AuthViewProps
         state: collegeState.trim(),
         deliveryPoint: deliveryPoint.trim(),
         officialEmailDomain: officialEmailDomain.trim(),
+        addressLine: addressLine.trim(),
+        pinCode: pinCode.trim(),
+        country: country.trim(),
+        websiteUrl: websiteUrl.trim(),
+        collegeType: collegeType.trim(),
+        affiliationDetails: affiliationDetails.trim(),
       })
       setRegistrationResult(result)
       setSuccessMessage(result.message)
@@ -647,7 +670,7 @@ export function AuthViews({ view, initialToken = '', onNavigate }: AuthViewProps
 
               <div className="auth-grid-two">
                 <label className="auth-field">
-                  <span>College name</span>
+                  <span>Official college name</span>
                   <input
                     type="text"
                     value={collegeName}
@@ -668,6 +691,41 @@ export function AuthViews({ view, initialToken = '', onNavigate }: AuthViewProps
                   {fieldErrors.campusCode && <small className="field-error">{fieldErrors.campusCode}</small>}
                 </label>
               </div>
+
+              <div className="auth-grid-two">
+                <label className="auth-field">
+                  <span>College email domain</span>
+                  <input
+                    type="text"
+                    value={officialEmailDomain}
+                    onChange={(e) => setOfficialEmailDomain(e.target.value)}
+                    placeholder="college.ac.in"
+                  />
+                  {fieldErrors.officialEmailDomain && <small className="field-error">{fieldErrors.officialEmailDomain}</small>}
+                </label>
+
+                <label className="auth-field">
+                  <span>College website</span>
+                  <input
+                    type="url"
+                    value={websiteUrl}
+                    onChange={(e) => setWebsiteUrl(e.target.value)}
+                    placeholder="https://www.college.ac.in"
+                  />
+                  {fieldErrors.websiteUrl && <small className="field-error">{fieldErrors.websiteUrl}</small>}
+                </label>
+              </div>
+
+              <label className="auth-field">
+                <span>Complete college address</span>
+                <input
+                  type="text"
+                  value={addressLine}
+                  onChange={(e) => setAddressLine(e.target.value)}
+                  placeholder="Campus Road, Sector 4"
+                />
+                {fieldErrors.addressLine && <small className="field-error">{fieldErrors.addressLine}</small>}
+              </label>
 
               <div className="auth-grid-two">
                 <label className="auth-field">
@@ -695,6 +753,44 @@ export function AuthViews({ view, initialToken = '', onNavigate }: AuthViewProps
 
               <div className="auth-grid-two">
                 <label className="auth-field">
+                  <span>PIN code</span>
+                  <input
+                    type="text"
+                    value={pinCode}
+                    onChange={(e) => setPinCode(e.target.value)}
+                    placeholder="620015"
+                  />
+                  {fieldErrors.pinCode && <small className="field-error">{fieldErrors.pinCode}</small>}
+                </label>
+
+                <label className="auth-field">
+                  <span>Country</span>
+                  <input
+                    type="text"
+                    value={country}
+                    onChange={(e) => setCountry(e.target.value)}
+                    placeholder="India"
+                  />
+                  {fieldErrors.country && <small className="field-error">{fieldErrors.country}</small>}
+                </label>
+              </div>
+
+              <div className="auth-grid-two">
+                <label className="auth-field">
+                  <span>College type</span>
+                  <select value={collegeType} onChange={(e) => setCollegeType(e.target.value)}>
+                    <option value="Engineering & Technology">Engineering & Technology</option>
+                    <option value="University">University</option>
+                    <option value="Arts & Science">Arts & Science</option>
+                    <option value="Medical & Health Sciences">Medical & Health Sciences</option>
+                    <option value="Management">Management</option>
+                    <option value="Polytechnic">Polytechnic</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  {fieldErrors.collegeType && <small className="field-error">{fieldErrors.collegeType}</small>}
+                </label>
+
+                <label className="auth-field">
                   <span>Designated campus delivery point</span>
                   <input
                     type="text"
@@ -704,17 +800,18 @@ export function AuthViews({ view, initialToken = '', onNavigate }: AuthViewProps
                   />
                   {fieldErrors.deliveryPoint && <small className="field-error">{fieldErrors.deliveryPoint}</small>}
                 </label>
-
-                <label className="auth-field">
-                  <span>Official student email domain</span>
-                  <input
-                    type="text"
-                    value={officialEmailDomain}
-                    onChange={(e) => setOfficialEmailDomain(e.target.value)}
-                    placeholder="college.ac.in"
-                  />
-                </label>
               </div>
+
+              <label className="auth-field">
+                <span>Institution affiliation or recognition details</span>
+                <input
+                  type="text"
+                  value={affiliationDetails}
+                  onChange={(e) => setAffiliationDetails(e.target.value)}
+                  placeholder="Institute of National Importance / AICTE & UGC Recognized"
+                />
+                {fieldErrors.affiliationDetails && <small className="field-error">{fieldErrors.affiliationDetails}</small>}
+              </label>
 
               <label className="auth-field">
                 <span>Administrator password</span>

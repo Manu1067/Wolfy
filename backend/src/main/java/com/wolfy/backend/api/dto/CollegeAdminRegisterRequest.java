@@ -47,6 +47,24 @@ public record CollegeAdminRegisterRequest(
         String deliveryPoint,
 
         @Size(max = 120, message = "Official email domain must be under 120 characters")
-        String officialEmailDomain
+        String officialEmailDomain,
+
+        @Size(max = 300, message = "Address must be under 300 characters")
+        String addressLine,
+
+        @Size(max = 16, message = "PIN code must be under 16 characters")
+        String pinCode,
+
+        @Size(max = 100, message = "Country must be under 100 characters")
+        String country,
+
+        @Size(max = 255, message = "Website URL must be under 255 characters")
+        String websiteUrl,
+
+        @Size(max = 80, message = "College type must be under 80 characters")
+        String collegeType,
+
+        @Size(max = 300, message = "Affiliation details must be under 300 characters")
+        String affiliationDetails
 ) {
 }

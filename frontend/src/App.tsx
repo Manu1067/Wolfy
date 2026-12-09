@@ -23,7 +23,7 @@ const FALLBACK_COLLEGE: CollegeSummary = {
   city: 'Tiruchirappalli',
   state: 'Tamil Nadu',
   deliveryPoint: 'Main Academic Gate',
-  onboardingStatus: 'APPROVED',
+  onboardingStatus: 'VERIFIED',
   serviceabilityStatus: 'UNSERVICED',
 }
 

@@ -1,6 +1,7 @@
 package com.wolfy.backend.service;
 
 import com.wolfy.backend.config.AuthProperties;
+import com.wolfy.backend.domain.CollegeOnboardingStatus;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import org.slf4j.Logger;
@@ -60,6 +61,25 @@ public class EmailDeliveryService {
                 + "This link expires in " + authProperties.getPasswordResetTokenTtlMinutes() + " minutes.\n"
                 + "If you did not request this, you can safely ignore this email.\n";
         return dispatch(recipientEmail, subject, body);
+    }
+
+    public DeliveryOutcome sendCollegeVerificationUpdateEmail(
+            String recipientEmail,
+            String adminName,
+            String collegeName,
+            CollegeOnboardingStatus status,
+            String feedback) {
+        String subject = "WOLFY College Registration Update: " + collegeName;
+        StringBuilder body = new StringBuilder();
+        body.append("Hi ").append(adminName != null && !adminName.isBlank() ? adminName : "Administrator").append(",\n\n");
+        body.append("The Wolfy registration status for ").append(collegeName)
+                .append(" has been updated to: ").append(status.name()).append(".\n");
+        if (feedback != null && !feedback.isBlank()) {
+            body.append("\nReviewer feedback:\n").append(feedback).append("\n");
+        }
+        body.append("\nNote: Wolfy college verification confirms institutional registration only and does not automatically enable Swiggy serviceability.\n");
+        body.append("\nSign in to your Wolfy College Admin dashboard at: ").append(authProperties.getFrontendBaseUrl()).append("\n");
+        return dispatch(recipientEmail, subject, body.toString());
     }
 
     private DeliveryOutcome dispatch(String recipientEmail, String subject, String body) {

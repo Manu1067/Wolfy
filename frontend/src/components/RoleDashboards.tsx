@@ -9,7 +9,6 @@ import {
   Loader2,
   LogOut,
   ShieldAlert,
-  ShieldCheck,
   Trash2,
   UserRound,
 } from 'lucide-react'
@@ -19,7 +18,6 @@ import {
   fetchCollegeAdminDashboard,
   fetchPlatformAdminDashboard,
   revokeSessionById,
-  updateCollegeStatus,
   updateStudentCollegeVerification,
   updateStudentProfile,
   updateUserAccountStatus,
@@ -29,11 +27,10 @@ import type {
   AccountStatus,
   AppView,
   CollegeAdminDashboardResponse,
-  CollegeOnboardingStatus,
-  CollegeServiceabilityStatus,
   PlatformDashboardResponse,
   SessionView,
 } from '../types/auth'
+import { CollegeRegistrationWorkspace, PlatformCollegeManagement } from './CollegeWorkflowViews'
 
 export function RoleDashboards({ onNavigate }: { onNavigate: (view: AppView) => void }) {
   const { user, accessToken, setUser, ensureFreshAccessToken, logout, logoutAll } = useAuthStore()
@@ -45,7 +42,6 @@ export function RoleDashboards({ onNavigate }: { onNavigate: (view: AppView) => 
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  // Student editable fields
   const [editName, setEditName] = useState(user?.fullName ?? '')
   const [editPhone, setEditPhone] = useState(user?.phoneNumber ?? '')
 
@@ -67,7 +63,7 @@ export function RoleDashboards({ onNavigate }: { onNavigate: (view: AppView) => 
       const activeSessions = await fetchActiveSessions(token)
       setSessions(activeSessions)
 
-      if (user.role === 'COLLEGE_ADMIN') {
+      if (user.role === 'COLLEGE_ADMIN' && user.college) {
         setCollegeDashboard(await fetchCollegeAdminDashboard(token))
       } else if (user.role === 'PLATFORM_ADMIN') {
         setPlatformDashboard(await fetchPlatformAdminDashboard(token))
@@ -141,21 +137,6 @@ export function RoleDashboards({ onNavigate }: { onNavigate: (view: AppView) => 
     }
   }
 
-  const handleUpdateCollege = async (
-    collegeId: string,
-    onboardingStatus: CollegeOnboardingStatus,
-    serviceabilityStatus: CollegeServiceabilityStatus,
-  ) => {
-    setErrorMessage(null)
-    try {
-      await updateCollegeStatus(accessToken, collegeId, { onboardingStatus, serviceabilityStatus })
-      setStatusMessage('College onboarding and serviceability status updated.')
-      await loadRoleData()
-    } catch (error) {
-      setErrorMessage(error instanceof ApiRequestError ? error.message : 'Failed to update college status.')
-    }
-  }
-
   const handleUpdateUserStatus = async (userId: string, accountStatus: AccountStatus) => {
     setErrorMessage(null)
     try {
@@ -178,7 +159,7 @@ export function RoleDashboards({ onNavigate }: { onNavigate: (view: AppView) => 
           <h1>Welcome, {user.fullName}</h1>
           <p>
             {user.email} · Account status: <b>{user.accountStatus}</b>
-            {user.college ? ` · Campus: ${user.college.name} (${user.college.serviceabilityStatus})` : ''}
+            {user.college ? ` · Campus: ${user.college.name} (${user.college.onboardingStatus} / ${user.college.serviceabilityStatus})` : ''}
           </p>
         </div>
         <div className="dashboard-header-actions">
@@ -239,7 +220,8 @@ export function RoleDashboards({ onNavigate }: { onNavigate: (view: AppView) => 
             </div>
             <p className="dashboard-meta">
               Student ID: <b>{user.studentIdCode ?? '—'}</b> · College:{' '}
-              <b>{user.college?.name ?? '—'}</b> ({user.college?.serviceabilityStatus ?? 'UNSERVICED'})
+              <b>{user.college?.name ?? '—'}</b> ({user.college?.onboardingStatus ?? 'PENDING_REVIEW'} ·{' '}
+              {user.college?.serviceabilityStatus ?? 'UNSERVICED'})
             </p>
             <form className="auth-form" onSubmit={handleStudentSave}>
               <label className="auth-field">
@@ -258,209 +240,130 @@ export function RoleDashboards({ onNavigate }: { onNavigate: (view: AppView) => 
         </div>
       )}
 
-      {user.role === 'COLLEGE_ADMIN' && collegeDashboard && (
+      {user.role === 'COLLEGE_ADMIN' && (
         <div className="dashboard-stack">
-          <div className="metric-strip">
-            <article className="metric-card">
-              <span>Assigned College</span>
-              <strong>{collegeDashboard.college.name}</strong>
-              <small>{collegeDashboard.college.campusCode}</small>
-            </article>
-            <article className="metric-card">
-              <span>Onboarding Status</span>
-              <strong>{collegeDashboard.college.onboardingStatus}</strong>
-              <small>Delivery Point: {collegeDashboard.college.deliveryPoint ?? 'Not set'}</small>
-            </article>
-            <article className="metric-card">
-              <span>Swiggy Serviceability</span>
-              <strong>{collegeDashboard.college.serviceabilityStatus}</strong>
-              <small>Approved separately from campus registration</small>
-            </article>
-            <article className="metric-card">
-              <span>Enrolled Students</span>
-              <strong>{collegeDashboard.totalStudents}</strong>
-              <small>{collegeDashboard.collegeVerifiedStudents} college-verified</small>
-            </article>
-          </div>
+          <CollegeRegistrationWorkspace
+            accessToken={accessToken}
+            defaultAdminName={user.fullName}
+            defaultAdminEmail={user.email}
+            defaultAdminPhone={user.phoneNumber ?? ''}
+            defaultDesignation={user.adminDesignation ?? 'College Administrator'}
+            onChanged={() => void loadRoleData()}
+          />
 
-          <article className="dashboard-card">
-            <div className="card-heading">
-              <Building2 size={19} />
-              <h2>Assigned College Students</h2>
-            </div>
-            {collegeDashboard.students.length === 0 ? (
-              <p className="dashboard-meta">No students have registered for {collegeDashboard.college.name} yet.</p>
-            ) : (
+          {collegeDashboard && (
+            <article className="dashboard-card">
+              <div className="card-heading">
+                <Building2 size={19} />
+                <h2>
+                  Assigned College Students ({collegeDashboard.totalStudents} enrolled ·{' '}
+                  {collegeDashboard.collegeVerifiedStudents} verified)
+                </h2>
+              </div>
+              {collegeDashboard.students.length === 0 ? (
+                <p className="dashboard-meta">No students have registered for {collegeDashboard.college.name} yet.</p>
+              ) : (
+                <div className="table-scroll">
+                  <table className="wolfy-table">
+                    <thead>
+                      <tr>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Email Verified</th>
+                        <th>College Verified</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {collegeDashboard.students.map((student) => (
+                        <tr key={student.id}>
+                          <td>
+                            <b>{student.fullName}</b>
+                            <div className="table-sub">{student.email}</div>
+                          </td>
+                          <td>{student.studentIdCode}</td>
+                          <td>{student.emailVerified ? 'Yes' : 'No'}</td>
+                          <td>{student.collegeVerified ? 'Verified' : 'Pending'}</td>
+                          <td>
+                            <button
+                              className="secondary-dark-action small"
+                              type="button"
+                              onClick={() =>
+                                void handleToggleStudentVerification(
+                                  collegeDashboard.college.id,
+                                  student.id,
+                                  !student.collegeVerified,
+                                )
+                              }
+                            >
+                              <BadgeCheck size={14} /> {student.collegeVerified ? 'Revoke' : 'Verify Student'}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </article>
+          )}
+        </div>
+      )}
+
+      {user.role === 'PLATFORM_ADMIN' && (
+        <div className="dashboard-stack">
+          <PlatformCollegeManagement accessToken={accessToken} onReviewed={() => void loadRoleData()} />
+
+          {platformDashboard && (
+            <article className="dashboard-card">
+              <div className="card-heading">
+                <UserRound size={19} />
+                <h2>
+                  Platform Users ({platformDashboard.totalStudents} Students · {platformDashboard.totalCollegeAdmins} College Admins)
+                </h2>
+              </div>
               <div className="table-scroll">
                 <table className="wolfy-table">
                   <thead>
                     <tr>
-                      <th>Student</th>
-                      <th>Student ID</th>
-                      <th>Email Verified</th>
-                      <th>College Verified</th>
+                      <th>User</th>
+                      <th>Role</th>
+                      <th>Status</th>
                       <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {collegeDashboard.students.map((student) => (
-                      <tr key={student.id}>
+                    {platformDashboard.users.map((account) => (
+                      <tr key={account.id}>
                         <td>
-                          <b>{student.fullName}</b>
-                          <div className="table-sub">{student.email}</div>
+                          <b>{account.fullName}</b>
+                          <div className="table-sub">{account.email}</div>
                         </td>
-                        <td>{student.studentIdCode}</td>
-                        <td>{student.emailVerified ? 'Yes' : 'No'}</td>
-                        <td>{student.collegeVerified ? 'Verified' : 'Pending'}</td>
+                        <td>{account.role}</td>
+                        <td>{account.accountStatus}</td>
                         <td>
-                          <button
-                            className="secondary-dark-action small"
-                            type="button"
-                            onClick={() =>
-                              void handleToggleStudentVerification(
-                                collegeDashboard.college.id,
-                                student.id,
-                                !student.collegeVerified,
-                              )
-                            }
-                          >
-                            <BadgeCheck size={14} /> {student.collegeVerified ? 'Revoke' : 'Verify Student'}
-                          </button>
+                          {account.id !== user.id && (
+                            <button
+                              className="secondary-dark-action small"
+                              type="button"
+                              onClick={() =>
+                                void handleUpdateUserStatus(
+                                  account.id,
+                                  account.accountStatus === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED',
+                                )
+                              }
+                            >
+                              {account.accountStatus === 'SUSPENDED' ? 'Activate' : 'Suspend'}
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            )}
-          </article>
-        </div>
-      )}
-
-      {user.role === 'PLATFORM_ADMIN' && platformDashboard && (
-        <div className="dashboard-stack">
-          <div className="metric-strip">
-            <article className="metric-card">
-              <span>Registered Colleges</span>
-              <strong>{platformDashboard.totalColleges}</strong>
             </article>
-            <article className="metric-card">
-              <span>Students</span>
-              <strong>{platformDashboard.totalStudents}</strong>
-            </article>
-            <article className="metric-card">
-              <span>College Admins</span>
-              <strong>{platformDashboard.totalCollegeAdmins}</strong>
-            </article>
-            <article className="metric-card">
-              <span>Platform Admins</span>
-              <strong>{platformDashboard.totalPlatformAdmins}</strong>
-            </article>
-          </div>
-
-          <article className="dashboard-card">
-            <div className="card-heading">
-              <ShieldCheck size={19} />
-              <h2>College Onboarding & Swiggy Serviceability</h2>
-            </div>
-            <div className="table-scroll">
-              <table className="wolfy-table">
-                <thead>
-                  <tr>
-                    <th>College</th>
-                    <th>Onboarding</th>
-                    <th>Swiggy Serviceability</th>
-                    <th>Quick Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {platformDashboard.colleges.map((college) => (
-                    <tr key={college.id}>
-                      <td>
-                        <b>{college.name}</b>
-                        <div className="table-sub">
-                          {college.campusCode} · {college.city ?? '—'}
-                        </div>
-                      </td>
-                      <td>{college.onboardingStatus}</td>
-                      <td>{college.serviceabilityStatus}</td>
-                      <td className="action-cell">
-                        <button
-                          className="secondary-dark-action small"
-                          type="button"
-                          onClick={() =>
-                            void handleUpdateCollege(college.id, 'APPROVED', college.serviceabilityStatus)
-                          }
-                        >
-                          Approve Onboarding
-                        </button>
-                        <button
-                          className="secondary-dark-action small"
-                          type="button"
-                          onClick={() =>
-                            void handleUpdateCollege(
-                              college.id,
-                              college.onboardingStatus,
-                              college.serviceabilityStatus === 'SERVICEABLE' ? 'UNSERVICED' : 'SERVICEABLE',
-                            )
-                          }
-                        >
-                          Toggle Serviceable
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </article>
-
-          <article className="dashboard-card">
-            <div className="card-heading">
-              <UserRound size={19} />
-              <h2>Platform Users</h2>
-            </div>
-            <div className="table-scroll">
-              <table className="wolfy-table">
-                <thead>
-                  <tr>
-                    <th>User</th>
-                    <th>Role</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {platformDashboard.users.map((account) => (
-                    <tr key={account.id}>
-                      <td>
-                        <b>{account.fullName}</b>
-                        <div className="table-sub">{account.email}</div>
-                      </td>
-                      <td>{account.role}</td>
-                      <td>{account.accountStatus}</td>
-                      <td>
-                        {account.id !== user.id && (
-                          <button
-                            className="secondary-dark-action small"
-                            type="button"
-                            onClick={() =>
-                              void handleUpdateUserStatus(
-                                account.id,
-                                account.accountStatus === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED',
-                              )
-                            }
-                          >
-                            {account.accountStatus === 'SUSPENDED' ? 'Activate' : 'Suspend'}
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </article>
+          )}
         </div>
       )}
 

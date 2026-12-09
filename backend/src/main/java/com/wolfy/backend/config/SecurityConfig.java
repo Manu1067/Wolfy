@@ -88,7 +88,9 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers("/api/v1/students/**").hasRole("STUDENT")
                 .requestMatchers("/api/v1/college-admin/**").hasRole("COLLEGE_ADMIN")
+                .requestMatchers("/api/v1/colleges/**").hasRole("COLLEGE_ADMIN")
                 .requestMatchers("/api/v1/platform-admin/**").hasRole("PLATFORM_ADMIN")
+                .requestMatchers("/api/v1/admin/**").hasRole("PLATFORM_ADMIN")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

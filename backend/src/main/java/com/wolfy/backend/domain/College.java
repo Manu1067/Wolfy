@@ -24,16 +24,34 @@ public class College {
     @Column(name = "campus_code", nullable = false, unique = true, length = 32)
     private String campusCode;
 
+    @Column(name = "address_line", length = 300)
+    private String addressLine;
+
     @Column(length = 120)
     private String city;
 
     @Column(length = 120)
     private String state;
 
+    @Column(name = "pin_code", length = 16)
+    private String pinCode;
+
+    @Column(nullable = false, length = 100)
+    private String country = "India";
+
+    @Column(name = "website_url", length = 255)
+    private String websiteUrl;
+
+    @Column(name = "college_type", length = 80)
+    private String collegeType;
+
+    @Column(name = "affiliation_details", length = 300)
+    private String affiliationDetails;
+
     @Column(name = "delivery_point", length = 200)
     private String deliveryPoint;
 
-    @Column(name = "official_email_domain", length = 120)
+    @Column(name = "official_email_domain", unique = true, length = 120)
     private String officialEmailDomain;
 
     @Column(name = "contact_email", length = 254)
@@ -42,6 +60,12 @@ public class College {
     @Column(name = "contact_phone", length = 24)
     private String contactPhone;
 
+    @Column(name = "admin_contact_name", length = 120)
+    private String adminContactName;
+
+    @Column(name = "admin_designation", length = 120)
+    private String adminDesignation;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "onboarding_status", nullable = false, length = 32)
     private CollegeOnboardingStatus onboardingStatus = CollegeOnboardingStatus.PENDING_REVIEW;
@@ -49,6 +73,21 @@ public class College {
     @Enumerated(EnumType.STRING)
     @Column(name = "serviceability_status", nullable = false, length = 32)
     private CollegeServiceabilityStatus serviceabilityStatus = CollegeServiceabilityStatus.UNSERVICED;
+
+    @Column(name = "latest_feedback", length = 1000)
+    private String latestFeedback;
+
+    @Column(name = "submitted_at")
+    private Instant submittedAt;
+
+    @Column(name = "reviewed_at")
+    private Instant reviewedAt;
+
+    @Column(name = "reviewed_by")
+    private UUID reviewedBy;
+
+    @Column(name = "resubmission_count", nullable = false)
+    private int resubmissionCount;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -64,6 +103,12 @@ public class College {
         }
         if (createdAt == null) {
             createdAt = now;
+        }
+        if (submittedAt == null) {
+            submittedAt = now;
+        }
+        if (country == null || country.isBlank()) {
+            country = "India";
         }
         updatedAt = now;
     }
@@ -97,6 +142,14 @@ public class College {
         this.campusCode = campusCode;
     }
 
+    public String getAddressLine() {
+        return addressLine;
+    }
+
+    public void setAddressLine(String addressLine) {
+        this.addressLine = addressLine;
+    }
+
     public String getCity() {
         return city;
     }
@@ -111,6 +164,46 @@ public class College {
 
     public void setState(String state) {
         this.state = state;
+    }
+
+    public String getPinCode() {
+        return pinCode;
+    }
+
+    public void setPinCode(String pinCode) {
+        this.pinCode = pinCode;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
+    }
+
+    public String getWebsiteUrl() {
+        return websiteUrl;
+    }
+
+    public void setWebsiteUrl(String websiteUrl) {
+        this.websiteUrl = websiteUrl;
+    }
+
+    public String getCollegeType() {
+        return collegeType;
+    }
+
+    public void setCollegeType(String collegeType) {
+        this.collegeType = collegeType;
+    }
+
+    public String getAffiliationDetails() {
+        return affiliationDetails;
+    }
+
+    public void setAffiliationDetails(String affiliationDetails) {
+        this.affiliationDetails = affiliationDetails;
     }
 
     public String getDeliveryPoint() {
@@ -145,6 +238,22 @@ public class College {
         this.contactPhone = contactPhone;
     }
 
+    public String getAdminContactName() {
+        return adminContactName;
+    }
+
+    public void setAdminContactName(String adminContactName) {
+        this.adminContactName = adminContactName;
+    }
+
+    public String getAdminDesignation() {
+        return adminDesignation;
+    }
+
+    public void setAdminDesignation(String adminDesignation) {
+        this.adminDesignation = adminDesignation;
+    }
+
     public CollegeOnboardingStatus getOnboardingStatus() {
         return onboardingStatus;
     }
@@ -159,6 +268,46 @@ public class College {
 
     public void setServiceabilityStatus(CollegeServiceabilityStatus serviceabilityStatus) {
         this.serviceabilityStatus = serviceabilityStatus;
+    }
+
+    public String getLatestFeedback() {
+        return latestFeedback;
+    }
+
+    public void setLatestFeedback(String latestFeedback) {
+        this.latestFeedback = latestFeedback;
+    }
+
+    public Instant getSubmittedAt() {
+        return submittedAt;
+    }
+
+    public void setSubmittedAt(Instant submittedAt) {
+        this.submittedAt = submittedAt;
+    }
+
+    public Instant getReviewedAt() {
+        return reviewedAt;
+    }
+
+    public void setReviewedAt(Instant reviewedAt) {
+        this.reviewedAt = reviewedAt;
+    }
+
+    public UUID getReviewedBy() {
+        return reviewedBy;
+    }
+
+    public void setReviewedBy(UUID reviewedBy) {
+        this.reviewedBy = reviewedBy;
+    }
+
+    public int getResubmissionCount() {
+        return resubmissionCount;
+    }
+
+    public void setResubmissionCount(int resubmissionCount) {
+        this.resubmissionCount = resubmissionCount;
     }
 
     public Instant getCreatedAt() {

@@ -1,9 +1,11 @@
 import type {
   AccountStatus,
   ActionMessageResponse,
+  AdminCollegeListResponse,
   ApiErrorPayload,
   AuthTokenResponse,
   CollegeAdminDashboardResponse,
+  CollegeApplicationDetail,
   CollegeOnboardingStatus,
   CollegeServiceabilityStatus,
   CollegeSummary,
@@ -11,6 +13,7 @@ import type {
   RegistrationResponse,
   SessionView,
   UserProfile,
+  VerificationHistoryItem,
 } from '../types/auth'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:8080'
@@ -89,6 +92,12 @@ export function registerCollegeAdmin(body: {
   state: string
   deliveryPoint: string
   officialEmailDomain: string
+  addressLine: string
+  pinCode: string
+  country: string
+  websiteUrl: string
+  collegeType: string
+  affiliationDetails: string
 }): Promise<RegistrationResponse> {
   return requestJson<RegistrationResponse>('/api/v1/auth/register/college-admin', {
     method: 'POST',
@@ -182,6 +191,107 @@ export function updateStudentCollegeVerification(
   return requestJson<UserProfile>(
     `/api/v1/college-admin/colleges/${collegeId}/students/${studentId}/verification`,
     { method: 'PATCH', body: JSON.stringify({ collegeVerified }) },
+    accessToken,
+  )
+}
+
+// Phase 2: College Registration & Verification APIs
+export interface CollegeRegistrationPayload {
+  collegeName: string
+  campusCode: string
+  officialEmailDomain: string
+  officialContactEmail: string
+  contactPhone: string
+  addressLine: string
+  city: string
+  state: string
+  pinCode: string
+  country: string
+  websiteUrl: string
+  collegeType: string
+  affiliationDetails: string
+  deliveryPoint: string
+  adminContactName: string
+  adminDesignation: string
+}
+
+export function submitCollegeRegistration(
+  accessToken: string,
+  body: CollegeRegistrationPayload,
+): Promise<CollegeApplicationDetail> {
+  return requestJson<CollegeApplicationDetail>(
+    '/api/v1/colleges/register',
+    { method: 'POST', body: JSON.stringify(body) },
+    accessToken,
+  )
+}
+
+export function fetchMyCollegeRegistration(accessToken: string): Promise<CollegeApplicationDetail> {
+  return requestJson<CollegeApplicationDetail>('/api/v1/colleges/my-registration', {}, accessToken)
+}
+
+export function updateMyCollegeRegistration(
+  accessToken: string,
+  body: Omit<CollegeRegistrationPayload, 'campusCode'> & { resubmit: boolean; resubmissionNotes?: string },
+): Promise<CollegeApplicationDetail> {
+  return requestJson<CollegeApplicationDetail>(
+    '/api/v1/colleges/my-registration',
+    { method: 'PUT', body: JSON.stringify(body) },
+    accessToken,
+  )
+}
+
+export function fetchMyCollegeHistory(accessToken: string): Promise<VerificationHistoryItem[]> {
+  return requestJson<VerificationHistoryItem[]>('/api/v1/colleges/my-registration/history', {}, accessToken)
+}
+
+export function fetchAdminColleges(
+  accessToken: string,
+  params: { status?: CollegeOnboardingStatus | ''; query?: string } = {},
+): Promise<AdminCollegeListResponse> {
+  const search = new URLSearchParams()
+  if (params.status) search.set('status', params.status)
+  if (params.query?.trim()) search.set('q', params.query.trim())
+  const suffix = search.toString() ? `?${search.toString()}` : ''
+  return requestJson<AdminCollegeListResponse>(`/api/v1/admin/colleges${suffix}`, {}, accessToken)
+}
+
+export function fetchAdminCollegeDetail(accessToken: string, collegeId: string): Promise<CollegeApplicationDetail> {
+  return requestJson<CollegeApplicationDetail>(`/api/v1/admin/colleges/${collegeId}`, {}, accessToken)
+}
+
+export function approveCollegeApplication(
+  accessToken: string,
+  collegeId: string,
+  comments?: string,
+): Promise<CollegeApplicationDetail> {
+  return requestJson<CollegeApplicationDetail>(
+    `/api/v1/admin/colleges/${collegeId}/approve`,
+    { method: 'POST', body: JSON.stringify({ comments: comments ?? '' }) },
+    accessToken,
+  )
+}
+
+export function rejectCollegeApplication(
+  accessToken: string,
+  collegeId: string,
+  reason: string,
+): Promise<CollegeApplicationDetail> {
+  return requestJson<CollegeApplicationDetail>(
+    `/api/v1/admin/colleges/${collegeId}/reject`,
+    { method: 'POST', body: JSON.stringify({ reason }) },
+    accessToken,
+  )
+}
+
+export function requestCollegeInformation(
+  accessToken: string,
+  collegeId: string,
+  comments: string,
+): Promise<CollegeApplicationDetail> {
+  return requestJson<CollegeApplicationDetail>(
+    `/api/v1/admin/colleges/${collegeId}/request-information`,
+    { method: 'POST', body: JSON.stringify({ comments }) },
     accessToken,
   )
 }

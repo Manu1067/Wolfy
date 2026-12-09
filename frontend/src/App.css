@@ -250,3 +250,47 @@
   .auth-grid-two { grid-template-columns: 1fr; }
   .metric-strip { grid-template-columns: 1fr; }
 }
+
+/* Phase 2: College Registration, Verification & Platform Review */
+.auth-field textarea { border: 1px solid var(--line); border-radius: 9px; background: #FAFAF8; color: var(--blue); padding: 10px 12px; font-size: 13.5px; font-family: inherit; resize: vertical; }
+.auth-field textarea:focus { border-color: var(--orange); background: var(--white); outline: none; }
+.card-header-split { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+.status-pill.info { background: #E8F1F8; color: var(--blue); }
+.status-pill.muted { background: #F1F3F2; color: var(--ink-muted); }
+
+.feedback-banner { display: flex; align-items: flex-start; gap: 10px; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; }
+.feedback-banner p { margin: 4px 0 0; }
+.feedback-banner.rejected { border: 1px solid #F3B7B1; background: #FEF3F2; color: #B42318; }
+.feedback-banner.needs-info { border: 1px solid #F5D0A9; background: var(--soft-orange); color: var(--blue); }
+.feedback-banner.verified { border: 1px solid #A6DFC5; background: #ECFDF3; color: #065F46; }
+
+.rule-note { border-left: 3px solid var(--orange); background: #FAFAF8; color: var(--ink-muted); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 12.5px; margin-bottom: 16px; }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 18px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.detail-grid > div { display: flex; flex-direction: column; gap: 3px; }
+.detail-grid span { font-size: 11px; font-weight: 800; color: var(--ink-muted); text-transform: uppercase; }
+.detail-grid strong { font-size: 13.5px; color: var(--blue); word-break: break-word; }
+.inline-ext-link { display: inline-flex; align-items: center; gap: 4px; color: var(--orange); text-decoration: none; }
+
+.edit-profile-box { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.edit-profile-box h3 { margin: 0; font-size: 17px; }
+.review-decision-box { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; }
+.review-decision-box h3 { margin: 0; font-size: 17px; }
+.danger-action { height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid #B42318; border-radius: 22px; background: #FEF3F2; color: #B42318; padding: 0 18px; font-size: 13.5px; font-weight: 900; }
+.danger-action:hover { background: #FEE4E2; }
+.confirm-panel { border: 1px solid var(--orange); background: var(--soft-orange); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+
+.search-input-wrap { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 9px; background: #FAFAF8; padding: 0 12px; height: 40px; min-width: min(300px, 100%); }
+.search-input-wrap input { border: 0; background: transparent; color: var(--blue); width: 100%; font-size: 13px; }
+.search-input-wrap input:focus { outline: none; }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.filter-chip { height: 32px; border: 1px solid var(--line); border-radius: 16px; background: #FAFAF8; color: var(--blue); padding: 0 12px; font-size: 12px; font-weight: 800; }
+.filter-chip.active { border-color: var(--orange); background: var(--orange); color: var(--white); }
+
+.timeline-list { display: flex; flex-direction: column; gap: 14px; }
+.timeline-item { display: flex; gap: 12px; align-items: flex-start; }
+.timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--orange); margin-top: 5px; flex: none; }
+.timeline-content { flex: 1; border: 1px solid var(--line); border-radius: 10px; background: #FAFAF8; padding: 10px 14px; }
+.timeline-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 13px; }
+.timeline-top span { font-size: 11.5px; color: var(--ink-muted); }
+.timeline-meta { margin: 4px 0 0; font-size: 12px; color: var(--ink-muted); }
+.timeline-comment { margin: 6px 0 0; font-size: 13px; color: var(--blue); }

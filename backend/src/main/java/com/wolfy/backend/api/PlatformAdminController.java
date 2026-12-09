@@ -7,6 +7,7 @@ import com.wolfy.backend.api.dto.PortalRequests.UpdateUserStatusRequest;
 import com.wolfy.backend.domain.AccountStatus;
 import com.wolfy.backend.domain.AuthAuditEvent;
 import com.wolfy.backend.domain.College;
+import com.wolfy.backend.domain.CollegeServiceabilityStatus;
 import com.wolfy.backend.domain.User;
 import com.wolfy.backend.domain.UserRole;
 import com.wolfy.backend.exception.ApiException;
@@ -16,6 +17,7 @@ import com.wolfy.backend.repository.UserRepository;
 import com.wolfy.backend.security.WolfyPrincipal;
 import com.wolfy.backend.service.AuthAuditService;
 import com.wolfy.backend.service.AuthService;
+import com.wolfy.backend.service.CollegeRegistrationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.time.Instant;
@@ -42,18 +44,21 @@ public class PlatformAdminController {
     private final AuthAuditEventRepository auditEventRepository;
     private final AuthService authService;
     private final AuthAuditService auditService;
+    private final CollegeRegistrationService collegeRegistrationService;
 
     public PlatformAdminController(
             CollegeRepository collegeRepository,
             UserRepository userRepository,
             AuthAuditEventRepository auditEventRepository,
             AuthService authService,
-            AuthAuditService auditService) {
+            AuthAuditService auditService,
+            CollegeRegistrationService collegeRegistrationService) {
         this.collegeRepository = collegeRepository;
         this.userRepository = userRepository;
         this.auditEventRepository = auditEventRepository;
         this.authService = authService;
         this.auditService = auditService;
+        this.collegeRegistrationService = collegeRegistrationService;
     }
 
     @GetMapping("/dashboard")
@@ -99,28 +104,33 @@ public class PlatformAdminController {
             @PathVariable UUID collegeId,
             @Valid @RequestBody UpdateCollegeStatusRequest request,
             HttpServletRequest httpRequest) {
-        College college = collegeRepository.findById(collegeId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COLLEGE_NOT_FOUND", "College was not found"));
-
         if (request.onboardingStatus() == null && request.serviceabilityStatus() == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "NO_STATUS_PROVIDED", "Provide onboardingStatus or serviceabilityStatus");
         }
-        if (request.onboardingStatus() != null) {
-            college.setOnboardingStatus(request.onboardingStatus());
-        }
-        if (request.serviceabilityStatus() != null) {
-            college.setServiceabilityStatus(request.serviceabilityStatus());
-        }
-        college = collegeRepository.save(college);
 
-        auditService.record(
-                principal.userId(),
-                "COLLEGE_STATUS_UPDATED",
-                principal.email(),
-                httpRequest.getRemoteAddr(),
-                "College=" + college.getCampusCode()
-                        + ", onboarding=" + college.getOnboardingStatus()
-                        + ", serviceability=" + college.getServiceabilityStatus());
+        if (request.onboardingStatus() != null) {
+            collegeRegistrationService.transitionCollegeStatus(
+                    principal,
+                    collegeId,
+                    request.onboardingStatus(),
+                    "STATUS_UPDATED",
+                    "College registration status updated to " + request.onboardingStatus(),
+                    httpRequest.getRemoteAddr());
+        }
+
+        College college = collegeRepository.findById(collegeId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COLLEGE_NOT_FOUND", "College was not found"));
+
+        if (request.serviceabilityStatus() != null) {
+            CollegeServiceabilityStatus previousServiceability = college.getServiceabilityStatus();
+            college.setServiceabilityStatus(request.serviceabilityStatus());
+            college = collegeRepository.save(college);
+            User admin = userRepository.findById(principal.userId())
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "Administrator not found"));
+            collegeRegistrationService.recordServiceabilityUpdate(
+                    admin, college, previousServiceability, request.serviceabilityStatus(), httpRequest.getRemoteAddr());
+        }
+
         return CollegeSummary.from(college);
     }
 

@@ -429,11 +429,11 @@ class AuthAndAuthorizationIntegrationTests {
                         .header("Authorization", "Bearer " + platformToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "onboardingStatus", "APPROVED",
+                                "onboardingStatus", "VERIFIED",
                                 "serviceabilityStatus", "PENDING_SWIGGY_REVIEW"
                         ))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.onboardingStatus").value("APPROVED"))
+                .andExpect(jsonPath("$.onboardingStatus").value("VERIFIED"))
                 .andExpect(jsonPath("$.serviceabilityStatus").value("PENDING_SWIGGY_REVIEW"));
 
         // Suspending a student immediately blocks their login and active sessions

@@ -17,8 +17,6 @@ import com.wolfy.backend.domain.AccountStatus;
 import com.wolfy.backend.domain.AuthTokenType;
 import com.wolfy.backend.domain.AuthVerificationToken;
 import com.wolfy.backend.domain.College;
-import com.wolfy.backend.domain.CollegeOnboardingStatus;
-import com.wolfy.backend.domain.CollegeServiceabilityStatus;
 import com.wolfy.backend.domain.User;
 import com.wolfy.backend.domain.UserRole;
 import com.wolfy.backend.domain.UserSession;
@@ -52,6 +50,7 @@ public class AuthService {
     private final AuthProperties authProperties;
     private final EmailDeliveryService emailDeliveryService;
     private final AuthAuditService auditService;
+    private final CollegeRegistrationService collegeRegistrationService;
 
     public AuthService(
             UserRepository userRepository,
@@ -62,7 +61,8 @@ public class AuthService {
             JwtService jwtService,
             AuthProperties authProperties,
             EmailDeliveryService emailDeliveryService,
-            AuthAuditService auditService) {
+            AuthAuditService auditService,
+            CollegeRegistrationService collegeRegistrationService) {
         this.userRepository = userRepository;
         this.collegeRepository = collegeRepository;
         this.userSessionRepository = userSessionRepository;
@@ -72,6 +72,7 @@ public class AuthService {
         this.authProperties = authProperties;
         this.emailDeliveryService = emailDeliveryService;
         this.auditService = auditService;
+        this.collegeRegistrationService = collegeRegistrationService;
     }
 
     @Transactional
@@ -124,23 +125,7 @@ public class AuthService {
             throw new ApiException(HttpStatus.CONFLICT, "EMAIL_ALREADY_EXISTS", "An account with this email already exists");
         }
 
-        String campusCode = request.campusCode().trim().toUpperCase(Locale.ROOT);
-        if (collegeRepository.existsByCampusCodeIgnoreCase(campusCode)) {
-            throw new ApiException(HttpStatus.CONFLICT, "CAMPUS_CODE_ALREADY_EXISTS", "A college with this campus code is already registered");
-        }
-
-        College college = new College();
-        college.setName(request.collegeName().trim());
-        college.setCampusCode(campusCode);
-        college.setCity(request.city().trim());
-        college.setState(request.state().trim());
-        college.setDeliveryPoint(request.deliveryPoint().trim());
-        college.setOfficialEmailDomain(normalizeOptional(request.officialEmailDomain()));
-        college.setContactEmail(email);
-        college.setContactPhone(request.phoneNumber().trim());
-        college.setOnboardingStatus(CollegeOnboardingStatus.PENDING_REVIEW);
-        college.setServiceabilityStatus(CollegeServiceabilityStatus.UNSERVICED);
-        college = collegeRepository.save(college);
+        College college = collegeRegistrationService.createCollegeFromAdminRegistration(request, meta.ipAddress());
 
         User admin = new User();
         admin.setEmail(email);
