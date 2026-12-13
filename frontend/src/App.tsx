@@ -12,6 +12,7 @@ import {
   StudentBenefits,
 } from './components/HomeSections'
 import { RoleDashboards } from './components/RoleDashboards'
+import type { PendingSwiggyCallback } from './components/SwiggyConnectPanel'
 import { useAuthStore } from './store/authStore'
 import type { AppView, CollegeSummary } from './types/auth'
 import './App.css'
@@ -27,25 +28,42 @@ const FALLBACK_COLLEGE: CollegeSummary = {
   serviceabilityStatus: 'UNSERVICED',
 }
 
-function getInitialRouteFromUrl(): { view: AppView; token: string } {
+function getInitialRouteFromUrl(): {
+  view: AppView
+  token: string
+  swiggyCallback: PendingSwiggyCallback | null
+} {
   if (typeof window === 'undefined') {
-    return { view: 'home', token: '' }
+    return { view: 'home', token: '', swiggyCallback: null }
   }
   const params = new URLSearchParams(window.location.search)
+  if (params.get('swiggy_callback') === '1' || (params.has('code') && params.has('state'))) {
+    const swiggyCallback: PendingSwiggyCallback = {
+      code: params.get('code') ?? undefined,
+      state: params.get('state') ?? undefined,
+      error: params.get('error') ?? undefined,
+      errorDescription: params.get('error_description') ?? undefined,
+    }
+    window.history.replaceState({}, document.title, window.location.pathname)
+    return { view: 'dashboard', token: '', swiggyCallback }
+  }
   const auth = params.get('auth')
   const token = params.get('token') ?? ''
-  if (auth === 'verify-email') return { view: 'verify-email', token }
-  if (auth === 'reset-password') return { view: 'reset-password', token }
-  if (auth === 'login') return { view: 'login', token: '' }
-  if (auth === 'register-student') return { view: 'register-student', token: '' }
-  if (auth === 'register-college-admin') return { view: 'register-college-admin', token: '' }
-  return { view: 'home', token: '' }
+  if (auth === 'verify-email') return { view: 'verify-email', token, swiggyCallback: null }
+  if (auth === 'reset-password') return { view: 'reset-password', token, swiggyCallback: null }
+  if (auth === 'login') return { view: 'login', token: '', swiggyCallback: null }
+  if (auth === 'register-student') return { view: 'register-student', token: '', swiggyCallback: null }
+  if (auth === 'register-college-admin') return { view: 'register-college-admin', token: '', swiggyCallback: null }
+  return { view: 'home', token: '', swiggyCallback: null }
 }
 
 function App() {
   const initialRoute = getInitialRouteFromUrl()
   const [view, setView] = useState<AppView>(initialRoute.view)
   const [urlToken] = useState<string>(initialRoute.token)
+  const [pendingSwiggyCallback, setPendingSwiggyCallback] = useState<PendingSwiggyCallback | null>(
+    initialRoute.swiggyCallback,
+  )
   const [activeCategory, setActiveCategory] = useState('All')
   const [registrationOpen, setRegistrationOpen] = useState(false)
   const [colleges, setColleges] = useState<CollegeSummary[]>([FALLBACK_COLLEGE])
@@ -104,7 +122,11 @@ function App() {
 
       {view === 'dashboard' && (
         <main>
-          <RoleDashboards onNavigate={navigate} />
+          <RoleDashboards
+            onNavigate={navigate}
+            pendingSwiggyCallback={pendingSwiggyCallback}
+            onSwiggyCallbackHandled={() => setPendingSwiggyCallback(null)}
+          />
         </main>
       )}
 

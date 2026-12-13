@@ -87,6 +87,7 @@ public class SecurityConfig {
                     "/api/v1/auth/reset-password"
                 ).permitAll()
                 .requestMatchers("/api/v1/students/**").hasRole("STUDENT")
+                .requestMatchers("/api/v1/swiggy/**").hasRole("STUDENT")
                 .requestMatchers("/api/v1/college-admin/**").hasRole("COLLEGE_ADMIN")
                 .requestMatchers("/api/v1/colleges/**").hasRole("COLLEGE_ADMIN")
                 .requestMatchers("/api/v1/platform-admin/**").hasRole("PLATFORM_ADMIN")

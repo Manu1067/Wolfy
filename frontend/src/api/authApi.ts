@@ -12,6 +12,8 @@ import type {
   PlatformDashboardResponse,
   RegistrationResponse,
   SessionView,
+  SwiggyConnectionStatusView,
+  SwiggyInitiateConnectionResponse,
   UserProfile,
   VerificationHistoryItem,
 } from '../types/auth'
@@ -322,4 +324,74 @@ export function updateUserAccountStatus(
     { method: 'PATCH', body: JSON.stringify({ accountStatus }) },
     accessToken,
   )
+}
+
+// Phase 3: Swiggy Food MCP OAuth 2.1 & Individual Ordering Proxy APIs
+
+export function fetchSwiggyConnectionStatus(accessToken: string): Promise<SwiggyConnectionStatusView> {
+  return requestJson<SwiggyConnectionStatusView>('/api/v1/swiggy/connection', {}, accessToken)
+}
+
+export function initiateSwiggyConnection(
+  accessToken: string,
+  consentAccepted: boolean,
+): Promise<SwiggyInitiateConnectionResponse> {
+  return requestJson<SwiggyInitiateConnectionResponse>(
+    '/api/v1/swiggy/connect/initiate',
+    { method: 'POST', body: JSON.stringify({ consentAccepted }) },
+    accessToken,
+  )
+}
+
+export function completeSwiggyCallback(
+  accessToken: string,
+  code: string,
+  state: string,
+): Promise<SwiggyConnectionStatusView> {
+  return requestJson<SwiggyConnectionStatusView>(
+    '/api/v1/swiggy/connect/callback',
+    { method: 'POST', body: JSON.stringify({ code, state }) },
+    accessToken,
+  )
+}
+
+export function refreshSwiggyConnection(accessToken: string): Promise<SwiggyConnectionStatusView> {
+  return requestJson<SwiggyConnectionStatusView>('/api/v1/swiggy/connect/refresh', { method: 'POST' }, accessToken)
+}
+
+export function disconnectSwiggyAccount(accessToken: string): Promise<SwiggyConnectionStatusView> {
+  return requestJson<SwiggyConnectionStatusView>('/api/v1/swiggy/disconnect', { method: 'POST' }, accessToken)
+}
+
+export function fetchSwiggyAddresses(accessToken: string, page = 1): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(`/api/v1/swiggy/food/addresses?page=${page}`, {}, accessToken)
+}
+
+export function searchSwiggyRestaurants(
+  accessToken: string,
+  body: { query: string; addressId?: string; latitude?: number; longitude?: number },
+): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    '/api/v1/swiggy/food/restaurants/search',
+    { method: 'POST', body: JSON.stringify(body) },
+    accessToken,
+  )
+}
+
+export function fetchSwiggyRestaurantMenu(
+  accessToken: string,
+  restaurantId: string,
+  addressId: string,
+): Promise<Record<string, unknown>> {
+  const params = new URLSearchParams({ addressId })
+  return requestJson<Record<string, unknown>>(
+    `/api/v1/swiggy/food/restaurants/${encodeURIComponent(restaurantId)}/menu?${params.toString()}`,
+    {},
+    accessToken,
+  )
+}
+
+export function fetchSwiggyOrders(accessToken: string, addressId?: string): Promise<Record<string, unknown>> {
+  const suffix = addressId ? `?addressId=${encodeURIComponent(addressId)}` : ''
+  return requestJson<Record<string, unknown>>(`/api/v1/swiggy/food/orders${suffix}`, {}, accessToken)
 }

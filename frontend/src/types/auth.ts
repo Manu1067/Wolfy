@@ -174,3 +174,56 @@ export interface ApiErrorPayload {
   message?: string
   fields?: Record<string, string>
 }
+
+export type SwiggyConnectionStatus = 'PENDING_AUTH' | 'CONNECTED' | 'TOKEN_EXPIRED' | 'DISCONNECTED' | 'ERROR'
+
+export interface DiscoveredMcpTool {
+  name: string
+  description: string
+}
+
+export interface SwiggyConnectionStatusView {
+  status: SwiggyConnectionStatus
+  enabled: boolean
+  foodEndpointUrl: string
+  redirectUri: string
+  grantedScope: string | null
+  accessTokenExpiresAt: string | null
+  connectedAt: string | null
+  lastRefreshedAt: string | null
+  lastToolSyncAt: string | null
+  disconnectedAt: string | null
+  lastErrorCode: string | null
+  lastErrorMessage: string | null
+  discoveredTools: DiscoveredMcpTool[]
+}
+
+export interface SwiggyInitiateConnectionResponse {
+  authorizationUrl: string
+  state: string
+  expiresAt: string
+  redirectUri: string
+  scope: string
+}
+
+export interface SwiggyAddressItem {
+  id: string
+  addressLine: string
+  phoneNumber?: string
+  addressCategory?: string
+  addressTag?: string
+}
+
+export interface SwiggyRestaurantItem {
+  id?: string
+  name: string
+  cuisines?: string[]
+  avgRating?: number
+  areaName?: string
+  distanceKm?: number
+  deliveryTimeMinutes?: number
+  deliveryTimeRange?: string
+  availabilityStatus?: string
+  costForTwo?: string
+  offer?: string
+}

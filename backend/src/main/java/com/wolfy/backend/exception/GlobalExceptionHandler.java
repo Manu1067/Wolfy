@@ -1,5 +1,6 @@
 package com.wolfy.backend.exception;
 
+import com.wolfy.backend.swiggy.SwiggyMcpException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -23,6 +24,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Map<String, Object>> handleApiException(ApiException exception) {
         return buildError(exception.getStatus(), exception.getErrorCode(), exception.getMessage());
+    }
+
+    @ExceptionHandler(SwiggyMcpException.class)
+    public ResponseEntity<Map<String, Object>> handleSwiggyMcpException(SwiggyMcpException exception) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", Instant.now().toString());
+        body.put("status", exception.getHttpStatus().value());
+        body.put("error", exception.getErrorCode());
+        body.put("message", exception.getMessage());
+        if (exception.getRetryAfterSeconds() != null) {
+            body.put("retryAfterSeconds", exception.getRetryAfterSeconds());
+        }
+        if (exception.getReportId() != null && !exception.getReportId().isBlank()) {
+            body.put("reportId", exception.getReportId());
+        }
+        return ResponseEntity.status(exception.getHttpStatus()).body(body);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

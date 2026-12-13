@@ -31,8 +31,17 @@ import type {
   SessionView,
 } from '../types/auth'
 import { CollegeRegistrationWorkspace, PlatformCollegeManagement } from './CollegeWorkflowViews'
+import { SwiggyConnectPanel, type PendingSwiggyCallback } from './SwiggyConnectPanel'
 
-export function RoleDashboards({ onNavigate }: { onNavigate: (view: AppView) => void }) {
+export function RoleDashboards({
+  onNavigate,
+  pendingSwiggyCallback = null,
+  onSwiggyCallbackHandled = () => {},
+}: {
+  onNavigate: (view: AppView) => void
+  pendingSwiggyCallback?: PendingSwiggyCallback | null
+  onSwiggyCallbackHandled?: () => void
+}) {
   const { user, accessToken, setUser, ensureFreshAccessToken, logout, logoutAll } = useAuthStore()
 
   const [sessions, setSessions] = useState<SessionView[]>([])
@@ -204,39 +213,47 @@ export function RoleDashboards({ onNavigate }: { onNavigate: (view: AppView) => 
       )}
 
       {user.role === 'STUDENT' && (
-        <div className="dashboard-grid">
-          <article className="dashboard-card">
-            <div className="card-heading">
-              <UserRound size={19} />
-              <h2>My Student Profile</h2>
-            </div>
-            <div className="status-pills">
-              <span className={user.emailVerified ? 'status-pill ok' : 'status-pill warn'}>
-                Email {user.emailVerified ? 'Verified' : 'Unverified'}
-              </span>
-              <span className={user.collegeVerified ? 'status-pill ok' : 'status-pill neutral'}>
-                College Benefits {user.collegeVerified ? 'Verified' : 'Pending Campus Verification'}
-              </span>
-            </div>
-            <p className="dashboard-meta">
-              Student ID: <b>{user.studentIdCode ?? '—'}</b> · College:{' '}
-              <b>{user.college?.name ?? '—'}</b> ({user.college?.onboardingStatus ?? 'PENDING_REVIEW'} ·{' '}
-              {user.college?.serviceabilityStatus ?? 'UNSERVICED'})
-            </p>
-            <form className="auth-form" onSubmit={handleStudentSave}>
-              <label className="auth-field">
-                <span>Full name</span>
-                <input value={editName} onChange={(e) => setEditName(e.target.value)} />
-              </label>
-              <label className="auth-field">
-                <span>Phone number</span>
-                <input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
-              </label>
-              <button className="primary-action" type="submit">
-                Save Profile
-              </button>
-            </form>
-          </article>
+        <div className="dashboard-stack">
+          <div className="dashboard-grid">
+            <article className="dashboard-card">
+              <div className="card-heading">
+                <UserRound size={19} />
+                <h2>My Student Profile</h2>
+              </div>
+              <div className="status-pills">
+                <span className={user.emailVerified ? 'status-pill ok' : 'status-pill warn'}>
+                  Email {user.emailVerified ? 'Verified' : 'Unverified'}
+                </span>
+                <span className={user.collegeVerified ? 'status-pill ok' : 'status-pill neutral'}>
+                  College Benefits {user.collegeVerified ? 'Verified' : 'Pending Campus Verification'}
+                </span>
+              </div>
+              <p className="dashboard-meta">
+                Student ID: <b>{user.studentIdCode ?? '—'}</b> · College:{' '}
+                <b>{user.college?.name ?? '—'}</b> ({user.college?.onboardingStatus ?? 'PENDING_REVIEW'} ·{' '}
+                {user.college?.serviceabilityStatus ?? 'UNSERVICED'})
+              </p>
+              <form className="auth-form" onSubmit={handleStudentSave}>
+                <label className="auth-field">
+                  <span>Full name</span>
+                  <input value={editName} onChange={(e) => setEditName(e.target.value)} />
+                </label>
+                <label className="auth-field">
+                  <span>Phone number</span>
+                  <input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
+                </label>
+                <button className="primary-action" type="submit">
+                  Save Profile
+                </button>
+              </form>
+            </article>
+          </div>
+
+          <SwiggyConnectPanel
+            accessToken={accessToken}
+            pendingCallback={pendingSwiggyCallback}
+            onCallbackHandled={onSwiggyCallbackHandled}
+          />
         </div>
       )}
 
