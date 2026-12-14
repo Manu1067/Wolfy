@@ -2,10 +2,15 @@ package com.wolfy.backend.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.wolfy.backend.api.dto.SwiggyDtos.ApplyCouponRequest;
+import com.wolfy.backend.api.dto.SwiggyDtos.CartRevalidationResponse;
+import com.wolfy.backend.api.dto.SwiggyDtos.CheckPaymentStatusRequest;
+import com.wolfy.backend.api.dto.SwiggyDtos.ConfirmOrderRequest;
+import com.wolfy.backend.api.dto.SwiggyDtos.CreateAddressRequest;
 import com.wolfy.backend.api.dto.SwiggyDtos.InitiateConnectionRequest;
 import com.wolfy.backend.api.dto.SwiggyDtos.InitiateConnectionResponse;
 import com.wolfy.backend.api.dto.SwiggyDtos.OAuthCallbackRequest;
 import com.wolfy.backend.api.dto.SwiggyDtos.PlaceOrderRequest;
+import com.wolfy.backend.api.dto.SwiggyDtos.RevalidateCartRequest;
 import com.wolfy.backend.api.dto.SwiggyDtos.SearchMenuRequest;
 import com.wolfy.backend.api.dto.SwiggyDtos.SearchRestaurantsRequest;
 import com.wolfy.backend.api.dto.SwiggyDtos.SwiggyConnectionStatusView;
@@ -75,6 +80,13 @@ public class SwiggyMcpController {
         return foodService.getAddresses(principal, page, selectedAddressId);
     }
 
+    @PostMapping("/food/addresses")
+    public JsonNode createAddress(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @Valid @RequestBody CreateAddressRequest request) {
+        return foodService.createAddress(principal, request);
+    }
+
     @PostMapping("/food/restaurants/search")
     public JsonNode searchRestaurants(
             @AuthenticationPrincipal WolfyPrincipal principal,
@@ -116,6 +128,13 @@ public class SwiggyMcpController {
         return foodService.updateCart(principal, request);
     }
 
+    @PostMapping("/food/cart/revalidate")
+    public CartRevalidationResponse revalidateCart(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @Valid @RequestBody RevalidateCartRequest request) {
+        return foodService.revalidateCart(principal, request);
+    }
+
     @DeleteMapping("/food/cart")
     public JsonNode flushCart(@AuthenticationPrincipal WolfyPrincipal principal) {
         return foodService.flushCart(principal);
@@ -148,6 +167,20 @@ public class SwiggyMcpController {
             @AuthenticationPrincipal WolfyPrincipal principal,
             @Valid @RequestBody PlaceOrderRequest request) {
         return foodService.placeOrder(principal, request);
+    }
+
+    @PostMapping("/food/payments/status")
+    public JsonNode checkPaymentStatus(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @Valid @RequestBody CheckPaymentStatusRequest request) {
+        return foodService.checkPaymentStatus(principal, request);
+    }
+
+    @PostMapping("/food/orders/confirm")
+    public JsonNode confirmOrder(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @Valid @RequestBody ConfirmOrderRequest request) {
+        return foodService.confirmOrder(principal, request);
     }
 
     @GetMapping("/food/orders")

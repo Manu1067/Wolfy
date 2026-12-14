@@ -185,6 +185,8 @@ export interface DiscoveredMcpTool {
 export interface SwiggyConnectionStatusView {
   status: SwiggyConnectionStatus
   enabled: boolean
+  mode: string
+  staticClientConfigured: boolean
   foodEndpointUrl: string
   redirectUri: string
   grantedScope: string | null
@@ -209,16 +211,42 @@ export interface SwiggyInitiateConnectionResponse {
 export interface SwiggyAddressItem {
   id: string
   addressLine: string
+  addressLine2?: string
+  locality?: string
+  city?: string
+  postalCode?: string
+  latitude?: number
+  longitude?: number
   phoneNumber?: string
   addressCategory?: string
   addressTag?: string
+  isDefault?: boolean
+}
+
+export interface CreateAddressPayload {
+  fullAddress: string
+  addressLine: string
+  addressLine2: string
+  locality?: string
+  city: string
+  postalCode: string
+  latitude?: number
+  longitude?: number
+  addressCategory: 'HOME' | 'WORK' | 'OFFICE' | 'FRIENDS_AND_FAMILY' | 'OTHER'
+  addressTag?: string
+  userName: string
+  userPhone: string
+  receiverName?: string
+  receiverPhone?: string
 }
 
 export interface SwiggyRestaurantItem {
   id?: string
   name: string
   cuisines?: string[]
+  imageUrl?: string
   avgRating?: number
+  totalRatings?: number | string
   areaName?: string
   distanceKm?: number
   deliveryTimeMinutes?: number
@@ -226,4 +254,112 @@ export interface SwiggyRestaurantItem {
   availabilityStatus?: string
   costForTwo?: string
   offer?: string
+}
+
+export interface SwiggySortOption {
+  key: string
+  title?: string
+  label?: string
+}
+
+export interface SwiggyAddonChoice {
+  id: string
+  name: string
+  price?: number
+  inStock?: number | boolean
+  isVeg?: boolean
+}
+
+export interface SwiggyAddonGroup {
+  groupId: string
+  groupName: string
+  minAddons?: number
+  maxAddons?: number
+  choices: SwiggyAddonChoice[]
+}
+
+export interface SwiggyMenuVariantOption {
+  id: string
+  name: string
+  price?: number
+  inStock?: number | boolean
+  isVeg?: boolean
+  dependsOn?: Array<{ groupId?: string; variationId?: string }>
+}
+
+export interface SwiggyMenuVariantGroup {
+  groupId: string
+  name: string
+  variations: SwiggyMenuVariantOption[]
+}
+
+export interface SwiggyMenuItem {
+  id: string
+  name: string
+  description?: string
+  price?: number
+  finalPrice?: number
+  defaultPrice?: number
+  imageUrl?: string
+  isVeg?: boolean
+  vegClassifier?: string
+  inStock?: number | boolean
+  rating?: number
+  ratingCount?: number | string
+  priceModel?: 'additive' | 'combination' | string
+  variations?: SwiggyMenuVariantGroup[]
+  variantsV2?: SwiggyMenuVariantGroup[]
+  addons?: SwiggyAddonGroup[]
+  customizable?: boolean
+}
+
+export interface SwiggyCartItemPayload {
+  menu_item_id: string
+  quantity: number
+  variants?: Array<{ group_id: string; variation_id: string }>
+  addons?: Array<{ group_id: string; choice_id: string }>
+}
+
+export interface CartRevalidationResponse {
+  validForCheckout: boolean
+  cartExpiredOrEmpty: boolean
+  priceChanged: boolean
+  itemCountChanged: boolean
+  hasUnavailableItems: boolean
+  modifierIssue: string | null
+  unavailableItemNames: string[]
+  itemTotal: number | null
+  deliveryCharge: number | null
+  taxesAndCharges: number | null
+  couponDiscount: number | null
+  toPay: number | null
+  itemCount: number
+  cart: Record<string, unknown>
+  paymentOptions: Record<string, unknown>
+}
+
+export interface PlaceOrderPayload {
+  addressId: string
+  paymentMethod?: string
+  intentApp?: string
+  generateUPIQR?: boolean
+  noteToRestaurant?: string
+  userConfirmed: boolean
+}
+
+export interface CheckPaymentStatusPayload {
+  paasId: string
+  orderId?: string
+  addressId?: string
+  cartId?: string
+  lat?: number
+  lng?: number
+}
+
+export interface ConfirmOrderPayload {
+  orderId: string
+  addressId: string
+  cartId?: string
+  lat?: number
+  lng?: number
 }

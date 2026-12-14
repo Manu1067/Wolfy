@@ -1,30 +1,24 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   AlertCircle,
   CheckCircle2,
   ExternalLink,
   Link2,
   Loader2,
-  MapPin,
   RefreshCw,
-  Search,
   ShieldCheck,
   Unlink,
-  UtensilsCrossed,
 } from 'lucide-react'
 import {
   ApiRequestError,
   completeSwiggyCallback,
   disconnectSwiggyAccount,
-  fetchSwiggyAddresses,
   fetchSwiggyConnectionStatus,
-  fetchSwiggyOrders,
-  fetchSwiggyRestaurantMenu,
   initiateSwiggyConnection,
   refreshSwiggyConnection,
-  searchSwiggyRestaurants,
 } from '../api/authApi'
-import type { SwiggyAddressItem, SwiggyConnectionStatusView, SwiggyRestaurantItem } from '../types/auth'
+import type { SwiggyConnectionStatusView } from '../types/auth'
+import { FoodOrderingWorkspace } from './FoodOrderingWorkspace'
 
 export interface PendingSwiggyCallback {
   code?: string
@@ -35,6 +29,8 @@ export interface PendingSwiggyCallback {
 
 interface SwiggyConnectPanelProps {
   accessToken: string
+  studentName?: string
+  studentPhone?: string | null
   pendingCallback: PendingSwiggyCallback | null
   onCallbackHandled: () => void
 }
@@ -48,6 +44,8 @@ function statusPillClass(status: SwiggyConnectionStatusView['status']): string {
 
 export function SwiggyConnectPanel({
   accessToken,
+  studentName = '',
+  studentPhone = null,
   pendingCallback,
   onCallbackHandled,
 }: SwiggyConnectPanelProps) {
@@ -57,15 +55,6 @@ export function SwiggyConnectPanel({
   const [working, setWorking] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [successMsg, setSuccessMsg] = useState<string | null>(null)
-
-  // Live MCP Food Explorer state (populated strictly from Swiggy MCP tool outputs)
-  const [addresses, setAddresses] = useState<SwiggyAddressItem[]>([])
-  const [selectedAddressId, setSelectedAddressId] = useState('')
-  const [searchQuery, setSearchQuery] = useState('biryani')
-  const [restaurants, setRestaurants] = useState<SwiggyRestaurantItem[]>([])
-  const [menuPreview, setMenuPreview] = useState<string | null>(null)
-  const [ordersPreview, setOrdersPreview] = useState<string | null>(null)
-  const [toolLoading, setToolLoading] = useState(false)
 
   const onCallbackHandledRef = useRef(onCallbackHandled)
   useEffect(() => {
@@ -158,86 +147,11 @@ export function SwiggyConnectPanel({
     try {
       const updated = await disconnectSwiggyAccount(accessToken)
       setConnection(updated)
-      setAddresses([])
-      setRestaurants([])
-      setMenuPreview(null)
-      setOrdersPreview(null)
-      setSelectedAddressId('')
       setSuccessMsg('Swiggy account disconnected and stored tokens cleared.')
     } catch (error) {
       setErrorMsg(error instanceof ApiRequestError ? error.message : 'Failed to disconnect Swiggy account.')
     } finally {
       setWorking(false)
-    }
-  }
-
-  const handleLoadAddresses = async () => {
-    setErrorMsg(null)
-    setToolLoading(true)
-    try {
-      const data = await fetchSwiggyAddresses(accessToken)
-      const list = Array.isArray(data.addresses) ? (data.addresses as SwiggyAddressItem[]) : []
-      setAddresses(list)
-      if (list.length > 0) {
-        setSelectedAddressId(list[0].id)
-      }
-      if (list.length === 0) {
-        setSuccessMsg('No saved addresses returned by Swiggy for this account.')
-      }
-    } catch (error) {
-      setErrorMsg(error instanceof ApiRequestError ? error.message : 'Failed to fetch Swiggy addresses.')
-    } finally {
-      setToolLoading(false)
-    }
-  }
-
-  const handleSearchRestaurants = async (event: FormEvent) => {
-    event.preventDefault()
-    if (!selectedAddressId) {
-      setErrorMsg('Load and select a Swiggy saved address before searching restaurants.')
-      return
-    }
-    setErrorMsg(null)
-    setMenuPreview(null)
-    setToolLoading(true)
-    try {
-      const data = await searchSwiggyRestaurants(accessToken, {
-        query: searchQuery.trim() || 'biryani',
-        addressId: selectedAddressId,
-      })
-      const list = Array.isArray(data.restaurants) ? (data.restaurants as SwiggyRestaurantItem[]) : []
-      setRestaurants(list)
-    } catch (error) {
-      setErrorMsg(error instanceof ApiRequestError ? error.message : 'Failed to search Swiggy restaurants.')
-    } finally {
-      setToolLoading(false)
-    }
-  }
-
-  const handleInspectMenu = async (restaurantId: string) => {
-    if (!selectedAddressId) return
-    setErrorMsg(null)
-    setToolLoading(true)
-    try {
-      const data = await fetchSwiggyRestaurantMenu(accessToken, restaurantId, selectedAddressId)
-      setMenuPreview(JSON.stringify(data, null, 2))
-    } catch (error) {
-      setErrorMsg(error instanceof ApiRequestError ? error.message : 'Failed to load restaurant menu.')
-    } finally {
-      setToolLoading(false)
-    }
-  }
-
-  const handleLoadOrders = async () => {
-    setErrorMsg(null)
-    setToolLoading(true)
-    try {
-      const data = await fetchSwiggyOrders(accessToken, selectedAddressId || undefined)
-      setOrdersPreview(JSON.stringify(data, null, 2))
-    } catch (error) {
-      setErrorMsg(error instanceof ApiRequestError ? error.message : 'Failed to load Swiggy order history.')
-    } finally {
-      setToolLoading(false)
     }
   }
 
@@ -250,13 +164,16 @@ export function SwiggyConnectPanel({
             <h2>External Individual Ordering Connection (OAuth 2.1 + PKCE)</h2>
           </div>
           <p className="dashboard-meta">
-            Connect your personal Swiggy account for live individual discovery & ordering via Swiggy Food MCP.
+            Connect your personal Swiggy account for live individual discovery &amp; ordering via Swiggy Food MCP.
           </p>
         </div>
         {connection && (
-          <span className={statusPillClass(connection.status)}>
-            Status: {connection.status.replace(/_/g, ' ')}
-          </span>
+          <div className="status-pills">
+            <span className="status-pill info">Mode: {connection.mode}</span>
+            <span className={statusPillClass(connection.status)}>
+              Status: {connection.status.replace(/_/g, ' ')}
+            </span>
+          </div>
         )}
       </div>
 
@@ -381,110 +298,12 @@ export function SwiggyConnectPanel({
                 </button>
               </div>
 
-              <div className="swiggy-explorer">
-                <h3>Live Individual Discovery (Via Connected MCP Session)</h3>
-                <div className="registration-success-actions">
-                  <button
-                    className="secondary-dark-action small"
-                    type="button"
-                    disabled={toolLoading}
-                    onClick={() => void handleLoadAddresses()}
-                  >
-                    <MapPin size={14} /> Load Saved Addresses
-                  </button>
-                  <button
-                    className="secondary-dark-action small"
-                    type="button"
-                    disabled={toolLoading}
-                    onClick={() => void handleLoadOrders()}
-                  >
-                    <UtensilsCrossed size={14} /> Fetch My Orders
-                  </button>
-                </div>
-
-                {addresses.length > 0 && (
-                  <label className="auth-field" style={{ marginTop: 12 }}>
-                    <span>Select delivery address</span>
-                    <select value={selectedAddressId} onChange={(e) => setSelectedAddressId(e.target.value)}>
-                      {addresses.map((addr) => (
-                        <option key={addr.id} value={addr.id}>
-                          {addr.addressCategory ? `[${addr.addressCategory}] ` : ''}
-                          {addr.addressLine}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-
-                <form className="swiggy-search-bar" onSubmit={handleSearchRestaurants}>
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search live restaurants (e.g., biryani, dosa)..."
-                    aria-label="Search live restaurants"
-                  />
-                  <button className="primary-action" type="submit" disabled={toolLoading}>
-                    {toolLoading ? <Loader2 size={15} className="spin" /> : <Search size={15} />}
-                    Search
-                  </button>
-                </form>
-
-                {restaurants.length > 0 && (
-                  <div className="table-scroll">
-                    <table className="wolfy-table">
-                      <thead>
-                        <tr>
-                          <th>Restaurant</th>
-                          <th>Status</th>
-                          <th>Rating &amp; ETA</th>
-                          <th>Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {restaurants.map((rest, idx) => (
-                          <tr key={rest.id ?? `${rest.name}-${idx}`}>
-                            <td>
-                              <b>{rest.name}</b>
-                              <div className="table-sub">
-                                {rest.cuisines?.join(', ') ?? '—'} {rest.areaName ? `· ${rest.areaName}` : ''}
-                              </div>
-                            </td>
-                            <td>{rest.availabilityStatus ?? 'UNKNOWN'}</td>
-                            <td>
-                              {rest.avgRating ?? '—'} ★ ·{' '}
-                              {rest.deliveryTimeRange ?? (rest.deliveryTimeMinutes ? `${rest.deliveryTimeMinutes} min` : '—')}
-                            </td>
-                            <td>
-                              {rest.id && (
-                                <button
-                                  className="secondary-dark-action small"
-                                  type="button"
-                                  disabled={toolLoading}
-                                  onClick={() => void handleInspectMenu(rest.id!)}
-                                >
-                                  Browse Menu
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-                {menuPreview && (
-                  <pre className="mcp-json-preview" aria-label="Menu output">
-                    {menuPreview}
-                  </pre>
-                )}
-                {ordersPreview && (
-                  <pre className="mcp-json-preview" aria-label="Orders output">
-                    {ordersPreview}
-                  </pre>
-                )}
-              </div>
+              <FoodOrderingWorkspace
+                accessToken={accessToken}
+                connection={connection}
+                studentName={studentName}
+                studentPhone={studentPhone}
+              />
             </div>
           )}
         </>

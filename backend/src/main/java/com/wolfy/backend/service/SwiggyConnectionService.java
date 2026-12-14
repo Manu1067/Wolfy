@@ -329,10 +329,16 @@ public class SwiggyConnectionService {
     }
 
     private SwiggyConnectionStatusView toView(SwiggyUserConnection connection) {
+        boolean staticClientConfigured = properties.getClientId() != null && !properties.getClientId().isBlank();
+        String mode = properties.getMode() != null && !properties.getMode().isBlank()
+                ? properties.getMode().trim().toUpperCase()
+                : "LIVE";
         if (connection == null) {
             return new SwiggyConnectionStatusView(
                     SwiggyConnectionStatus.DISCONNECTED,
                     properties.isEnabled(),
+                    mode,
+                    staticClientConfigured,
                     properties.getFoodEndpointUrl(),
                     properties.getRedirectUri(),
                     null,
@@ -349,6 +355,8 @@ public class SwiggyConnectionService {
         return new SwiggyConnectionStatusView(
                 connection.getConnectionStatus(),
                 properties.isEnabled(),
+                mode,
+                staticClientConfigured,
                 properties.getFoodEndpointUrl(),
                 properties.getRedirectUri(),
                 connection.getGrantedScope(),

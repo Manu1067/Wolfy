@@ -4,14 +4,20 @@ import type {
   AdminCollegeListResponse,
   ApiErrorPayload,
   AuthTokenResponse,
+  CartRevalidationResponse,
+  CheckPaymentStatusPayload,
   CollegeAdminDashboardResponse,
   CollegeApplicationDetail,
   CollegeOnboardingStatus,
   CollegeServiceabilityStatus,
   CollegeSummary,
+  ConfirmOrderPayload,
+  CreateAddressPayload,
+  PlaceOrderPayload,
   PlatformDashboardResponse,
   RegistrationResponse,
   SessionView,
+  SwiggyCartItemPayload,
   SwiggyConnectionStatusView,
   SwiggyInitiateConnectionResponse,
   UserProfile,
@@ -363,13 +369,34 @@ export function disconnectSwiggyAccount(accessToken: string): Promise<SwiggyConn
   return requestJson<SwiggyConnectionStatusView>('/api/v1/swiggy/disconnect', { method: 'POST' }, accessToken)
 }
 
-export function fetchSwiggyAddresses(accessToken: string, page = 1): Promise<Record<string, unknown>> {
-  return requestJson<Record<string, unknown>>(`/api/v1/swiggy/food/addresses?page=${page}`, {}, accessToken)
+export function fetchSwiggyAddresses(accessToken: string, page = 1, selectedAddressId?: string): Promise<Record<string, unknown>> {
+  const params = new URLSearchParams({ page: String(page) })
+  if (selectedAddressId) params.set('selectedAddressId', selectedAddressId)
+  return requestJson<Record<string, unknown>>(`/api/v1/swiggy/food/addresses?${params.toString()}`, {}, accessToken)
+}
+
+export function createSwiggyAddress(
+  accessToken: string,
+  payload: CreateAddressPayload,
+): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    '/api/v1/swiggy/food/addresses',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
 }
 
 export function searchSwiggyRestaurants(
   accessToken: string,
-  body: { query: string; addressId?: string; latitude?: number; longitude?: number },
+  body: {
+    query: string
+    addressId?: string
+    latitude?: number
+    longitude?: number
+    offset?: number
+    filters?: string[]
+    sortKey?: string
+  },
 ): Promise<Record<string, unknown>> {
   return requestJson<Record<string, unknown>>(
     '/api/v1/swiggy/food/restaurants/search',
@@ -382,8 +409,14 @@ export function fetchSwiggyRestaurantMenu(
   accessToken: string,
   restaurantId: string,
   addressId: string,
+  page = 1,
+  pageSize = 25,
 ): Promise<Record<string, unknown>> {
-  const params = new URLSearchParams({ addressId })
+  const params = new URLSearchParams({
+    addressId,
+    page: String(page),
+    pageSize: String(pageSize),
+  })
   return requestJson<Record<string, unknown>>(
     `/api/v1/swiggy/food/restaurants/${encodeURIComponent(restaurantId)}/menu?${params.toString()}`,
     {},
@@ -391,7 +424,160 @@ export function fetchSwiggyRestaurantMenu(
   )
 }
 
-export function fetchSwiggyOrders(accessToken: string, addressId?: string): Promise<Record<string, unknown>> {
+export function searchSwiggyMenu(
+  accessToken: string,
+  body: {
+    query: string
+    addressId?: string
+    latitude?: number
+    longitude?: number
+    restaurantIdOfAddedItem?: string
+    vegFilter?: number
+    offset?: number
+  },
+): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    '/api/v1/swiggy/food/menu/search',
+    { method: 'POST', body: JSON.stringify(body) },
+    accessToken,
+  )
+}
+
+export function getSwiggyCart(
+  accessToken: string,
+  addressId: string,
+  restaurantName?: string,
+): Promise<Record<string, unknown>> {
+  const params = new URLSearchParams({ addressId })
+  if (restaurantName) params.set('restaurantName', restaurantName)
+  return requestJson<Record<string, unknown>>(`/api/v1/swiggy/food/cart?${params.toString()}`, {}, accessToken)
+}
+
+export function updateSwiggyCart(
+  accessToken: string,
+  body: {
+    restaurantId: string
+    cartItems: SwiggyCartItemPayload[]
+    addressId: string
+    restaurantName?: string
+    cutleryOptIn?: boolean
+  },
+): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    '/api/v1/swiggy/food/cart',
+    { method: 'POST', body: JSON.stringify(body) },
+    accessToken,
+  )
+}
+
+export function revalidateSwiggyCart(
+  accessToken: string,
+  body: {
+    addressId: string
+    restaurantName?: string
+    expectedToPay?: number
+    expectedItemCount?: number
+  },
+): Promise<CartRevalidationResponse> {
+  return requestJson<CartRevalidationResponse>(
+    '/api/v1/swiggy/food/cart/revalidate',
+    { method: 'POST', body: JSON.stringify(body) },
+    accessToken,
+  )
+}
+
+export function flushSwiggyCart(accessToken: string): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>('/api/v1/swiggy/food/cart', { method: 'DELETE' }, accessToken)
+}
+
+export function fetchSwiggyCoupons(
+  accessToken: string,
+  restaurantId: string,
+  addressId: string,
+): Promise<Record<string, unknown>> {
+  const params = new URLSearchParams({ restaurantId, addressId })
+  return requestJson<Record<string, unknown>>(`/api/v1/swiggy/food/coupons?${params.toString()}`, {}, accessToken)
+}
+
+export function applySwiggyCoupon(
+  accessToken: string,
+  couponCode: string,
+  addressId: string,
+): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    '/api/v1/swiggy/food/coupons/apply',
+    { method: 'POST', body: JSON.stringify({ couponCode, addressId }) },
+    accessToken,
+  )
+}
+
+export function fetchSwiggyPaymentOptions(accessToken: string, addressId?: string): Promise<Record<string, unknown>> {
   const suffix = addressId ? `?addressId=${encodeURIComponent(addressId)}` : ''
+  return requestJson<Record<string, unknown>>(`/api/v1/swiggy/food/payment-options${suffix}`, {}, accessToken)
+}
+
+export function placeSwiggyOrder(accessToken: string, payload: PlaceOrderPayload): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    '/api/v1/swiggy/food/orders',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function checkSwiggyPaymentStatus(
+  accessToken: string,
+  payload: CheckPaymentStatusPayload,
+): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    '/api/v1/swiggy/food/payments/status',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function confirmSwiggyOrder(
+  accessToken: string,
+  payload: ConfirmOrderPayload,
+): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    '/api/v1/swiggy/food/orders/confirm',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function fetchSwiggyOrders(
+  accessToken: string,
+  addressId?: string,
+  activeOnly?: boolean,
+): Promise<Record<string, unknown>> {
+  const params = new URLSearchParams()
+  if (addressId) params.set('addressId', addressId)
+  if (activeOnly !== undefined) params.set('activeOnly', String(activeOnly))
+  const suffix = params.toString() ? `?${params.toString()}` : ''
   return requestJson<Record<string, unknown>>(`/api/v1/swiggy/food/orders${suffix}`, {}, accessToken)
+}
+
+export function fetchSwiggyOrderDetails(accessToken: string, orderId: string): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    `/api/v1/swiggy/food/orders/${encodeURIComponent(orderId)}`,
+    {},
+    accessToken,
+  )
+}
+
+export function trackSwiggyOrder(accessToken: string, orderId: string): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    `/api/v1/swiggy/food/orders/${encodeURIComponent(orderId)}/track`,
+    {},
+    accessToken,
+  )
+}
+
+export function fetchSwiggyDeliveryStatus(accessToken: string, orderId: string): Promise<Record<string, unknown>> {
+  return requestJson<Record<string, unknown>>(
+    `/api/v1/swiggy/food/orders/${encodeURIComponent(orderId)}/delivery-status`,
+    {},
+    accessToken,
+  )
 }

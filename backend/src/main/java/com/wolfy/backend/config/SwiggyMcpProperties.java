@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 public class SwiggyMcpProperties {
 
     private boolean enabled = true;
+    private String mode = "LIVE";
     private String authBaseUrl = "https://mcp.swiggy.com";
     private String foodEndpointUrl = "https://mcp.swiggy.com/food";
     private String clientId = "";
@@ -24,6 +25,14 @@ public class SwiggyMcpProperties {
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public String getMode() {
+        return mode;
+    }
+
+    public void setMode(String mode) {
+        this.mode = mode;
     }
 
     public String getAuthBaseUrl() {

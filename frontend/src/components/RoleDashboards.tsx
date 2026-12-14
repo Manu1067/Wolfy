@@ -331,6 +331,8 @@ export function RoleDashboards({
 
           <SwiggyConnectPanel
             accessToken={accessToken}
+            studentName={user.fullName}
+            studentPhone={user.phoneNumber}
             pendingCallback={pendingSwiggyCallback}
             onCallbackHandled={onSwiggyCallbackHandled}
           />
