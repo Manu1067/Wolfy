@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   AlertCircle,
   ArrowLeft,
@@ -33,16 +33,29 @@ import type {
 import { CollegeRegistrationWorkspace, PlatformCollegeManagement } from './CollegeWorkflowViews'
 import { SwiggyConnectPanel, type PendingSwiggyCallback } from './SwiggyConnectPanel'
 
+const NOOP = () => {}
+
 export function RoleDashboards({
   onNavigate,
   pendingSwiggyCallback = null,
-  onSwiggyCallbackHandled = () => {},
+  onSwiggyCallbackHandled = NOOP,
 }: {
   onNavigate: (view: AppView) => void
   pendingSwiggyCallback?: PendingSwiggyCallback | null
   onSwiggyCallbackHandled?: () => void
 }) {
-  const { user, accessToken, setUser, ensureFreshAccessToken, logout, logoutAll } = useAuthStore()
+  const user = useAuthStore((state) => state.user)
+  const accessToken = useAuthStore((state) => state.accessToken)
+  const setUser = useAuthStore((state) => state.setUser)
+  const ensureFreshAccessToken = useAuthStore((state) => state.ensureFreshAccessToken)
+  const refreshAccessTokenOnce = useAuthStore((state) => state.refreshAccessTokenOnce)
+  const syncCurrentUser = useAuthStore((state) => state.syncCurrentUser)
+  const logout = useAuthStore((state) => state.logout)
+  const logoutAll = useAuthStore((state) => state.logoutAll)
+
+  const userId = user?.id ?? null
+  const userRole = user?.role ?? null
+  const userCollegeId = user?.college?.id ?? null
 
   const [sessions, setSessions] = useState<SessionView[]>([])
   const [collegeDashboard, setCollegeDashboard] = useState<CollegeAdminDashboardResponse | null>(null)
@@ -54,39 +67,106 @@ export function RoleDashboards({
   const [editName, setEditName] = useState(user?.fullName ?? '')
   const [editPhone, setEditPhone] = useState(user?.phoneNumber ?? '')
 
+  const onNavigateRef = useRef(onNavigate)
+  useEffect(() => {
+    onNavigateRef.current = onNavigate
+  }, [onNavigate])
+
+  const inFlightLoadRef = useRef<{ key: string; promise: Promise<void> } | null>(null)
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
   useEffect(() => {
     setEditName(user?.fullName ?? '')
     setEditPhone(user?.phoneNumber ?? '')
-  }, [user])
+  }, [user?.fullName, user?.phoneNumber])
 
-  const loadRoleData = useCallback(async () => {
-    if (!user || !accessToken) return
-    setLoading(true)
-    setErrorMessage(null)
-    try {
-      const token = await ensureFreshAccessToken()
-      if (!token) {
-        onNavigate('login')
-        return
-      }
-      const activeSessions = await fetchActiveSessions(token)
-      setSessions(activeSessions)
+  const loadRoleData = useCallback(
+    async (forceReload = false) => {
+      if (!userId || !userRole || !accessToken) return
 
-      if (user.role === 'COLLEGE_ADMIN' && user.college) {
-        setCollegeDashboard(await fetchCollegeAdminDashboard(token))
-      } else if (user.role === 'PLATFORM_ADMIN') {
-        setPlatformDashboard(await fetchPlatformAdminDashboard(token))
+      const loadKey = `${userId}:${userRole}:${userCollegeId ?? 'none'}:${accessToken}`
+      if (!forceReload && inFlightLoadRef.current?.key === loadKey) {
+        return inFlightLoadRef.current.promise
       }
-    } catch (error) {
-      setErrorMessage(error instanceof ApiRequestError ? error.message : 'Unable to load dashboard data.')
-    } finally {
-      setLoading(false)
-    }
-  }, [user, accessToken, ensureFreshAccessToken, onNavigate])
+
+      const task = (async () => {
+        if (mountedRef.current) {
+          setLoading(true)
+          setErrorMessage(null)
+        }
+        try {
+          let token = await ensureFreshAccessToken()
+          if (!token) {
+            onNavigateRef.current('login')
+            return
+          }
+
+          const fetchAllForToken = async (activeToken: string) => {
+            const activeSessions = await fetchActiveSessions(activeToken)
+            let nextCollegeDash: CollegeAdminDashboardResponse | null = null
+            let nextPlatformDash: PlatformDashboardResponse | null = null
+
+            if (userRole === 'COLLEGE_ADMIN' && userCollegeId) {
+              nextCollegeDash = await fetchCollegeAdminDashboard(activeToken)
+            } else if (userRole === 'PLATFORM_ADMIN') {
+              nextPlatformDash = await fetchPlatformAdminDashboard(activeToken)
+            }
+
+            if (mountedRef.current) {
+              setSessions(activeSessions)
+              if (nextCollegeDash) setCollegeDashboard(nextCollegeDash)
+              if (nextPlatformDash) setPlatformDashboard(nextPlatformDash)
+            }
+          }
+
+          try {
+            await fetchAllForToken(token)
+          } catch (error) {
+            if (error instanceof ApiRequestError && error.status === 401) {
+              const rotatedToken = await refreshAccessTokenOnce()
+              if (!rotatedToken) {
+                onNavigateRef.current('login')
+                return
+              }
+              token = rotatedToken
+              await fetchAllForToken(token)
+            } else {
+              throw error
+            }
+          }
+        } catch (error) {
+          if (mountedRef.current) {
+            setErrorMessage(error instanceof ApiRequestError ? error.message : 'Unable to load dashboard data.')
+          }
+        } finally {
+          if (mountedRef.current) {
+            setLoading(false)
+          }
+          if (inFlightLoadRef.current?.key === loadKey) {
+            inFlightLoadRef.current = null
+          }
+        }
+      })()
+
+      inFlightLoadRef.current = { key: loadKey, promise: task }
+      return task
+    },
+    [userId, userRole, userCollegeId, accessToken, ensureFreshAccessToken, refreshAccessTokenOnce],
+  )
 
   useEffect(() => {
-    void loadRoleData()
+    void loadRoleData(false)
   }, [loadRoleData])
+
+  const handleWorkspaceChanged = useCallback(() => {
+    void syncCurrentUser(true).then(() => loadRoleData(true))
+  }, [syncCurrentUser, loadRoleData])
 
   if (!user || !accessToken) {
     return (
@@ -129,7 +209,7 @@ export function RoleDashboards({
     try {
       await revokeSessionById(accessToken, sessionId)
       setStatusMessage('Session revoked.')
-      await loadRoleData()
+      await loadRoleData(true)
     } catch (error) {
       setErrorMessage(error instanceof ApiRequestError ? error.message : 'Could not revoke session.')
     }
@@ -140,18 +220,18 @@ export function RoleDashboards({
     try {
       await updateStudentCollegeVerification(accessToken, collegeId, studentId, nextValue)
       setStatusMessage('Student college verification updated.')
-      await loadRoleData()
+      await loadRoleData(true)
     } catch (error) {
       setErrorMessage(error instanceof ApiRequestError ? error.message : 'Failed to update student verification.')
     }
   }
 
-  const handleUpdateUserStatus = async (userId: string, accountStatus: AccountStatus) => {
+  const handleUpdateUserStatus = async (targetUserId: string, accountStatus: AccountStatus) => {
     setErrorMessage(null)
     try {
-      await updateUserAccountStatus(accessToken, userId, accountStatus)
+      await updateUserAccountStatus(accessToken, targetUserId, accountStatus)
       setStatusMessage('User account status updated.')
-      await loadRoleData()
+      await loadRoleData(true)
     } catch (error) {
       setErrorMessage(error instanceof ApiRequestError ? error.message : 'Failed to update user status.')
     }
@@ -265,7 +345,7 @@ export function RoleDashboards({
             defaultAdminEmail={user.email}
             defaultAdminPhone={user.phoneNumber ?? ''}
             defaultDesignation={user.adminDesignation ?? 'College Administrator'}
-            onChanged={() => void loadRoleData()}
+            onChanged={handleWorkspaceChanged}
           />
 
           {collegeDashboard && (
@@ -329,7 +409,7 @@ export function RoleDashboards({
 
       {user.role === 'PLATFORM_ADMIN' && (
         <div className="dashboard-stack">
-          <PlatformCollegeManagement accessToken={accessToken} onReviewed={() => void loadRoleData()} />
+          <PlatformCollegeManagement accessToken={accessToken} onReviewed={handleWorkspaceChanged} />
 
           {platformDashboard && (
             <article className="dashboard-card">

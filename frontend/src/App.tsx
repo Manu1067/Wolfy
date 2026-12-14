@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Building2, GraduationCap, LogIn, X } from 'lucide-react'
 import { fetchPublicColleges } from './api/authApi'
 import { AuthViews } from './components/AuthViews'
@@ -73,10 +73,11 @@ function App() {
   const syncCurrentUser = useAuthStore((state) => state.syncCurrentUser)
 
   useEffect(() => {
+    let cancelled = false
     void syncCurrentUser()
     fetchPublicColleges()
       .then((items) => {
-        if (items.length > 0) {
+        if (!cancelled && items.length > 0) {
           setColleges(items)
           setSelectedCollege(items[0])
         }
@@ -84,12 +85,19 @@ function App() {
       .catch(() => {
         // Keep fallback summary when backend is offline
       })
+    return () => {
+      cancelled = true
+    }
   }, [syncCurrentUser])
 
-  const navigate = (nextView: AppView) => {
+  const navigate = useCallback((nextView: AppView) => {
     setView(nextView)
     window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  }, [])
+
+  const handleSwiggyCallbackHandled = useCallback(() => {
+    setPendingSwiggyCallback(null)
+  }, [])
 
   return (
     <div className="app">
@@ -125,7 +133,7 @@ function App() {
           <RoleDashboards
             onNavigate={navigate}
             pendingSwiggyCallback={pendingSwiggyCallback}
-            onSwiggyCallbackHandled={() => setPendingSwiggyCallback(null)}
+            onSwiggyCallbackHandled={handleSwiggyCallbackHandled}
           />
         </main>
       )}

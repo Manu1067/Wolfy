@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   AlertCircle,
   ArrowLeft,
@@ -136,44 +136,81 @@ export function CollegeRegistrationWorkspace({
   const [adminDesignation, setAdminDesignation] = useState(defaultDesignation)
   const [resubmissionNotes, setResubmissionNotes] = useState('')
 
-  const populateForm = (app: CollegeApplicationDetail) => {
-    setCollegeName(app.collegeName)
-    setCampusCode(app.campusCode)
-    setOfficialEmailDomain(app.officialEmailDomain ?? '')
-    setOfficialContactEmail(app.officialContactEmail ?? defaultAdminEmail)
-    setContactPhone(app.contactPhone ?? defaultAdminPhone)
-    setAddressLine(app.addressLine ?? '')
-    setCity(app.city ?? '')
-    setState(app.state ?? '')
-    setPinCode(app.pinCode ?? '')
-    setCountry(app.country || 'India')
-    setWebsiteUrl(app.websiteUrl ?? '')
-    setCollegeType(app.collegeType ?? 'Engineering & Technology')
-    setAffiliationDetails(app.affiliationDetails ?? '')
-    setDeliveryPoint(app.deliveryPoint ?? '')
-    setAdminContactName(app.adminContactName ?? defaultAdminName)
-    setAdminDesignation(app.adminDesignation ?? defaultDesignation)
-  }
+  const onChangedRef = useRef(onChanged)
+  useEffect(() => {
+    onChangedRef.current = onChanged
+  }, [onChanged])
+
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
+
+  const inFlightRegRef = useRef<{ token: string; promise: Promise<void> } | null>(null)
+
+  const populateForm = useCallback(
+    (app: CollegeApplicationDetail) => {
+      setCollegeName(app.collegeName)
+      setCampusCode(app.campusCode)
+      setOfficialEmailDomain(app.officialEmailDomain ?? '')
+      setOfficialContactEmail(app.officialContactEmail ?? defaultAdminEmail)
+      setContactPhone(app.contactPhone ?? defaultAdminPhone)
+      setAddressLine(app.addressLine ?? '')
+      setCity(app.city ?? '')
+      setState(app.state ?? '')
+      setPinCode(app.pinCode ?? '')
+      setCountry(app.country || 'India')
+      setWebsiteUrl(app.websiteUrl ?? '')
+      setCollegeType(app.collegeType ?? 'Engineering & Technology')
+      setAffiliationDetails(app.affiliationDetails ?? '')
+      setDeliveryPoint(app.deliveryPoint ?? '')
+      setAdminContactName(app.adminContactName ?? defaultAdminName)
+      setAdminDesignation(app.adminDesignation ?? defaultDesignation)
+    },
+    [defaultAdminEmail, defaultAdminName, defaultAdminPhone, defaultDesignation],
+  )
 
   const loadRegistration = useCallback(async () => {
-    setLoading(true)
-    setErrorMsg(null)
-    try {
-      const detail = await fetchMyCollegeRegistration(accessToken)
-      setApplication(detail)
-      setMissingRegistration(false)
-      populateForm(detail)
-    } catch (error) {
-      if (error instanceof ApiRequestError && error.status === 404) {
-        setMissingRegistration(true)
-        setApplication(null)
-      } else {
-        setErrorMsg(error instanceof ApiRequestError ? error.message : 'Unable to load college registration.')
-      }
-    } finally {
-      setLoading(false)
+    if (!accessToken) return
+    if (inFlightRegRef.current?.token === accessToken) {
+      return inFlightRegRef.current.promise
     }
-  }, [accessToken])
+
+    const task = (async () => {
+      if (mountedRef.current) {
+        setLoading(true)
+        setErrorMsg(null)
+      }
+      try {
+        const detail = await fetchMyCollegeRegistration(accessToken)
+        if (!mountedRef.current) return
+        setApplication(detail)
+        setMissingRegistration(false)
+        populateForm(detail)
+      } catch (error) {
+        if (!mountedRef.current) return
+        if (error instanceof ApiRequestError && error.status === 404) {
+          setMissingRegistration(true)
+          setApplication(null)
+        } else {
+          setErrorMsg(error instanceof ApiRequestError ? error.message : 'Unable to load college registration.')
+        }
+      } finally {
+        if (mountedRef.current) {
+          setLoading(false)
+        }
+        if (inFlightRegRef.current?.token === accessToken) {
+          inFlightRegRef.current = null
+        }
+      }
+    })()
+
+    inFlightRegRef.current = { token: accessToken, promise: task }
+    return task
+  }, [accessToken, populateForm])
 
   useEffect(() => {
     void loadRegistration()
@@ -238,7 +275,7 @@ export function CollegeRegistrationWorkspace({
       setApplication(created)
       setMissingRegistration(false)
       setSuccessMsg('College registration submitted and is now PENDING REVIEW.')
-      onChanged?.()
+      onChangedRef.current?.()
     } catch (error) {
       if (error instanceof ApiRequestError) {
         setErrorMsg(error.message)
@@ -286,7 +323,7 @@ export function CollegeRegistrationWorkspace({
           ? 'Application updated and resubmitted for Wolfy platform verification.'
           : 'College profile details updated.',
       )
-      onChanged?.()
+      onChangedRef.current?.()
     } catch (error) {
       if (error instanceof ApiRequestError) {
         setErrorMsg(error.message)
@@ -555,6 +592,11 @@ export function PlatformCollegeManagement({ accessToken, onReviewed }: PlatformC
   const [reviewComments, setReviewComments] = useState('')
   const [confirmDecision, setConfirmDecision] = useState<'APPROVE' | 'REJECT' | 'REQUEST_INFO' | null>(null)
 
+  const onReviewedRef = useRef(onReviewed)
+  useEffect(() => {
+    onReviewedRef.current = onReviewed
+  }, [onReviewed])
+
   const loadList = useCallback(async () => {
     setLoading(true)
     setErrorMsg(null)
@@ -569,8 +611,23 @@ export function PlatformCollegeManagement({ accessToken, onReviewed }: PlatformC
   }, [accessToken, statusFilter, searchQuery])
 
   useEffect(() => {
-    void loadList()
-  }, [loadList])
+    let active = true
+    setLoading(true)
+    setErrorMsg(null)
+    fetchAdminColleges(accessToken, { status: statusFilter, query: searchQuery })
+      .then((response) => {
+        if (active) setData(response)
+      })
+      .catch((error) => {
+        if (active) setErrorMsg(error instanceof ApiRequestError ? error.message : 'Unable to load colleges.')
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [accessToken, statusFilter, searchQuery])
 
   const openApplication = async (collegeId: string) => {
     setErrorMsg(null)
@@ -619,7 +676,7 @@ export function PlatformCollegeManagement({ accessToken, onReviewed }: PlatformC
       setConfirmDecision(null)
       setReviewComments('')
       await loadList()
-      onReviewed?.()
+      onReviewedRef.current?.()
     } catch (error) {
       setErrorMsg(error instanceof ApiRequestError ? error.message : 'Review action failed.')
     } finally {

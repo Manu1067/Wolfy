@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   AlertCircle,
   CheckCircle2,
@@ -67,6 +67,11 @@ export function SwiggyConnectPanel({
   const [ordersPreview, setOrdersPreview] = useState<string | null>(null)
   const [toolLoading, setToolLoading] = useState(false)
 
+  const onCallbackHandledRef = useRef(onCallbackHandled)
+  useEffect(() => {
+    onCallbackHandledRef.current = onCallbackHandled
+  }, [onCallbackHandled])
+
   const loadStatus = useCallback(async () => {
     setLoading(true)
     try {
@@ -91,7 +96,7 @@ export function SwiggyConnectPanel({
 
     if (pendingCallback.error) {
       setErrorMsg(pendingCallback.errorDescription || `Authorization failed: ${pendingCallback.error}`)
-      onCallbackHandled()
+      onCallbackHandledRef.current()
       return
     }
 
@@ -108,10 +113,10 @@ export function SwiggyConnectPanel({
         })
         .finally(() => {
           setWorking(false)
-          onCallbackHandled()
+          onCallbackHandledRef.current()
         })
     }
-  }, [accessToken, pendingCallback, onCallbackHandled])
+  }, [accessToken, pendingCallback])
 
   const handleConnect = async () => {
     setErrorMsg(null)
