@@ -25,6 +25,7 @@ import com.wolfy.backend.domain.CampusOrderStatusHistory;
 import com.wolfy.backend.domain.CampusPickupPoint;
 import com.wolfy.backend.domain.CampusSlotException;
 import com.wolfy.backend.domain.CampusSlotOccurrence;
+import com.wolfy.backend.domain.CampusSlotType;
 import com.wolfy.backend.domain.College;
 import com.wolfy.backend.domain.SlotOccurrenceStatus;
 import com.wolfy.backend.domain.User;
@@ -425,7 +426,8 @@ public class CampusDeliveryOperationsService {
                 .toList();
 
         List<CampusDeliveryBatchSummaryView> batches = batchRepository
-                .findAllByCollegeIdOrderByDeliveryDateDescWindowStartAscCreatedAtDesc(college.getId())
+                .findAllByCollegeIdAndBatchModeOrderByDeliveryDateDescWindowStartAscCreatedAtDesc(
+                        college.getId(), CampusSlotType.SCHEDULED_SLOT)
                 .stream()
                 .map(this::toBatchSummaryView)
                 .toList();
@@ -599,6 +601,7 @@ public class CampusDeliveryOperationsService {
         batch.setWindowEnd(occ.getEndTime());
         batch.setVendorId(request.vendorId() != null && !request.vendorId().isBlank() ? request.vendorId().trim() : null);
         batch.setVendorName(request.vendorName() != null && !request.vendorName().isBlank() ? request.vendorName().trim() : null);
+        batch.setBatchMode(occ.getSlot().getSlotType());
         batch.setStatus(CampusDeliveryBatchStatus.PLANNED);
         batch.setOperationalNotes(
                 request.operationalNotes() != null && !request.operationalNotes().isBlank()
@@ -683,7 +686,8 @@ public class CampusDeliveryOperationsService {
     public List<CampusDeliveryBatchSummaryView> listBatchesForAdmin(WolfyPrincipal principal) {
         College college = requireAdminCollege(principal);
         return batchRepository
-                .findAllByCollegeIdOrderByDeliveryDateDescWindowStartAscCreatedAtDesc(college.getId())
+                .findAllByCollegeIdAndBatchModeOrderByDeliveryDateDescWindowStartAscCreatedAtDesc(
+                        college.getId(), CampusSlotType.SCHEDULED_SLOT)
                 .stream()
                 .map(this::toBatchSummaryView)
                 .toList();
@@ -781,6 +785,11 @@ public class CampusDeliveryOperationsService {
                 throw new ApiException(HttpStatus.FORBIDDEN, "CROSS_COLLEGE_ACCESS_DENIED",
                         "Order " + order.getOrderNumber() + " does not belong to your college");
             }
+            if (order.getOrderMode() != batch.getBatchMode()) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "BATCH_MODE_MISMATCH",
+                        "Order " + order.getOrderNumber() + " cannot be assigned to a batch of mode "
+                                + batch.getBatchMode());
+            }
             if (order.getStatus() == CampusOrderStatus.CANCELLED || order.getStatus() == CampusOrderStatus.DELIVERED) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_ORDER_STATE",
                         "Order " + order.getOrderNumber() + " cannot be assigned in status " + order.getStatus());
@@ -854,6 +863,11 @@ public class CampusDeliveryOperationsService {
             CampusDeliveryBatchStatus next,
             String note) {
         for (CampusOrder order : assignedOrders) {
+            if (order.getOrderMode() != batch.getBatchMode()) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "BATCH_MODE_MISMATCH",
+                        "Order " + order.getOrderNumber() + " cannot be assigned to a batch of mode "
+                                + batch.getBatchMode());
+            }
             if (order.getStatus() == CampusOrderStatus.CANCELLED || order.getStatus() == CampusOrderStatus.DELIVERED) {
                 continue;
             }

@@ -138,7 +138,7 @@ function App() {
         </main>
       )}
 
-      <FoxyAssistant />
+      <FoxyAssistant onNavigate={navigate} />
 
       {registrationOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={() => setRegistrationOpen(false)}>

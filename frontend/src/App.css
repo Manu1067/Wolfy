@@ -491,3 +491,76 @@
 .wolfy-batch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
 .wolfy-batch-card { border: 1px solid var(--line); border-radius: 12px; background: #FAFAF8; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 .batch-order-picker { border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* Phase 6: Campus Pool, Demand Collection & Analytics */
+.wolfy-pool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.wolfy-pool-card { border: 1px solid var(--line); border-radius: 14px; background: var(--white); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 18px rgba(34,61,79,.04); }
+.wolfy-pool-pickup-line { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--blue); }
+.wolfy-pool-pickup-line svg { color: var(--orange); flex: none; }
+.wolfy-pool-metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.wolfy-pool-stat { border: 1px solid var(--line); border-radius: 10px; background: #FAFAF8; padding: 9px 11px; display: flex; flex-direction: column; gap: 2px; }
+.wolfy-pool-stat span { font-size: 11px; color: var(--ink-muted); font-weight: 700; }
+.wolfy-pool-stat strong { font-size: 16px; font-weight: 900; color: var(--blue); }
+
+.wolfy-offslot-pool-card { border: 1px solid #F7C7AE; border-radius: 14px; background: #FFF8F4; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.wolfy-progress-track { height: 10px; border-radius: 999px; background: #E9ECEA; overflow: hidden; }
+.wolfy-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--orange), #FF9D6C); transition: width .25s ease; }
+
+@media (max-width: 720px) {
+  .wolfy-pool-grid { grid-template-columns: 1fr; }
+}
+
+/* Phase 7 & Phase 8: Benefits Wallet & Flexible Off-Slot Operations */
+.wolfy-panel-stack { display: flex; flex-direction: column; gap: 16px; }
+.wolfy-subcard { border: 1px solid var(--line); border-radius: 14px; background: var(--white); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.wolfy-offslot-separation-banner { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #F7C7AE; border-radius: 14px; background: #FFF8F4; padding: 14px 16px; color: var(--blue); }
+.wolfy-offslot-separation-banner svg { color: var(--orange); flex: none; margin-top: 2px; }
+.wolfy-offslot-separation-banner p { margin: 4px 0 6px; font-size: 13px; color: var(--ink-muted); }
+.wolfy-pool-section.offslot { border: 1px solid #F7C7AE; border-radius: 14px; background: #FFF8F4; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.wolfy-pool-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.wolfy-offslot-progress-box { display: flex; flex-direction: column; gap: 10px; }
+.wolfy-kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.wolfy-kpi-row > div { border: 1px solid var(--line); border-radius: 10px; background: var(--white); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.wolfy-kpi-row small { font-size: 11px; color: var(--ink-muted); font-weight: 700; }
+.wolfy-kpi-row strong { font-size: 16px; font-weight: 900; color: var(--blue); }
+.wolfy-kpi-row.compact { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--blue); }
+.wolfy-inline-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.wolfy-quote-box { border: 1px solid var(--orange); border-radius: 12px; background: #FFF8F4; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.wolfy-quote-lines { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.wolfy-quote-lines > div { display: flex; justify-content: space-between; }
+.wolfy-quote-lines > div.total { border-top: 1px solid var(--line); padding-top: 6px; font-size: 15px; font-weight: 800; color: var(--blue); }
+.wolfy-confirm-strip { display: flex; flex-direction: column; gap: 10px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.wolfy-checkbox-label { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--blue); }
+.wolfy-pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+.wolfy-pill.verified { background: #ECFDF3; color: #065F46; }
+.wolfy-pill.warning { background: var(--soft-orange); color: var(--orange); }
+.wolfy-pill.rejected { background: #FEF2F2; color: #B42318; }
+.wolfy-pill.neutral { background: var(--ivory); color: var(--blue); }
+.wolfy-timeline-mini { display: flex; flex-wrap: wrap; gap: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.wolfy-timeline-step { font-size: 12px; background: #FAFAF8; border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; display: flex; gap: 6px; align-items: center; }
+.wolfy-timeline-step small { color: var(--ink-muted); font-size: 11px; }
+
+/* Phase 9: Live Foxy AI Campus Assistant Extensions */
+.foxy-chat.foxy-chat-live { width: 375px; height: min(560px, calc(100vh - 36px)); display: flex; flex-direction: column; }
+.foxy-chat.foxy-chat-live .chat-body { flex: 1; height: auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.foxy-status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 8px; }
+.foxy-status-pill.ok { background: #ECFDF3; color: #065F46; }
+.foxy-status-pill.warn { background: #FFF8F4; color: #B42318; border: 1px solid #F7C7AE; }
+.foxy-turn { display: flex; flex-direction: column; gap: 4px; }
+.chat-reply { width: fit-content; max-width: 92%; margin: 2px 0 0; border-radius: 12px 12px 12px 3px; background: var(--ivory); color: var(--blue); padding: 9px 11px; font-size: 12px; line-height: 1.45; white-space: pre-wrap; }
+.foxy-meta-note { font-size: 10px; color: var(--ink-muted); display: block; }
+.foxy-proposal-card { border: 1px solid var(--orange); border-radius: 10px; background: #FFF8F4; padding: 9px 10px; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; }
+.foxy-proposal-head { display: flex; align-items: center; gap: 5px; color: var(--orange); }
+.foxy-proposal-total { display: flex; flex-direction: column; font-weight: 800; color: var(--blue); }
+.foxy-proposal-total small { font-weight: 600; color: var(--ink-muted); font-size: 10.5px; }
+.foxy-proposal-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.foxy-confirmed-banner { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #065F46; }
+.foxy-followups { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+.foxy-followups button { border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--blue); font-size: 10.5px; font-weight: 700; padding: 4px 8px; }
+.foxy-loading-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-muted); }
+.foxy-error-box { display: flex; align-items: flex-start; gap: 6px; border: 1px solid #FECACA; background: #FEF2F2; color: #B42318; border-radius: 10px; padding: 8px 10px; font-size: 11px; }
+.foxy-retry-btn { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; border: 1px solid #B42318; border-radius: 10px; background: var(--white); color: #B42318; font-size: 10.5px; font-weight: 800; padding: 3px 8px; }
+.foxy-gate-actions { margin-top: 10px; }
+@media (max-width: 720px) {
+  .foxy-chat.foxy-chat-live { left: 10px; right: 10px; bottom: 10px; width: auto; height: min(520px, calc(100vh - 20px)); }
+}

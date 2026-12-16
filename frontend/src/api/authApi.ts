@@ -1,9 +1,13 @@
 import type {
   AccountStatus,
   ActionMessageResponse,
+  AdminBenefitsOverviewResponse,
   AdminCollegeListResponse,
+  AdminFlexibleOffSlotRequestView,
   ApiErrorPayload,
   AuthTokenResponse,
+  BenefitOfferView,
+  CampusBenefitStatus,
   CampusCartQuoteResponse,
   CampusDeliveryBatchDetailResponse,
   CampusDeliveryBatchStatus,
@@ -19,18 +23,32 @@ import type {
   CheckPaymentStatusPayload,
   CollegeAdminDashboardResponse,
   CollegeApplicationDetail,
+  CollegeFlexibleOffSlotOverviewResponse,
   CollegeOnboardingStatus,
   CollegeOrderingOverviewResponse,
+  CollegePoolAnalyticsResponse,
   CollegeServiceabilityStatus,
   CollegeSummary,
   ConfirmOrderPayload,
   CreateAddressPayload,
   DeliverySlotView,
+  FlexibleDeliveryBatchView,
+  FlexibleOffSlotQuoteRequest,
+  FlexibleOffSlotQuoteResponse,
+  FlexibleOffSlotRequestStatus,
+  FlexibleOffSlotRequestView,
+  FoxyActionType,
+  FoxyChatResponse,
+  FoxyConfirmActionResponse,
+  FoxyConversationTurn,
+  FoxyProposedActionView,
+  FoxyStatusResponse,
   OrderTimelineStepView,
   PickupPointView,
   PlaceOrderPayload,
   PlatformDashboardResponse,
   PlatformOrderingConfigView,
+  PlatformPoolAnalyticsResponse,
   RegistrationResponse,
   SessionView,
   SlotExceptionType,
@@ -38,11 +56,16 @@ import type {
   SlotInterestView,
   SlotOccurrenceStatus,
   SlotOccurrenceView,
+  StudentBenefitsWalletResponse,
+  StudentCampusPoolResponse,
+  StudentFlexibleOffSlotWorkspaceResponse,
   StudentOrderDeliveryStatusResponse,
   StudentOrderingContextResponse,
+  SubmitFlexibleOffSlotPayload,
   SwiggyCartItemPayload,
   SwiggyConnectionStatusView,
   SwiggyInitiateConnectionResponse,
+  UpsertBenefitOfferPayload,
   UserProfile,
   VerificationHistoryItem,
 } from '../types/auth'
@@ -637,6 +660,7 @@ export function quoteCampusCart(
     pickupPointId: string
     vendorId: string
     targetDeliveryDate?: string
+    couponCode?: string
     items: Array<{ itemId: string; quantity: number }>
   },
 ): Promise<CampusCartQuoteResponse> {
@@ -654,6 +678,7 @@ export function placeCampusOrder(
     pickupPointId: string
     vendorId: string
     targetDeliveryDate?: string
+    couponCode?: string
     items: Array<{ itemId: string; quantity: number }>
     note?: string
     userConfirmed: boolean
@@ -982,6 +1007,288 @@ export function markCollegeOrderCollected(
   return requestJson<CampusOrderView>(
     `/api/v1/college-admin/campus-delivery/orders/${encodeURIComponent(orderId)}/mark-collected`,
     { method: 'POST', body: JSON.stringify(note ? { note } : {}) },
+    accessToken,
+  )
+}
+
+// Phase 6: Campus Pool, Demand Collection & Analytics APIs
+export function fetchStudentCampusPool(
+  accessToken: string,
+  date?: string,
+  slotId?: string,
+): Promise<StudentCampusPoolResponse> {
+  const params = new URLSearchParams()
+  if (date) params.set('date', date)
+  if (slotId) params.set('slotId', slotId)
+  const suffix = params.toString() ? `?${params.toString()}` : ''
+  return requestJson<StudentCampusPoolResponse>(`/api/v1/campus-ordering/pool${suffix}`, {}, accessToken)
+}
+
+export function withdrawCampusSlotInterest(
+  accessToken: string,
+  interestId: string,
+): Promise<{ withdrawn: boolean; interestId: string }> {
+  return requestJson<{ withdrawn: boolean; interestId: string }>(
+    `/api/v1/campus-ordering/interests/${encodeURIComponent(interestId)}`,
+    { method: 'DELETE' },
+    accessToken,
+  )
+}
+
+export function fetchCollegePoolAnalytics(
+  accessToken: string,
+  collegeId?: string,
+  date?: string,
+): Promise<CollegePoolAnalyticsResponse> {
+  const params = new URLSearchParams()
+  if (date) params.set('date', date)
+  const suffix = params.toString() ? `?${params.toString()}` : ''
+  const base = collegeId
+    ? `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/campus-pool/analytics`
+    : '/api/v1/college-admin/campus-pool/analytics'
+  return requestJson<CollegePoolAnalyticsResponse>(`${base}${suffix}`, {}, accessToken)
+}
+
+export function fetchPlatformPoolAnalytics(accessToken: string): Promise<PlatformPoolAnalyticsResponse> {
+  return requestJson<PlatformPoolAnalyticsResponse>('/api/v1/platform-admin/campus-pool/analytics', {}, accessToken)
+}
+
+// Phase 7: Student Benefits, Campus Discounts & Rewards APIs
+export function fetchStudentBenefitsWallet(accessToken: string): Promise<StudentBenefitsWalletResponse> {
+  return requestJson<StudentBenefitsWalletResponse>('/api/v1/campus-ordering/benefits/wallet', {}, accessToken)
+}
+
+export function fetchPlatformBenefitsOverview(accessToken: string): Promise<AdminBenefitsOverviewResponse> {
+  return requestJson<AdminBenefitsOverviewResponse>('/api/v1/platform-admin/benefits', {}, accessToken)
+}
+
+export function createPlatformBenefitOffer(
+  accessToken: string,
+  payload: UpsertBenefitOfferPayload,
+): Promise<BenefitOfferView> {
+  return requestJson<BenefitOfferView>(
+    '/api/v1/platform-admin/benefits',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function updatePlatformBenefitStatus(
+  accessToken: string,
+  offerId: string,
+  status: CampusBenefitStatus,
+): Promise<BenefitOfferView> {
+  return requestJson<BenefitOfferView>(
+    `/api/v1/platform-admin/benefits/${encodeURIComponent(offerId)}/status`,
+    { method: 'PATCH', body: JSON.stringify({ status }) },
+    accessToken,
+  )
+}
+
+export function fetchCollegeBenefitsOverview(
+  accessToken: string,
+  collegeId: string,
+): Promise<AdminBenefitsOverviewResponse> {
+  return requestJson<AdminBenefitsOverviewResponse>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/benefits`,
+    {},
+    accessToken,
+  )
+}
+
+export function createCollegeBenefitOffer(
+  accessToken: string,
+  collegeId: string,
+  payload: UpsertBenefitOfferPayload,
+): Promise<BenefitOfferView> {
+  return requestJson<BenefitOfferView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/benefits`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function updateCollegeBenefitStatus(
+  accessToken: string,
+  collegeId: string,
+  offerId: string,
+  status: CampusBenefitStatus,
+): Promise<BenefitOfferView> {
+  return requestJson<BenefitOfferView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/benefits/${encodeURIComponent(offerId)}/status`,
+    { method: 'PATCH', body: JSON.stringify({ status }) },
+    accessToken,
+  )
+}
+
+// Phase 8: Separate Flexible Off-Slot Campus Delivery APIs
+export function fetchStudentFlexibleOffSlotWorkspace(
+  accessToken: string,
+  date?: string,
+): Promise<StudentFlexibleOffSlotWorkspaceResponse> {
+  const qs = date ? `?date=${encodeURIComponent(date)}` : ''
+  return requestJson<StudentFlexibleOffSlotWorkspaceResponse>(
+    `/api/v1/campus-ordering/flexible-off-slot/workspace${qs}`,
+    {},
+    accessToken,
+  )
+}
+
+export function quoteFlexibleOffSlot(
+  accessToken: string,
+  payload: FlexibleOffSlotQuoteRequest,
+): Promise<FlexibleOffSlotQuoteResponse> {
+  return requestJson<FlexibleOffSlotQuoteResponse>(
+    '/api/v1/campus-ordering/flexible-off-slot/quote',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function submitFlexibleOffSlotRequest(
+  accessToken: string,
+  payload: SubmitFlexibleOffSlotPayload,
+): Promise<FlexibleOffSlotRequestView> {
+  return requestJson<FlexibleOffSlotRequestView>(
+    '/api/v1/campus-ordering/flexible-off-slot/requests',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function cancelFlexibleOffSlotRequest(
+  accessToken: string,
+  requestId: string,
+): Promise<FlexibleOffSlotRequestView> {
+  return requestJson<FlexibleOffSlotRequestView>(
+    `/api/v1/campus-ordering/flexible-off-slot/requests/${encodeURIComponent(requestId)}/cancel`,
+    { method: 'POST' },
+    accessToken,
+  )
+}
+
+export function fetchCollegeFlexibleOffSlotOverview(
+  accessToken: string,
+  collegeId: string,
+  date?: string,
+): Promise<CollegeFlexibleOffSlotOverviewResponse> {
+  const qs = date ? `?date=${encodeURIComponent(date)}` : ''
+  return requestJson<CollegeFlexibleOffSlotOverviewResponse>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/flexible-off-slot/overview${qs}`,
+    {},
+    accessToken,
+  )
+}
+
+export function reviewCollegeFlexibleOffSlotRequest(
+  accessToken: string,
+  collegeId: string,
+  requestId: string,
+  targetStatus: FlexibleOffSlotRequestStatus,
+  reason?: string,
+): Promise<AdminFlexibleOffSlotRequestView> {
+  return requestJson<AdminFlexibleOffSlotRequestView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/flexible-off-slot/requests/${encodeURIComponent(requestId)}/review`,
+    { method: 'POST', body: JSON.stringify({ targetStatus, reason: reason?.trim() || undefined }) },
+    accessToken,
+  )
+}
+
+export function createCollegeFlexibleBatch(
+  accessToken: string,
+  collegeId: string,
+  payload: {
+    deliveryDate: string
+    pickupPointId?: string
+    vendorId?: string
+    vendorName?: string
+    operationalNotes?: string
+    requestIds: string[]
+  },
+): Promise<FlexibleDeliveryBatchView> {
+  return requestJson<FlexibleDeliveryBatchView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/flexible-off-slot/batches`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function updateCollegeFlexibleBatchStatus(
+  accessToken: string,
+  collegeId: string,
+  batchId: string,
+  status: CampusDeliveryBatchStatus,
+  operationalNote?: string,
+): Promise<FlexibleDeliveryBatchView> {
+  return requestJson<FlexibleDeliveryBatchView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/flexible-off-slot/batches/${encodeURIComponent(batchId)}/status`,
+    { method: 'PATCH', body: JSON.stringify({ status, operationalNote: operationalNote?.trim() || undefined }) },
+    accessToken,
+  )
+}
+
+export function markCollegeFlexibleRequestCompleted(
+  accessToken: string,
+  collegeId: string,
+  requestId: string,
+  note?: string,
+): Promise<AdminFlexibleOffSlotRequestView> {
+  return requestJson<AdminFlexibleOffSlotRequestView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/flexible-off-slot/requests/${encodeURIComponent(requestId)}/mark-completed`,
+    { method: 'POST', body: JSON.stringify(note?.trim() ? { note: note.trim() } : {}) },
+    accessToken,
+  )
+}
+
+// Phase 9: Foxy AI Campus Food Assistant APIs (Student Role Only, Backend-Proxied Gemini)
+export function fetchFoxyStatus(accessToken: string): Promise<FoxyStatusResponse> {
+  return requestJson<FoxyStatusResponse>('/api/v1/foxy/status', {}, accessToken)
+}
+
+export function sendFoxyChat(
+  accessToken: string,
+  message: string,
+  history: FoxyConversationTurn[],
+  locale?: string,
+): Promise<FoxyChatResponse> {
+  return requestJson<FoxyChatResponse>(
+    '/api/v1/foxy/chat',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        message,
+        history,
+        locale: locale ?? 'en-IN',
+      }),
+    },
+    accessToken,
+  )
+}
+
+export function confirmFoxyAction(
+  accessToken: string,
+  proposal: FoxyProposedActionView,
+  note?: string,
+): Promise<FoxyConfirmActionResponse> {
+  return requestJson<FoxyConfirmActionResponse>(
+    '/api/v1/foxy/actions/confirm',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        actionType: proposal.actionType as FoxyActionType,
+        confirmAction: true,
+        slotId: proposal.slotId,
+        pickupPointId: proposal.pickupPointId,
+        vendorId: proposal.vendorId,
+        targetDeliveryDate: proposal.targetDeliveryDate,
+        requestedStartTime: proposal.requestedStartTime,
+        requestedEndTime: proposal.requestedEndTime,
+        preferredCategory: proposal.preferredCategory,
+        couponCode: proposal.couponCode,
+        note: note?.trim() || undefined,
+        items: proposal.items,
+      }),
+    },
     accessToken,
   )
 }

@@ -7,8 +7,19 @@ import com.wolfy.backend.api.dto.CampusOrderingDtos.CollegeOrderingOverviewRespo
 import com.wolfy.backend.api.dto.CampusOrderingDtos.DeliverySlotView;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.PickupPointView;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.UpdateCampusOrderStatusRequest;
+import com.wolfy.backend.api.dto.CampusBenefitDtos.AdminBenefitsOverviewResponse;
+import com.wolfy.backend.api.dto.CampusBenefitDtos.BenefitOfferView;
+import com.wolfy.backend.api.dto.CampusBenefitDtos.UpdateBenefitStatusRequest;
+import com.wolfy.backend.api.dto.CampusBenefitDtos.UpsertBenefitOfferRequest;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.UpsertDeliverySlotRequest;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.UpsertPickupPointRequest;
+import com.wolfy.backend.api.dto.CampusDeliveryOpsDtos.UpdateBatchStatusRequest;
+import com.wolfy.backend.api.dto.CampusPoolDtos.CollegePoolAnalyticsResponse;
+import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.AdminFlexibleOffSlotRequestView;
+import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.CollegeFlexibleOffSlotOverviewResponse;
+import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.CreateFlexibleBatchRequest;
+import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.FlexibleDeliveryBatchView;
+import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.ReviewFlexibleOffSlotRequest;
 import com.wolfy.backend.api.dto.PortalRequests.UpdateStudentVerificationRequest;
 import com.wolfy.backend.domain.College;
 import com.wolfy.backend.domain.User;
@@ -18,11 +29,17 @@ import com.wolfy.backend.repository.CollegeRepository;
 import com.wolfy.backend.repository.UserRepository;
 import com.wolfy.backend.security.WolfyPrincipal;
 import com.wolfy.backend.service.AuthAuditService;
+import com.wolfy.backend.service.CampusBenefitsService;
 import com.wolfy.backend.service.CampusOrderingService;
+import com.wolfy.backend.service.CampusPoolService;
+import com.wolfy.backend.service.FlexibleOffSlotService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -34,6 +51,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -45,16 +63,25 @@ public class CollegeAdminController {
     private final UserRepository userRepository;
     private final AuthAuditService auditService;
     private final CampusOrderingService campusOrderingService;
+    private final CampusPoolService campusPoolService;
+    private final CampusBenefitsService campusBenefitsService;
+    private final FlexibleOffSlotService flexibleOffSlotService;
 
     public CollegeAdminController(
             CollegeRepository collegeRepository,
             UserRepository userRepository,
             AuthAuditService auditService,
-            CampusOrderingService campusOrderingService) {
+            CampusOrderingService campusOrderingService,
+            CampusPoolService campusPoolService,
+            CampusBenefitsService campusBenefitsService,
+            FlexibleOffSlotService flexibleOffSlotService) {
         this.collegeRepository = collegeRepository;
         this.userRepository = userRepository;
         this.auditService = auditService;
         this.campusOrderingService = campusOrderingService;
+        this.campusPoolService = campusPoolService;
+        this.campusBenefitsService = campusBenefitsService;
+        this.flexibleOffSlotService = flexibleOffSlotService;
     }
 
     @GetMapping("/dashboard")
@@ -178,6 +205,112 @@ public class CollegeAdminController {
             HttpServletRequest httpRequest) {
         enforceCollegeAccess(principal, collegeId);
         return campusOrderingService.updateOrderStatusByCollegeAdmin(principal, orderId, request, httpRequest.getRemoteAddr());
+    }
+
+    @GetMapping("/campus-pool/analytics")
+    public CollegePoolAnalyticsResponse myCollegePoolAnalytics(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        UUID assigned = requireAssignedCollege(principal);
+        return campusPoolService.getCollegePoolAnalytics(principal, assigned, date);
+    }
+
+    @GetMapping("/colleges/{collegeId}/campus-pool/analytics")
+    public CollegePoolAnalyticsResponse collegePoolAnalytics(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        enforceCollegeAccess(principal, collegeId);
+        return campusPoolService.getCollegePoolAnalytics(principal, collegeId, date);
+    }
+
+    @GetMapping("/colleges/{collegeId}/benefits")
+    public AdminBenefitsOverviewResponse listCollegeBenefits(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId) {
+        enforceCollegeAccess(principal, collegeId);
+        return campusBenefitsService.getCollegeAdminBenefitsOverview(principal, collegeId);
+    }
+
+    @PostMapping("/colleges/{collegeId}/benefits")
+    public BenefitOfferView createCollegeBenefit(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @Valid @RequestBody UpsertBenefitOfferRequest request,
+            HttpServletRequest httpRequest) {
+        enforceCollegeAccess(principal, collegeId);
+        return campusBenefitsService.createCollegeBenefit(principal, collegeId, request, httpRequest.getRemoteAddr());
+    }
+
+    @PatchMapping("/colleges/{collegeId}/benefits/{offerId}/status")
+    public BenefitOfferView updateCollegeBenefitStatus(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @PathVariable UUID offerId,
+            @Valid @RequestBody UpdateBenefitStatusRequest request,
+            HttpServletRequest httpRequest) {
+        enforceCollegeAccess(principal, collegeId);
+        return campusBenefitsService.updateCollegeBenefitStatus(
+                principal, collegeId, offerId, request, httpRequest.getRemoteAddr());
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 8: College Admin Flexible Off-Slot Operations & Separate Batches
+    // -------------------------------------------------------------------------
+
+    @GetMapping("/colleges/{collegeId}/flexible-off-slot/overview")
+    public CollegeFlexibleOffSlotOverviewResponse flexibleOffSlotOverview(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        enforceCollegeAccess(principal, collegeId);
+        return flexibleOffSlotService.getCollegeAdminOverview(principal, collegeId, date);
+    }
+
+    @PostMapping("/colleges/{collegeId}/flexible-off-slot/requests/{requestId}/review")
+    public AdminFlexibleOffSlotRequestView reviewFlexibleOffSlotRequest(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @PathVariable UUID requestId,
+            @Valid @RequestBody ReviewFlexibleOffSlotRequest request,
+            HttpServletRequest httpRequest) {
+        enforceCollegeAccess(principal, collegeId);
+        return flexibleOffSlotService.reviewRequest(principal, collegeId, requestId, request, httpRequest.getRemoteAddr());
+    }
+
+    @PostMapping("/colleges/{collegeId}/flexible-off-slot/batches")
+    public FlexibleDeliveryBatchView createFlexibleBatch(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @Valid @RequestBody CreateFlexibleBatchRequest request,
+            HttpServletRequest httpRequest) {
+        enforceCollegeAccess(principal, collegeId);
+        return flexibleOffSlotService.createFlexibleBatch(principal, collegeId, request, httpRequest.getRemoteAddr());
+    }
+
+    @PatchMapping("/colleges/{collegeId}/flexible-off-slot/batches/{batchId}/status")
+    public FlexibleDeliveryBatchView updateFlexibleBatchStatus(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @PathVariable UUID batchId,
+            @Valid @RequestBody UpdateBatchStatusRequest request,
+            HttpServletRequest httpRequest) {
+        enforceCollegeAccess(principal, collegeId);
+        return flexibleOffSlotService.updateFlexibleBatchStatus(
+                principal, collegeId, batchId, request.status(), request.operationalNote(), httpRequest.getRemoteAddr());
+    }
+
+    @PostMapping("/colleges/{collegeId}/flexible-off-slot/requests/{requestId}/mark-completed")
+    public AdminFlexibleOffSlotRequestView markFlexibleRequestCompleted(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @PathVariable UUID requestId,
+            @RequestBody(required = false) Map<String, String> body,
+            HttpServletRequest httpRequest) {
+        enforceCollegeAccess(principal, collegeId);
+        String note = body != null ? body.get("note") : null;
+        return flexibleOffSlotService.markRequestCompleted(
+                principal, collegeId, requestId, note, httpRequest.getRemoteAddr());
     }
 
     private CollegeAdminDashboardResponse buildDashboard(UUID collegeId) {

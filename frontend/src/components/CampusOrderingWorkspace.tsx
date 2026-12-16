@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
   AlertCircle,
+  Award,
   BadgeCheck,
   CalendarDays,
   CheckCircle2,
@@ -15,8 +16,12 @@ import {
   ShoppingBag,
   Sparkles,
   Trash2,
+  Users,
   UtensilsCrossed,
 } from 'lucide-react'
+import { StudentCampusPoolPanel } from './CampusPoolViews'
+import { StudentBenefitsWalletPanel } from './CampusBenefitsViews'
+import { StudentFlexibleOffSlotPanel } from './FlexibleOffSlotViews'
 import {
   ApiRequestError,
   cancelMyCampusOrder,
@@ -44,7 +49,7 @@ import type {
   StudentOrderingContextResponse,
 } from '../types/auth'
 
-type StudentTab = 'browse' | 'interest' | 'orders'
+type StudentTab = 'pool' | 'browse' | 'flexible' | 'benefits' | 'interest' | 'orders'
 
 const CATEGORIES = ['All', 'Biryani', 'South Indian', 'Burgers', 'Chinese', 'Snacks', 'Beverages', 'Healthy']
 
@@ -87,6 +92,7 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
 
   // Local item quantities per vendor before server-side quote
   const [cartQuantities, setCartQuantities] = useState<Record<string, number>>({})
+  const [couponCode, setCouponCode] = useState('')
   const [orderNote, setOrderNote] = useState('')
   const [quote, setQuote] = useState<CampusCartQuoteResponse | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -265,6 +271,7 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
         pickupPointId: selectedPickupId,
         vendorId: activeVendorMenu.vendor.id,
         targetDeliveryDate: targetDate,
+        couponCode: couponCode.trim() || undefined,
         items: cartLines,
       })
       setQuote(q)
@@ -292,12 +299,14 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
         pickupPointId: selectedPickupId,
         vendorId: activeVendorMenu.vendor.id,
         targetDeliveryDate: targetDate,
+        couponCode: couponCode.trim() || undefined,
         items: cartLines,
         note: orderNote.trim() || undefined,
         userConfirmed: true,
       })
       setOrders((prev) => [created, ...prev])
       setCartQuantities({})
+      setCouponCode('')
       setOrderNote('')
       setQuote(null)
       setStatusMsg(`Order ${created.orderNumber} placed for ${created.slotName} at ${created.pickupPointName}.`)
@@ -393,10 +402,31 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
         <div className="wolfy-campus-tabs" role="tablist" aria-label="Wolfy campus ordering views">
           <button
             type="button"
+            className={tab === 'pool' ? 'wolfy-campus-tab active' : 'wolfy-campus-tab'}
+            onClick={() => setTab('pool')}
+          >
+            <Users size={15} /> Campus Pool
+          </button>
+          <button
+            type="button"
             className={tab === 'browse' ? 'wolfy-campus-tab active' : 'wolfy-campus-tab'}
             onClick={() => setTab('browse')}
           >
-            <ShoppingBag size={15} /> Browse &amp; Order {totalSelectedCount > 0 ? `(${totalSelectedCount})` : ''}
+            <ShoppingBag size={15} /> Scheduled Ordering {totalSelectedCount > 0 ? `(${totalSelectedCount})` : ''}
+          </button>
+          <button
+            type="button"
+            className={tab === 'flexible' ? 'wolfy-campus-tab active' : 'wolfy-campus-tab'}
+            onClick={() => setTab('flexible')}
+          >
+            <Clock size={15} /> Flexible Off-Slot
+          </button>
+          <button
+            type="button"
+            className={tab === 'benefits' ? 'wolfy-campus-tab active' : 'wolfy-campus-tab'}
+            onClick={() => setTab('benefits')}
+          >
+            <Award size={15} /> Benefits Wallet
           </button>
           <button
             type="button"
@@ -447,6 +477,21 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
           <CheckCircle2 size={18} />
           <span>{statusMsg}</span>
         </div>
+      )}
+
+      {/* TAB 0: STUDENT CAMPUS POOL */}
+      {tab === 'pool' && (
+        <StudentCampusPoolPanel
+          accessToken={accessToken}
+          onSelectSlotForOrdering={(slotId, mode, deliveryDate, pickupPointId) => {
+            setSelectedModeTab(mode)
+            setSelectedSlotId(slotId)
+            setTargetDate(deliveryDate)
+            if (pickupPointId) setSelectedPickupId(pickupPointId)
+            setQuote(null)
+            setTab('browse')
+          }}
+        />
       )}
 
       {/* TAB 1: CAMPUS FOOD BROWSING, SLOTS, PICKUP & CHECKOUT */}
@@ -751,6 +796,18 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
                   </div>
 
                   <label className="auth-field">
+                    <span>Wolfy Promo / Benefit Code (optional)</span>
+                    <input
+                      value={couponCode}
+                      onChange={(e) => {
+                        setCouponCode(e.target.value)
+                        setQuote(null)
+                      }}
+                      placeholder="Enter eligible Wolfy offer code (if required)"
+                    />
+                  </label>
+
+                  <label className="auth-field">
                     <span>Pickup / Prep Note (optional)</span>
                     <input
                       value={orderNote}
@@ -793,6 +850,12 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
                           <span>-{formatInr(quote.benefitDiscountInr)}</span>
                         </div>
                       )}
+                      {quote.appliedOfferCode && quote.deliveryFeeSavedInr > 0 && (
+                        <div className="bill-line discount">
+                          <span>Delivery Fee Saved ({quote.appliedOfferCode})</span>
+                          <span>-{formatInr(quote.deliveryFeeSavedInr)}</span>
+                        </div>
+                      )}
                       <div className="bill-line total">
                         <span>Total Payable</span>
                         <span>{formatInr(quote.totalPayableInr)}</span>
@@ -824,7 +887,34 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
         </div>
       )}
 
-      {/* TAB 2: DEMAND PLANNING INTEREST (DOES NOT GATE SCHEDULED SLOTS) */}
+      {/* TAB: DEDICATED FLEXIBLE OFF-SLOT WORKFLOW */}
+      {tab === 'flexible' && context && (
+        <StudentFlexibleOffSlotPanel
+          accessToken={accessToken}
+          pickupPoints={context.pickupPoints}
+          vendors={vendors}
+          isVerifiedCampus={context.collegeOnboardingStatus === 'VERIFIED'}
+          onSwitchToScheduledTab={() => {
+            handleModeSwitch('SCHEDULED_SLOT')
+            setTab('browse')
+          }}
+        />
+      )}
+
+      {/* TAB 2: STUDENT BENEFITS WALLET */}
+      {tab === 'benefits' && (
+        <StudentBenefitsWalletPanel
+          accessToken={accessToken}
+          onApplyCouponCode={(code) => {
+            setCouponCode(code)
+            setQuote(null)
+            setTab('browse')
+            setStatusMsg(`Selected code ${code}. Choose food items and click Calculate Verified Quote to validate.`)
+          }}
+        />
+      )}
+
+      {/* TAB 3: DEMAND PLANNING INTEREST (DOES NOT GATE SCHEDULED SLOTS) */}
       {tab === 'interest' && context && (
         <div className="dashboard-stack">
           <div className="rule-note">

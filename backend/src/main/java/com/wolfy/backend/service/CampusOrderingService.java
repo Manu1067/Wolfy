@@ -92,6 +92,7 @@ public class CampusOrderingService {
     private final CampusDeliveryOperationsService operationsService;
     private final OccurrencePersistenceHelper persistenceHelper;
     private final TransactionTemplate transactionTemplate;
+    private final CampusBenefitsService benefitsService;
 
     public CampusOrderingService(
             PlatformOrderingConfigRepository configRepository,
@@ -107,7 +108,8 @@ public class CampusOrderingService {
             AuthAuditService auditService,
             CampusDeliveryOperationsService operationsService,
             OccurrencePersistenceHelper persistenceHelper,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager,
+            CampusBenefitsService benefitsService) {
         this.configRepository = configRepository;
         this.pickupPointRepository = pickupPointRepository;
         this.slotRepository = slotRepository;
@@ -122,6 +124,7 @@ public class CampusOrderingService {
         this.operationsService = operationsService;
         this.persistenceHelper = persistenceHelper;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
+        this.benefitsService = benefitsService;
     }
 
     // -------------------------------------------------------------------------
@@ -253,28 +256,48 @@ public class CampusOrderingService {
         }
 
         boolean eligibleForBenefits = isEligibleForVerifiedBenefit(student, college);
-        BigDecimal deliveryFee = eligibleForBenefits
+        BigDecimal baseSlotDeliveryFee = eligibleForBenefits
                 ? slot.getVerifiedStudentDeliveryFeeInr()
                 : slot.getBaseDeliveryFeeInr();
-        BigDecimal benefitDiscount = BigDecimal.ZERO;
+        BigDecimal baseSlotDiscount = BigDecimal.ZERO;
         String benefitSummary;
 
         if (eligibleForBenefits) {
             if (slot.getVerifiedStudentDiscountPct().compareTo(BigDecimal.ZERO) > 0
                     && itemSubtotal.compareTo(BigDecimal.ZERO) > 0) {
-                benefitDiscount = itemSubtotal
+                baseSlotDiscount = itemSubtotal
                         .multiply(slot.getVerifiedStudentDiscountPct())
                         .divide(new BigDecimal("100"), 2, RoundingMode.HALF_UP);
             }
             benefitSummary = String.format(
                     "Verified college benefit applied: %s%% student discount + campus delivery fee ₹%s",
                     slot.getVerifiedStudentDiscountPct().stripTrailingZeros().toPlainString(),
-                    deliveryFee.toPlainString());
+                    baseSlotDeliveryFee.toPlainString());
         } else {
             benefitSummary = buildBenefitEligibilityMessage(student, college);
         }
 
-        BigDecimal totalPayable = itemSubtotal.subtract(benefitDiscount).add(deliveryFee)
+        CampusBenefitsService.EvaluatedPromoResult promoEval = benefitsService.evaluateForCheckout(
+                student,
+                college,
+                slot.getSlotType(),
+                itemSubtotal,
+                baseSlotDiscount,
+                baseSlotDeliveryFee,
+                request.couponCode());
+
+        BigDecimal deliveryFee = promoEval.adjustedDeliveryFeeInr().max(BigDecimal.ZERO);
+        BigDecimal totalFoodDiscount = baseSlotDiscount
+                .add(promoEval.promoFoodDiscountInr())
+                .min(itemSubtotal)
+                .setScale(2, RoundingMode.HALF_UP);
+        if (promoEval.offer() != null && promoEval.description() != null) {
+            benefitSummary = eligibleForBenefits
+                    ? benefitSummary + " | " + promoEval.description()
+                    : promoEval.description();
+        }
+
+        BigDecimal totalPayable = itemSubtotal.subtract(totalFoodDiscount).add(deliveryFee)
                 .max(BigDecimal.ZERO)
                 .setScale(2, RoundingMode.HALF_UP);
 
@@ -307,7 +330,12 @@ public class CampusOrderingService {
                 adapter.isMockProvider(),
                 itemSubtotal.setScale(2, RoundingMode.HALF_UP),
                 deliveryFee.setScale(2, RoundingMode.HALF_UP),
-                benefitDiscount.setScale(2, RoundingMode.HALF_UP),
+                totalFoodDiscount,
+                promoEval.promoFoodDiscountInr().setScale(2, RoundingMode.HALF_UP),
+                promoEval.deliveryFeeSavedInr().setScale(2, RoundingMode.HALF_UP),
+                promoEval.offer() != null ? promoEval.offer().getId() : null,
+                promoEval.offer() != null ? promoEval.offer().getOfferCode() : null,
+                promoEval.offer() != null ? promoEval.offer().getTitle() : null,
                 totalPayable,
                 eligibleForBenefits,
                 benefitSummary,
@@ -333,6 +361,7 @@ public class CampusOrderingService {
                         request.pickupPointId(),
                         request.vendorId(),
                         request.targetDeliveryDate(),
+                        request.couponCode(),
                         request.items()
                 ));
 
@@ -367,9 +396,15 @@ public class CampusOrderingService {
         order.setItemSubtotalInr(quote.itemSubtotalInr());
         order.setDeliveryFeeInr(quote.deliveryFeeInr());
         order.setBenefitDiscountInr(quote.benefitDiscountInr());
+        order.setPromoDiscountInr(quote.promoDiscountInr());
+        order.setDeliveryFeeSavedInr(quote.deliveryFeeSavedInr());
+        order.setAppliedOfferId(quote.appliedOfferId());
+        order.setAppliedOfferCode(quote.appliedOfferCode());
         order.setTotalPayableInr(quote.totalPayableInr());
-        order.setVerifiedBenefitApplied(quote.verifiedBenefitApplied());
-        order.setBenefitSummary(quote.benefitSummary());
+        order.setVerifiedBenefitApplied(quote.verifiedBenefitApplied() || quote.appliedOfferId() != null);
+        order.setBenefitSummary(quote.benefitSummary() != null && quote.benefitSummary().length() > 255
+                ? quote.benefitSummary().substring(0, 255)
+                : quote.benefitSummary());
         if (slot.getSlotType() == CampusSlotType.FLEXIBLE_OFF_SLOT) {
             order.setOffSlotThresholdInr(quote.offSlotThresholdInr());
             order.setOffSlotCombinedDemandInr(quote.projectedOffSlotDemandInr());
@@ -392,6 +427,17 @@ public class CampusOrderingService {
         }
 
         CampusOrder saved = orderRepository.save(order);
+        if (quote.appliedOfferId() != null) {
+            CampusBenefitsService.EvaluatedPromoResult promoToRecord = benefitsService.evaluateForCheckout(
+                    student,
+                    college,
+                    slot.getSlotType(),
+                    quote.itemSubtotalInr(),
+                    quote.benefitDiscountInr().subtract(quote.promoDiscountInr()).max(BigDecimal.ZERO),
+                    quote.deliveryFeeInr().add(quote.deliveryFeeSavedInr()),
+                    quote.appliedOfferCode());
+            benefitsService.recordRedemptionForOrder(promoToRecord.offer(), student, college, saved, promoToRecord);
+        }
         operationsService.recordOrderHistory(
                 saved,
                 student.getId(),
@@ -426,6 +472,7 @@ public class CampusOrderingService {
         CampusOrderStatus prevStatus = order.getStatus();
         order.setStatus(CampusOrderStatus.CANCELLED);
         CampusOrder saved = orderRepository.save(order);
+        benefitsService.reverseRedemptionForCancelledOrder(saved.getId());
         operationsService.recordOrderHistory(
                 saved,
                 principal.userId(),

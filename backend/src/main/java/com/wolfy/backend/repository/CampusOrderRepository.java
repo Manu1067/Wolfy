@@ -56,4 +56,28 @@ public interface CampusOrderRepository extends JpaRepository<CampusOrder, UUID> 
             UUID slotId,
             LocalDate targetDeliveryDate,
             Collection<CampusOrderStatus> excludedStatuses);
+
+    @EntityGraph(attributePaths = {"slot", "pickupPoint", "items"})
+    List<CampusOrder> findAllByCollegeIdAndTargetDeliveryDate(UUID collegeId, LocalDate targetDeliveryDate);
+
+    @EntityGraph(attributePaths = {"slot", "items"})
+    List<CampusOrder> findAllByCollegeIdAndTargetDeliveryDateBetween(
+            UUID collegeId, LocalDate startDate, LocalDate endDate);
+
+    @EntityGraph(attributePaths = {"college", "slot", "items"})
+    List<CampusOrder> findAllByTargetDeliveryDateBetween(LocalDate startDate, LocalDate endDate);
+
+    @Query("""
+            SELECT COUNT(DISTINCT o.student.id)
+            FROM CampusOrder o
+            WHERE o.college.id = :collegeId
+              AND o.orderMode = :orderMode
+              AND o.targetDeliveryDate = :targetDate
+              AND o.status NOT IN :excludedStatuses
+            """)
+    long countDistinctStudentsByCollegeModeDateExcludingStatuses(
+            @Param("collegeId") UUID collegeId,
+            @Param("orderMode") CampusSlotType orderMode,
+            @Param("targetDate") LocalDate targetDate,
+            @Param("excludedStatuses") Collection<CampusOrderStatus> excludedStatuses);
 }

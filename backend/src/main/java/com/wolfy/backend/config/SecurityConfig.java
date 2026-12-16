@@ -88,6 +88,7 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers("/api/v1/students/**").hasRole("STUDENT")
                 .requestMatchers("/api/v1/campus-ordering/**").hasRole("STUDENT")
+                .requestMatchers("/api/v1/foxy/**").hasRole("STUDENT")
                 .requestMatchers("/api/v1/swiggy/**").hasRole("STUDENT")
                 .requestMatchers("/api/v1/college-admin/**").hasRole("COLLEGE_ADMIN")
                 .requestMatchers("/api/v1/colleges/**").hasRole("COLLEGE_ADMIN")

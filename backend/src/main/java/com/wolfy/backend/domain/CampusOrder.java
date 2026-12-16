@@ -109,6 +109,18 @@ public class CampusOrder {
     @Column(name = "benefit_summary", length = 255)
     private String benefitSummary;
 
+    @Column(name = "applied_offer_id")
+    private UUID appliedOfferId;
+
+    @Column(name = "applied_offer_code", length = 48)
+    private String appliedOfferCode;
+
+    @Column(name = "promo_discount_inr", nullable = false, precision = 10, scale = 2)
+    private BigDecimal promoDiscountInr = BigDecimal.ZERO;
+
+    @Column(name = "delivery_fee_saved_inr", nullable = false, precision = 10, scale = 2)
+    private BigDecimal deliveryFeeSavedInr = BigDecimal.ZERO;
+
     @Column(name = "off_slot_threshold_inr", precision = 10, scale = 2)
     private BigDecimal offSlotThresholdInr;
 
@@ -200,6 +212,14 @@ public class CampusOrder {
     public void setVerifiedBenefitApplied(boolean verifiedBenefitApplied) { this.verifiedBenefitApplied = verifiedBenefitApplied; }
     public String getBenefitSummary() { return benefitSummary; }
     public void setBenefitSummary(String benefitSummary) { this.benefitSummary = benefitSummary; }
+    public UUID getAppliedOfferId() { return appliedOfferId; }
+    public void setAppliedOfferId(UUID appliedOfferId) { this.appliedOfferId = appliedOfferId; }
+    public String getAppliedOfferCode() { return appliedOfferCode; }
+    public void setAppliedOfferCode(String appliedOfferCode) { this.appliedOfferCode = appliedOfferCode; }
+    public BigDecimal getPromoDiscountInr() { return promoDiscountInr; }
+    public void setPromoDiscountInr(BigDecimal promoDiscountInr) { this.promoDiscountInr = promoDiscountInr; }
+    public BigDecimal getDeliveryFeeSavedInr() { return deliveryFeeSavedInr; }
+    public void setDeliveryFeeSavedInr(BigDecimal deliveryFeeSavedInr) { this.deliveryFeeSavedInr = deliveryFeeSavedInr; }
     public BigDecimal getOffSlotThresholdInr() { return offSlotThresholdInr; }
     public void setOffSlotThresholdInr(BigDecimal offSlotThresholdInr) { this.offSlotThresholdInr = offSlotThresholdInr; }
     public BigDecimal getOffSlotCombinedDemandInr() { return offSlotCombinedDemandInr; }

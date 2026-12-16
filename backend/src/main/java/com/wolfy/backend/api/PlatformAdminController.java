@@ -2,8 +2,13 @@ package com.wolfy.backend.api;
 
 import com.wolfy.backend.api.dto.AuthResponses.CollegeSummary;
 import com.wolfy.backend.api.dto.AuthResponses.UserProfile;
+import com.wolfy.backend.api.dto.CampusBenefitDtos.AdminBenefitsOverviewResponse;
+import com.wolfy.backend.api.dto.CampusBenefitDtos.BenefitOfferView;
+import com.wolfy.backend.api.dto.CampusBenefitDtos.UpdateBenefitStatusRequest;
+import com.wolfy.backend.api.dto.CampusBenefitDtos.UpsertBenefitOfferRequest;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.PlatformOrderingConfigView;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.UpdatePlatformOrderingConfigRequest;
+import com.wolfy.backend.api.dto.CampusPoolDtos.PlatformPoolAnalyticsResponse;
 import com.wolfy.backend.api.dto.PortalRequests.UpdateCollegeStatusRequest;
 import com.wolfy.backend.api.dto.PortalRequests.UpdateUserStatusRequest;
 import com.wolfy.backend.domain.AccountStatus;
@@ -19,7 +24,9 @@ import com.wolfy.backend.repository.UserRepository;
 import com.wolfy.backend.security.WolfyPrincipal;
 import com.wolfy.backend.service.AuthAuditService;
 import com.wolfy.backend.service.AuthService;
+import com.wolfy.backend.service.CampusBenefitsService;
 import com.wolfy.backend.service.CampusOrderingService;
+import com.wolfy.backend.service.CampusPoolService;
 import com.wolfy.backend.service.CollegeRegistrationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -33,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -50,6 +58,8 @@ public class PlatformAdminController {
     private final AuthAuditService auditService;
     private final CollegeRegistrationService collegeRegistrationService;
     private final CampusOrderingService campusOrderingService;
+    private final CampusPoolService campusPoolService;
+    private final CampusBenefitsService campusBenefitsService;
 
     public PlatformAdminController(
             CollegeRepository collegeRepository,
@@ -58,7 +68,9 @@ public class PlatformAdminController {
             AuthService authService,
             AuthAuditService auditService,
             CollegeRegistrationService collegeRegistrationService,
-            CampusOrderingService campusOrderingService) {
+            CampusOrderingService campusOrderingService,
+            CampusPoolService campusPoolService,
+            CampusBenefitsService campusBenefitsService) {
         this.collegeRepository = collegeRepository;
         this.userRepository = userRepository;
         this.auditEventRepository = auditEventRepository;
@@ -66,6 +78,8 @@ public class PlatformAdminController {
         this.auditService = auditService;
         this.collegeRegistrationService = collegeRegistrationService;
         this.campusOrderingService = campusOrderingService;
+        this.campusPoolService = campusPoolService;
+        this.campusBenefitsService = campusBenefitsService;
     }
 
     @GetMapping("/dashboard")
@@ -191,6 +205,33 @@ public class PlatformAdminController {
             @Valid @RequestBody UpdatePlatformOrderingConfigRequest request,
             HttpServletRequest httpRequest) {
         return campusOrderingService.updatePlatformConfig(principal, request, httpRequest.getRemoteAddr());
+    }
+
+    @GetMapping("/campus-pool/analytics")
+    public PlatformPoolAnalyticsResponse getPlatformPoolAnalytics() {
+        return campusPoolService.getPlatformPoolAnalytics();
+    }
+
+    @GetMapping("/benefits")
+    public AdminBenefitsOverviewResponse getPlatformBenefits() {
+        return campusBenefitsService.getPlatformAdminBenefitsOverview();
+    }
+
+    @PostMapping("/benefits")
+    public BenefitOfferView createPlatformBenefit(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @Valid @RequestBody UpsertBenefitOfferRequest request,
+            HttpServletRequest httpRequest) {
+        return campusBenefitsService.createPlatformBenefit(principal, request, httpRequest.getRemoteAddr());
+    }
+
+    @PatchMapping("/benefits/{offerId}/status")
+    public BenefitOfferView updatePlatformBenefitStatus(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID offerId,
+            @Valid @RequestBody UpdateBenefitStatusRequest request,
+            HttpServletRequest httpRequest) {
+        return campusBenefitsService.updatePlatformBenefitStatus(principal, offerId, request, httpRequest.getRemoteAddr());
     }
 
     public record AuditEventView(

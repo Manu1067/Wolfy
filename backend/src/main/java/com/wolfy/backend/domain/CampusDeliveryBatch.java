@@ -62,6 +62,10 @@ public class CampusDeliveryBatch {
     private String vendorName;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "batch_mode", nullable = false, length = 32)
+    private CampusSlotType batchMode = CampusSlotType.SCHEDULED_SLOT;
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
     private CampusDeliveryBatchStatus status = CampusDeliveryBatchStatus.PLANNED;
 
@@ -118,6 +122,8 @@ public class CampusDeliveryBatch {
     public void setVendorName(String vendorName) { this.vendorName = vendorName; }
     public CampusDeliveryBatchStatus getStatus() { return status; }
     public void setStatus(CampusDeliveryBatchStatus status) { this.status = status; }
+    public CampusSlotType getBatchMode() { return batchMode; }
+    public void setBatchMode(CampusSlotType batchMode) { this.batchMode = batchMode; }
     public String getOperationalNotes() { return operationalNotes; }
     public void setOperationalNotes(String operationalNotes) { this.operationalNotes = operationalNotes; }
     public UUID getCreatedBy() { return createdBy; }

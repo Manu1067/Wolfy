@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import {
   Bell, ChevronDown, Coffee, CookingPot, Heart, LayoutGrid, Leaf, MapPin,
-  Menu, Send, Star, UtensilsCrossed, UserRound, X, Minus, Sandwich, PackageOpen,
+  Menu, Star, UtensilsCrossed, UserRound, X, Sandwich, PackageOpen,
   Clock3, BadgeCheck, Percent, Truck, ArrowRight, CalendarDays, LogIn, UserPlus,
   Building2, LayoutDashboard, LogOut,
 } from 'lucide-react'
+import { FoxyAssistantPanel } from './FoxyAssistantWidget'
 import { useAuthStore } from '../store/authStore'
 import type { AppView, CollegeSummary } from '../types/auth'
 
@@ -360,33 +361,6 @@ export function StudentBenefits() {
   )
 }
 
-export function FoxyAssistant() {
-  const [open, setOpen] = useState(false)
-  const [typing, setTyping] = useState(false)
-  const [message, setMessage] = useState('')
-  const [messages, setMessages] = useState<string[]>([])
-
-  const send = (text: string) => {
-    if (!text.trim()) return
-    setMessages((current) => [...current, text.trim()])
-    setTyping(true)
-    window.setTimeout(() => setTyping(false), 650)
-  }
-  const submit = (event: FormEvent) => { event.preventDefault(); send(message); setMessage('') }
-
-  if (!open) return <button className="foxy-launcher" type="button" aria-label="Open Foxy AI" onClick={() => setOpen(true)}><img src="/brand/foxy-ai-logo.jpg" alt="" /><span>Foxy AI</span></button>
-
-  return (
-    <aside className="foxy-chat" id="foxy" aria-label="Foxy AI assistant">
-      <div className="chat-header"><img src="/brand/foxy-ai-logo.jpg" alt="Foxy AI" /><div><strong>Foxy AI</strong><span>Your Campus Food Assistant</span></div><button type="button" aria-label="Minimize Foxy" onClick={() => setOpen(false)}><Minus size={16} /></button><button type="button" aria-label="Close Foxy" onClick={() => setOpen(false)}><X size={16} /></button></div>
-      <div className="chat-body">
-        <p className="chat-greeting"><b>Hi! I'm Foxy.</b> I can help you discover restaurants, find meals and explore campus delivery slots.</p>
-        <span className="demo-label">Demo assistant · Gemini not connected</span>
-        {messages.map((item, index) => <p className="chat-message" key={`${item}-${index}`}>{item}</p>)}
-        {typing && <div className="typing"><i /><i /><i /></div>}
-        <div className="chat-actions"><button type="button" onClick={() => send('Find restaurants')}>Find restaurants</button><button type="button" onClick={() => send('Suggest a meal')}>Suggest a meal</button><button type="button" onClick={() => send('Show student offers')}>Student offers</button><button type="button" onClick={() => send('Upcoming delivery slots')}>Delivery slots</button></div>
-      </div>
-      <form className="chat-input" onSubmit={submit}><input value={message} onChange={(event) => setMessage(event.target.value)} aria-label="Ask Foxy" placeholder="Ask me anything..." /><button type="submit" aria-label="Send message"><Send size={17} /></button></form>
-    </aside>
-  )
+export function FoxyAssistant({ onNavigate }: { onNavigate?: (view: AppView) => void }) {
+  return <FoxyAssistantPanel onNavigate={onNavigate} />
 }

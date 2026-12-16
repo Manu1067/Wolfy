@@ -139,10 +139,20 @@ public final class CampusOrderingDtos {
             @NotBlank(message = "vendorId is required")
             String vendorId,
             LocalDate targetDeliveryDate,
+            @Size(max = 48, message = "Coupon code is too long")
+            String couponCode,
             @NotEmpty(message = "Select at least one food item")
             @Valid
             List<QuoteLineItemRequest> items
     ) {
+        public CampusCartQuoteRequest(
+                UUID slotId,
+                UUID pickupPointId,
+                String vendorId,
+                LocalDate targetDeliveryDate,
+                List<QuoteLineItemRequest> items) {
+            this(slotId, pickupPointId, vendorId, targetDeliveryDate, null, items);
+        }
     }
 
     public record QuotedLineItemView(
@@ -173,6 +183,11 @@ public final class CampusOrderingDtos {
             BigDecimal itemSubtotalInr,
             BigDecimal deliveryFeeInr,
             BigDecimal benefitDiscountInr,
+            BigDecimal promoDiscountInr,
+            BigDecimal deliveryFeeSavedInr,
+            UUID appliedOfferId,
+            String appliedOfferCode,
+            String appliedOfferTitle,
             BigDecimal totalPayableInr,
             boolean verifiedBenefitApplied,
             String benefitSummary,
@@ -192,6 +207,8 @@ public final class CampusOrderingDtos {
             @NotBlank(message = "vendorId is required")
             String vendorId,
             LocalDate targetDeliveryDate,
+            @Size(max = 48, message = "Coupon code is too long")
+            String couponCode,
             @NotEmpty(message = "At least one item is required")
             @Valid
             List<QuoteLineItemRequest> items,
@@ -254,6 +271,9 @@ public final class CampusOrderingDtos {
             BigDecimal itemSubtotalInr,
             BigDecimal deliveryFeeInr,
             BigDecimal benefitDiscountInr,
+            BigDecimal promoDiscountInr,
+            BigDecimal deliveryFeeSavedInr,
+            String appliedOfferCode,
             BigDecimal totalPayableInr,
             boolean verifiedBenefitApplied,
             String benefitSummary,
@@ -292,6 +312,9 @@ public final class CampusOrderingDtos {
                     order.getItemSubtotalInr(),
                     order.getDeliveryFeeInr(),
                     order.getBenefitDiscountInr(),
+                    order.getPromoDiscountInr(),
+                    order.getDeliveryFeeSavedInr(),
+                    order.getAppliedOfferCode(),
                     order.getTotalPayableInr(),
                     order.isVerifiedBenefitApplied(),
                     order.getBenefitSummary(),

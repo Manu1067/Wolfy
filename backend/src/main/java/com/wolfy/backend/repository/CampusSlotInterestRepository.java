@@ -17,5 +17,13 @@ public interface CampusSlotInterestRepository extends JpaRepository<CampusSlotIn
     @EntityGraph(attributePaths = {"slot", "student"})
     List<CampusSlotInterest> findAllByCollegeIdAndTargetDateOrderByCreatedAtDesc(UUID collegeId, LocalDate targetDate);
 
+    @EntityGraph(attributePaths = {"slot"})
+    List<CampusSlotInterest> findAllByCollegeIdAndTargetDateBetween(UUID collegeId, LocalDate startDate, LocalDate endDate);
+
+    @EntityGraph(attributePaths = {"college", "slot"})
+    List<CampusSlotInterest> findAllByTargetDateBetween(LocalDate startDate, LocalDate endDate);
+
     long countByCollegeIdAndSlotIdAndTargetDate(UUID collegeId, UUID slotId, LocalDate targetDate);
+
+    long countByCollegeId(UUID collegeId);
 }

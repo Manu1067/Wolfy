@@ -34,6 +34,9 @@ import { CollegeRegistrationWorkspace, PlatformCollegeManagement } from './Colle
 import { CampusOrderingWorkspace } from './CampusOrderingWorkspace'
 import { CollegeAdminOrderingPanel, PlatformAdminOrderingPanel } from './CampusAdminPanels'
 import { CollegeDeliveryOperationsPanel } from './CollegeDeliveryOperationsPanel'
+import { CollegePoolAnalyticsPanel, PlatformPoolAnalyticsPanel } from './CampusPoolViews'
+import { AdminBenefitsManagementPanel } from './CampusBenefitsViews'
+import { CollegeFlexibleOffSlotPanel } from './FlexibleOffSlotViews'
 import { SwiggyConnectPanel, type PendingSwiggyCallback } from './SwiggyConnectPanel'
 
 const NOOP = () => {}
@@ -364,7 +367,14 @@ export function RoleDashboards({
 
           {userCollegeId && (
             <>
+              <AdminBenefitsManagementPanel
+                accessToken={accessToken}
+                mode="COLLEGE_ADMIN"
+                collegeId={userCollegeId}
+              />
+              <CollegePoolAnalyticsPanel accessToken={accessToken} collegeId={userCollegeId} />
               <CollegeDeliveryOperationsPanel accessToken={accessToken} />
+              <CollegeFlexibleOffSlotPanel accessToken={accessToken} collegeId={userCollegeId} />
               <CollegeAdminOrderingPanel accessToken={accessToken} collegeId={userCollegeId} />
             </>
           )}
@@ -430,6 +440,12 @@ export function RoleDashboards({
 
       {user.role === 'PLATFORM_ADMIN' && (
         <div className="dashboard-stack">
+          <AdminBenefitsManagementPanel
+            accessToken={accessToken}
+            mode="PLATFORM_ADMIN"
+            colleges={platformDashboard?.colleges ?? []}
+          />
+          <PlatformPoolAnalyticsPanel accessToken={accessToken} />
           <PlatformAdminOrderingPanel accessToken={accessToken} />
           <PlatformCollegeManagement accessToken={accessToken} onReviewed={handleWorkspaceChanged} />
 
