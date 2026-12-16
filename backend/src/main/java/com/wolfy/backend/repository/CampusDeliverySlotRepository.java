@@ -11,4 +11,5 @@ public interface CampusDeliverySlotRepository extends JpaRepository<CampusDelive
     List<CampusDeliverySlot> findAllByCollegeIdAndActiveTrueOrderBySlotTypeAscStartTimeAsc(UUID collegeId);
     Optional<CampusDeliverySlot> findByIdAndCollegeId(UUID id, UUID collegeId);
     boolean existsByCollegeIdAndSlotCodeIgnoreCase(UUID collegeId, String slotCode);
+    boolean existsByCollegeIdAndSlotCodeIgnoreCaseAndIdNot(UUID collegeId, String slotCode, UUID id);
 }

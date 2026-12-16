@@ -83,6 +83,11 @@ public final class CampusOrderingDtos {
             BigDecimal verifiedStudentDeliveryFeeInr,
             BigDecimal verifiedStudentDiscountPct,
             BigDecimal offSlotThresholdInr,
+            String operatingDays,
+            LocalDate effectiveStartDate,
+            LocalDate effectiveEndDate,
+            UUID defaultPickupPointId,
+            boolean paused,
             boolean active,
             long todayInterestCount,
             long todayOrderCount
@@ -235,6 +240,11 @@ public final class CampusOrderingDtos {
             LocalTime slotEndTime,
             UUID pickupPointId,
             String pickupPointName,
+            UUID occurrenceId,
+            UUID deliveryBatchId,
+            String deliveryBatchReference,
+            com.wolfy.backend.domain.CampusDeliveryBatchStatus deliveryBatchStatus,
+            Instant collectedAt,
             LocalDate targetDeliveryDate,
             String vendorId,
             String vendorName,
@@ -268,6 +278,11 @@ public final class CampusOrderingDtos {
                     order.getSlot().getEndTime(),
                     order.getPickupPoint().getId(),
                     order.getPickupPoint().getName(),
+                    order.getOccurrence() != null ? order.getOccurrence().getId() : null,
+                    order.getDeliveryBatch() != null ? order.getDeliveryBatch().getId() : null,
+                    order.getDeliveryBatch() != null ? order.getDeliveryBatch().getBatchReference() : null,
+                    order.getDeliveryBatch() != null ? order.getDeliveryBatch().getStatus() : null,
+                    order.getCollectedAt(),
                     order.getTargetDeliveryDate(),
                     order.getVendorId(),
                     order.getVendorName(),
@@ -350,6 +365,12 @@ public final class CampusOrderingDtos {
             Integer minStudentCount,
             @DecimalMin("0.00")
             BigDecimal offSlotThresholdInr,
+            @Size(max = 64)
+            String operatingDays,
+            LocalDate effectiveStartDate,
+            LocalDate effectiveEndDate,
+            UUID defaultPickupPointId,
+            Boolean paused,
             Boolean active
     ) {
     }

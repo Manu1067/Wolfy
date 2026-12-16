@@ -13,6 +13,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -45,6 +46,24 @@ public class CampusOrder {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "pickup_point_id", nullable = false)
     private CampusPickupPoint pickupPoint;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "occurrence_id")
+    private CampusSlotOccurrence occurrence;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_batch_id")
+    private CampusDeliveryBatch deliveryBatch;
+
+    @Column(name = "collected_at")
+    private Instant collectedAt;
+
+    @Column(name = "collected_by_admin_id")
+    private UUID collectedByAdminId;
+
+    @Version
+    @Column(nullable = false)
+    private long version;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "order_mode", nullable = false, length = 32)
@@ -144,6 +163,15 @@ public class CampusOrder {
     public void setSlot(CampusDeliverySlot slot) { this.slot = slot; }
     public CampusPickupPoint getPickupPoint() { return pickupPoint; }
     public void setPickupPoint(CampusPickupPoint pickupPoint) { this.pickupPoint = pickupPoint; }
+    public CampusSlotOccurrence getOccurrence() { return occurrence; }
+    public void setOccurrence(CampusSlotOccurrence occurrence) { this.occurrence = occurrence; }
+    public CampusDeliveryBatch getDeliveryBatch() { return deliveryBatch; }
+    public void setDeliveryBatch(CampusDeliveryBatch deliveryBatch) { this.deliveryBatch = deliveryBatch; }
+    public Instant getCollectedAt() { return collectedAt; }
+    public void setCollectedAt(Instant collectedAt) { this.collectedAt = collectedAt; }
+    public UUID getCollectedByAdminId() { return collectedByAdminId; }
+    public void setCollectedByAdminId(UUID collectedByAdminId) { this.collectedByAdminId = collectedByAdminId; }
+    public long getVersion() { return version; }
     public CampusSlotType getOrderMode() { return orderMode; }
     public void setOrderMode(CampusSlotType orderMode) { this.orderMode = orderMode; }
     public LocalDate getTargetDeliveryDate() { return targetDeliveryDate; }

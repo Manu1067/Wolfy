@@ -1,6 +1,7 @@
 package com.wolfy.backend.domain;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -25,16 +26,20 @@ public class PlatformOrderingConfig {
     @Column(name = "active_provider", nullable = false, length = 32)
     private CampusFoodProviderMode activeProvider = CampusFoodProviderMode.MOCK_DEV;
 
-    @Column(name = "default_lunch_start", nullable = false)
+    @Convert(converter = LocalTimeStringConverter.class)
+    @Column(name = "default_lunch_start", nullable = false, length = 8)
     private LocalTime defaultLunchStart = LocalTime.of(12, 30);
 
-    @Column(name = "default_lunch_end", nullable = false)
+    @Convert(converter = LocalTimeStringConverter.class)
+    @Column(name = "default_lunch_end", nullable = false, length = 8)
     private LocalTime defaultLunchEnd = LocalTime.of(14, 0);
 
-    @Column(name = "default_evening_start", nullable = false)
+    @Convert(converter = LocalTimeStringConverter.class)
+    @Column(name = "default_evening_start", nullable = false, length = 8)
     private LocalTime defaultEveningStart = LocalTime.of(18, 0);
 
-    @Column(name = "default_evening_end", nullable = false)
+    @Convert(converter = LocalTimeStringConverter.class)
+    @Column(name = "default_evening_end", nullable = false, length = 8)
     private LocalTime defaultEveningEnd = LocalTime.of(20, 0);
 
     @Column(name = "default_scheduled_delivery_fee_inr", nullable = false, precision = 10, scale = 2)

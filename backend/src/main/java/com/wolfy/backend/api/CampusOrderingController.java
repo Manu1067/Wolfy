@@ -1,5 +1,8 @@
 package com.wolfy.backend.api;
 
+import com.wolfy.backend.api.dto.CampusDeliveryOpsDtos.OrderTimelineStepView;
+import com.wolfy.backend.api.dto.CampusDeliveryOpsDtos.SlotOccurrenceView;
+import com.wolfy.backend.api.dto.CampusDeliveryOpsDtos.StudentOrderDeliveryStatusResponse;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.CampusCartQuoteRequest;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.CampusCartQuoteResponse;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.CampusFoodVendorView;
@@ -10,6 +13,7 @@ import com.wolfy.backend.api.dto.CampusOrderingDtos.SlotInterestView;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.StudentOrderingContextResponse;
 import com.wolfy.backend.api.dto.CampusOrderingDtos.SubmitSlotInterestRequest;
 import com.wolfy.backend.security.WolfyPrincipal;
+import com.wolfy.backend.service.CampusDeliveryOperationsService;
 import com.wolfy.backend.service.CampusOrderingService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -34,14 +38,32 @@ import org.springframework.web.bind.annotation.RestController;
 public class CampusOrderingController {
 
     private final CampusOrderingService orderingService;
+    private final CampusDeliveryOperationsService operationsService;
 
-    public CampusOrderingController(CampusOrderingService orderingService) {
+    public CampusOrderingController(
+            CampusOrderingService orderingService,
+            CampusDeliveryOperationsService operationsService) {
         this.orderingService = orderingService;
+        this.operationsService = operationsService;
     }
 
     @GetMapping("/context")
     public StudentOrderingContextResponse context(@AuthenticationPrincipal WolfyPrincipal principal) {
         return orderingService.getStudentContext(principal);
+    }
+
+    @GetMapping("/slots/upcoming")
+    public List<SlotOccurrenceView> upcomingSlots(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @RequestParam(defaultValue = "7") int days) {
+        return operationsService.getUpcomingOccurrencesForStudent(principal, Math.max(1, Math.min(days, 14)));
+    }
+
+    @GetMapping("/slots/{occurrenceId}")
+    public SlotOccurrenceView slotOccurrence(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID occurrenceId) {
+        return operationsService.getOccurrenceForStudent(principal, occurrenceId);
     }
 
     @GetMapping("/vendors")
@@ -76,6 +98,20 @@ public class CampusOrderingController {
     @GetMapping("/orders")
     public List<CampusOrderView> myOrders(@AuthenticationPrincipal WolfyPrincipal principal) {
         return orderingService.getStudentOrders(principal);
+    }
+
+    @GetMapping("/orders/{orderId}/timeline")
+    public List<OrderTimelineStepView> orderTimeline(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID orderId) {
+        return operationsService.getStudentOrderTimeline(principal, orderId);
+    }
+
+    @GetMapping("/orders/{orderId}/delivery-status")
+    public StudentOrderDeliveryStatusResponse orderDeliveryStatus(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID orderId) {
+        return operationsService.getStudentOrderDeliveryStatus(principal, orderId);
     }
 
     @PostMapping("/orders/{orderId}/cancel")

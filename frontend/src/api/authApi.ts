@@ -4,19 +4,42 @@ import type {
   AdminCollegeListResponse,
   ApiErrorPayload,
   AuthTokenResponse,
+  CampusCartQuoteResponse,
+  CampusDeliveryBatchDetailResponse,
+  CampusDeliveryBatchStatus,
+  CampusDeliveryBatchSummaryView,
+  CampusDeliveryOverviewResponse,
+  CampusFoodProviderMode,
+  CampusFoodVendorView,
+  CampusOrderStatus,
+  CampusOrderView,
+  CampusSlotType,
+  CampusVendorMenuView,
   CartRevalidationResponse,
   CheckPaymentStatusPayload,
   CollegeAdminDashboardResponse,
   CollegeApplicationDetail,
   CollegeOnboardingStatus,
+  CollegeOrderingOverviewResponse,
   CollegeServiceabilityStatus,
   CollegeSummary,
   ConfirmOrderPayload,
   CreateAddressPayload,
+  DeliverySlotView,
+  OrderTimelineStepView,
+  PickupPointView,
   PlaceOrderPayload,
   PlatformDashboardResponse,
+  PlatformOrderingConfigView,
   RegistrationResponse,
   SessionView,
+  SlotExceptionType,
+  SlotExceptionView,
+  SlotInterestView,
+  SlotOccurrenceStatus,
+  SlotOccurrenceView,
+  StudentOrderDeliveryStatusResponse,
+  StudentOrderingContextResponse,
   SwiggyCartItemPayload,
   SwiggyConnectionStatusView,
   SwiggyInitiateConnectionResponse,
@@ -578,6 +601,387 @@ export function fetchSwiggyDeliveryStatus(accessToken: string, orderId: string):
   return requestJson<Record<string, unknown>>(
     `/api/v1/swiggy/food/orders/${encodeURIComponent(orderId)}/delivery-status`,
     {},
+    accessToken,
+  )
+}
+
+// Corrected Phase 4: Wolfy Campus-First Ordering APIs
+export function fetchCampusOrderingContext(accessToken: string): Promise<StudentOrderingContextResponse> {
+  return requestJson<StudentOrderingContextResponse>('/api/v1/campus-ordering/context', {}, accessToken)
+}
+
+export function fetchCampusVendors(
+  accessToken: string,
+  query?: string,
+  category?: string,
+): Promise<CampusFoodVendorView[]> {
+  const params = new URLSearchParams()
+  if (query) params.set('query', query)
+  if (category && category !== 'All') params.set('category', category)
+  const suffix = params.toString() ? `?${params.toString()}` : ''
+  return requestJson<CampusFoodVendorView[]>(`/api/v1/campus-ordering/vendors${suffix}`, {}, accessToken)
+}
+
+export function fetchCampusVendorMenu(accessToken: string, vendorId: string): Promise<CampusVendorMenuView> {
+  return requestJson<CampusVendorMenuView>(
+    `/api/v1/campus-ordering/vendors/${encodeURIComponent(vendorId)}/menu`,
+    {},
+    accessToken,
+  )
+}
+
+export function quoteCampusCart(
+  accessToken: string,
+  payload: {
+    slotId: string
+    pickupPointId: string
+    vendorId: string
+    targetDeliveryDate?: string
+    items: Array<{ itemId: string; quantity: number }>
+  },
+): Promise<CampusCartQuoteResponse> {
+  return requestJson<CampusCartQuoteResponse>(
+    '/api/v1/campus-ordering/cart/quote',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function placeCampusOrder(
+  accessToken: string,
+  payload: {
+    slotId: string
+    pickupPointId: string
+    vendorId: string
+    targetDeliveryDate?: string
+    items: Array<{ itemId: string; quantity: number }>
+    note?: string
+    userConfirmed: boolean
+  },
+): Promise<CampusOrderView> {
+  return requestJson<CampusOrderView>(
+    '/api/v1/campus-ordering/orders',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function fetchMyCampusOrders(accessToken: string): Promise<CampusOrderView[]> {
+  return requestJson<CampusOrderView[]>('/api/v1/campus-ordering/orders', {}, accessToken)
+}
+
+export function cancelMyCampusOrder(accessToken: string, orderId: string): Promise<CampusOrderView> {
+  return requestJson<CampusOrderView>(
+    `/api/v1/campus-ordering/orders/${encodeURIComponent(orderId)}/cancel`,
+    { method: 'POST' },
+    accessToken,
+  )
+}
+
+export function submitCampusSlotInterest(
+  accessToken: string,
+  payload: {
+    slotId: string
+    targetDate?: string
+    preferredCategory?: string
+    note?: string
+  },
+): Promise<SlotInterestView> {
+  return requestJson<SlotInterestView>(
+    '/api/v1/campus-ordering/interests',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function fetchMyCampusSlotInterests(accessToken: string): Promise<SlotInterestView[]> {
+  return requestJson<SlotInterestView[]>('/api/v1/campus-ordering/interests/mine', {}, accessToken)
+}
+
+// College Admin Campus Ordering APIs
+export function fetchCollegeOrderingOverview(
+  accessToken: string,
+  collegeId: string,
+): Promise<CollegeOrderingOverviewResponse> {
+  return requestJson<CollegeOrderingOverviewResponse>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/campus-ordering/overview`,
+    {},
+    accessToken,
+  )
+}
+
+export function createCollegePickupPoint(
+  accessToken: string,
+  collegeId: string,
+  payload: { name: string; landmarkDetails?: string; defaultPoint?: boolean; active?: boolean },
+): Promise<PickupPointView> {
+  return requestJson<PickupPointView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/pickup-points`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function updateCollegePickupPoint(
+  accessToken: string,
+  collegeId: string,
+  pickupPointId: string,
+  payload: { name: string; landmarkDetails?: string; defaultPoint?: boolean; active?: boolean },
+): Promise<PickupPointView> {
+  return requestJson<PickupPointView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/pickup-points/${encodeURIComponent(pickupPointId)}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function createCollegeDeliverySlot(
+  accessToken: string,
+  collegeId: string,
+  payload: {
+    slotCode: string
+    slotName: string
+    slotType: CampusSlotType
+    startTime: string
+    endTime: string
+    cutoffMinutesBefore?: number
+    baseDeliveryFeeInr: number
+    verifiedStudentDeliveryFeeInr: number
+    verifiedStudentDiscountPct: number
+    offSlotThresholdInr?: number | null
+    operatingDays?: string
+    effectiveStartDate?: string
+    effectiveEndDate?: string | null
+    defaultPickupPointId?: string | null
+    paused?: boolean
+    active?: boolean
+  },
+): Promise<DeliverySlotView> {
+  return requestJson<DeliverySlotView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/slots`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function updateCollegeDeliverySlot(
+  accessToken: string,
+  collegeId: string,
+  slotId: string,
+  payload: {
+    slotCode: string
+    slotName: string
+    slotType: CampusSlotType
+    startTime: string
+    endTime: string
+    cutoffMinutesBefore?: number
+    baseDeliveryFeeInr: number
+    verifiedStudentDeliveryFeeInr: number
+    verifiedStudentDiscountPct: number
+    offSlotThresholdInr?: number | null
+    operatingDays?: string
+    effectiveStartDate?: string
+    effectiveEndDate?: string | null
+    defaultPickupPointId?: string | null
+    paused?: boolean
+    active?: boolean
+  },
+): Promise<DeliverySlotView> {
+  return requestJson<DeliverySlotView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/slots/${encodeURIComponent(slotId)}`,
+    { method: 'PUT', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function updateCollegeOrderStatus(
+  accessToken: string,
+  collegeId: string,
+  orderId: string,
+  status: CampusOrderStatus,
+): Promise<CampusOrderView> {
+  return requestJson<CampusOrderView>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/orders/${encodeURIComponent(orderId)}/status`,
+    { method: 'PATCH', body: JSON.stringify({ status }) },
+    accessToken,
+  )
+}
+
+// Platform Admin Ordering Config APIs
+export function fetchPlatformOrderingConfig(accessToken: string): Promise<PlatformOrderingConfigView> {
+  return requestJson<PlatformOrderingConfigView>('/api/v1/platform-admin/ordering-config', {}, accessToken)
+}
+
+export function updatePlatformOrderingConfig(
+  accessToken: string,
+  payload: {
+    activeProvider: CampusFoodProviderMode
+    defaultLunchStart: string
+    defaultLunchEnd: string
+    defaultEveningStart: string
+    defaultEveningEnd: string
+    defaultScheduledDeliveryFeeInr: number
+    defaultVerifiedStudentDeliveryFeeInr: number
+    defaultVerifiedStudentDiscountPct: number
+    defaultOffSlotDeliveryFeeInr: number
+    defaultOffSlotDemandThresholdInr: number
+  },
+): Promise<PlatformOrderingConfigView> {
+  return requestJson<PlatformOrderingConfigView>(
+    '/api/v1/platform-admin/ordering-config',
+    { method: 'PUT', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+// Phase 5: Student Upcoming Slot Occurrences & Order Delivery Status
+export function fetchUpcomingCampusSlots(accessToken: string, days = 7): Promise<SlotOccurrenceView[]> {
+  return requestJson<SlotOccurrenceView[]>(`/api/v1/campus-ordering/slots/upcoming?days=${days}`, {}, accessToken)
+}
+
+export function fetchCampusSlotOccurrence(accessToken: string, occurrenceId: string): Promise<SlotOccurrenceView> {
+  return requestJson<SlotOccurrenceView>(
+    `/api/v1/campus-ordering/slots/${encodeURIComponent(occurrenceId)}`,
+    {},
+    accessToken,
+  )
+}
+
+export function fetchCampusOrderTimeline(accessToken: string, orderId: string): Promise<OrderTimelineStepView[]> {
+  return requestJson<OrderTimelineStepView[]>(
+    `/api/v1/campus-ordering/orders/${encodeURIComponent(orderId)}/timeline`,
+    {},
+    accessToken,
+  )
+}
+
+export function fetchCampusOrderDeliveryStatus(
+  accessToken: string,
+  orderId: string,
+): Promise<StudentOrderDeliveryStatusResponse> {
+  return requestJson<StudentOrderDeliveryStatusResponse>(
+    `/api/v1/campus-ordering/orders/${encodeURIComponent(orderId)}/delivery-status`,
+    {},
+    accessToken,
+  )
+}
+
+// Phase 5: College Admin Delivery Operations & Batches
+export function fetchCollegeDeliveryOverview(
+  accessToken: string,
+  days = 7,
+): Promise<CampusDeliveryOverviewResponse> {
+  return requestJson<CampusDeliveryOverviewResponse>(
+    `/api/v1/college-admin/campus-delivery/overview?days=${days}`,
+    {},
+    accessToken,
+  )
+}
+
+export function fetchCollegeDeliveryOccurrences(
+  accessToken: string,
+  days = 7,
+): Promise<SlotOccurrenceView[]> {
+  return requestJson<SlotOccurrenceView[]>(
+    `/api/v1/college-admin/campus-delivery/occurrences?days=${days}`,
+    {},
+    accessToken,
+  )
+}
+
+export function closeCollegeOccurrence(
+  accessToken: string,
+  occurrenceId: string,
+  payload: { reason: string; targetStatus?: SlotOccurrenceStatus },
+): Promise<SlotOccurrenceView> {
+  return requestJson<SlotOccurrenceView>(
+    `/api/v1/college-admin/campus-delivery/occurrences/${encodeURIComponent(occurrenceId)}/close`,
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function createCollegeSlotException(
+  accessToken: string,
+  payload: {
+    slotId?: string | null
+    exceptionDate: string
+    exceptionType: SlotExceptionType
+    reason: string
+  },
+): Promise<SlotExceptionView> {
+  return requestJson<SlotExceptionView>(
+    '/api/v1/college-admin/campus-delivery/exceptions',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function fetchCollegeDeliveryBatches(accessToken: string): Promise<CampusDeliveryBatchSummaryView[]> {
+  return requestJson<CampusDeliveryBatchSummaryView[]>('/api/v1/college-admin/campus-delivery/batches', {}, accessToken)
+}
+
+export function createCollegeDeliveryBatch(
+  accessToken: string,
+  payload: {
+    occurrenceId: string
+    pickupPointId?: string
+    vendorId?: string
+    vendorName?: string
+    operationalNotes?: string
+    orderIds?: string[]
+  },
+): Promise<CampusDeliveryBatchDetailResponse> {
+  return requestJson<CampusDeliveryBatchDetailResponse>(
+    '/api/v1/college-admin/campus-delivery/batches',
+    { method: 'POST', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function fetchCollegeDeliveryBatchDetail(
+  accessToken: string,
+  batchId: string,
+): Promise<CampusDeliveryBatchDetailResponse> {
+  return requestJson<CampusDeliveryBatchDetailResponse>(
+    `/api/v1/college-admin/campus-delivery/batches/${encodeURIComponent(batchId)}`,
+    {},
+    accessToken,
+  )
+}
+
+export function assignCollegeOrdersToBatch(
+  accessToken: string,
+  batchId: string,
+  orderIds: string[],
+): Promise<CampusDeliveryBatchDetailResponse> {
+  return requestJson<CampusDeliveryBatchDetailResponse>(
+    `/api/v1/college-admin/campus-delivery/batches/${encodeURIComponent(batchId)}/orders`,
+    { method: 'POST', body: JSON.stringify({ orderIds }) },
+    accessToken,
+  )
+}
+
+export function updateCollegeBatchStatus(
+  accessToken: string,
+  batchId: string,
+  payload: { status: CampusDeliveryBatchStatus; operationalNote?: string },
+): Promise<CampusDeliveryBatchDetailResponse> {
+  return requestJson<CampusDeliveryBatchDetailResponse>(
+    `/api/v1/college-admin/campus-delivery/batches/${encodeURIComponent(batchId)}/status`,
+    { method: 'PATCH', body: JSON.stringify(payload) },
+    accessToken,
+  )
+}
+
+export function markCollegeOrderCollected(
+  accessToken: string,
+  orderId: string,
+  note?: string,
+): Promise<CampusOrderView> {
+  return requestJson<CampusOrderView>(
+    `/api/v1/college-admin/campus-delivery/orders/${encodeURIComponent(orderId)}/mark-collected`,
+    { method: 'POST', body: JSON.stringify(note ? { note } : {}) },
     accessToken,
   )
 }

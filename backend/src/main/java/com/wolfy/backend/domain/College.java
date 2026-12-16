@@ -39,6 +39,9 @@ public class College {
     @Column(nullable = false, length = 100)
     private String country = "India";
 
+    @Column(nullable = false, length = 64)
+    private String timezone = "Asia/Kolkata";
+
     @Column(name = "website_url", length = 255)
     private String websiteUrl;
 
@@ -110,6 +113,9 @@ public class College {
         if (country == null || country.isBlank()) {
             country = "India";
         }
+        if (timezone == null || timezone.isBlank()) {
+            timezone = "Asia/Kolkata";
+        }
         updatedAt = now;
     }
 
@@ -180,6 +186,14 @@ public class College {
 
     public void setCountry(String country) {
         this.country = country;
+    }
+
+    public String getTimezone() {
+        return timezone;
+    }
+
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
     }
 
     public String getWebsiteUrl() {

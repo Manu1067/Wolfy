@@ -343,21 +343,68 @@
 .filter-chip.active { border-color: var(--orange); background: var(--soft-orange); color: var(--orange); }
 .ordering-sort-select { height: 36px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); color: var(--blue); padding: 0 10px; font-size: 12.5px; font-weight: 700; }
 
-.restaurant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 16px; }
-.restaurant-card { border: 1px solid var(--line); border-radius: 14px; background: var(--white); overflow: hidden; display: flex; flex-direction: column; transition: transform .15s ease, box-shadow .15s ease; }
-.restaurant-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(34,61,79,.08); }
-.restaurant-card-media { position: relative; height: 156px; background: var(--ivory); overflow: hidden; }
-.restaurant-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.restaurant-card-placeholder { width: 100%; height: 100%; display: grid; place-items: center; color: var(--ink-muted); background: linear-gradient(135deg, var(--ivory), #E4E6DF); }
-.restaurant-card-media .status-pill { position: absolute; top: 10px; right: 10px; }
-.restaurant-offer-badge { position: absolute; bottom: 10px; left: 10px; border-radius: 7px; background: var(--orange); color: var(--white); padding: 3px 8px; font-size: 11px; font-weight: 900; }
-.restaurant-card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.restaurant-card-body h3 { margin: 0; font-size: 16px; color: var(--blue); }
-.restaurant-cuisines { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
-.restaurant-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--blue); }
+.wolfy-discovery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 16px; }
+.wolfy-discovery-card { border: 1px solid var(--line); border-radius: 14px; background: var(--white); overflow: hidden; display: flex; flex-direction: column; transition: transform .15s ease, box-shadow .15s ease; }
+.wolfy-discovery-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(34,61,79,.08); }
+.wolfy-discovery-card-media { position: relative; height: 156px; background: var(--ivory); overflow: hidden; }
+.wolfy-discovery-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wolfy-discovery-card-placeholder { width: 100%; height: 100%; display: grid; place-items: center; color: var(--ink-muted); background: linear-gradient(135deg, var(--ivory), #E4E6DF); }
+.wolfy-discovery-card-media .status-pill { position: absolute; top: 10px; right: 10px; }
+.wolfy-discovery-offer-badge { position: absolute; bottom: 10px; left: 10px; border-radius: 7px; background: var(--orange); color: var(--white); padding: 3px 8px; font-size: 11px; font-weight: 900; }
+.wolfy-discovery-card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.wolfy-discovery-card-body h3 { margin: 0; font-size: 16px; color: var(--blue); }
+.wolfy-discovery-cuisines { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
+.wolfy-discovery-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; color: var(--blue); }
 .metric-rating { display: inline-flex; align-items: center; gap: 4px; color: #065F46; }
 .metric-rating svg { fill: #065F46; }
-.restaurant-card-footer { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wolfy-discovery-card-footer { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* Corrected Phase 4: Campus-First Ordering Workspace & Admin Panels */
+.wolfy-campus-shell { display: flex; flex-direction: column; gap: 16px; }
+.wolfy-campus-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.wolfy-campus-tab { height: 38px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--blue); padding: 0 15px; font-size: 13px; font-weight: 800; }
+.wolfy-campus-tab.active { background: var(--orange); border-color: var(--orange); color: var(--white); }
+
+.wolfy-campus-banners { display: flex; flex-direction: column; gap: 10px; }
+.wolfy-provider-notice { display: flex; align-items: flex-start; gap: 10px; border: 1px solid rgba(34,61,79,.16); border-radius: 10px; background: #FAFAF8; padding: 10px 14px; font-size: 12.5px; color: var(--blue); }
+.wolfy-provider-notice svg { color: var(--orange); flex: none; margin-top: 2px; }
+.wolfy-provider-notice strong { display: block; font-size: 13px; }
+.wolfy-provider-notice span { color: var(--ink-muted); }
+
+.wolfy-slot-selector-box { border: 1px solid var(--line); border-radius: 12px; background: var(--ivory); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.wolfy-mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wolfy-mode-btn { text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--blue); padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+.wolfy-mode-btn strong { font-size: 13.5px; }
+.wolfy-mode-btn span { font-size: 12px; color: var(--ink-muted); }
+.wolfy-mode-btn.active { border-color: var(--orange); background: var(--soft-orange); }
+.wolfy-mode-btn.active strong { color: var(--orange); }
+
+.wolfy-offslot-progress { border: 1px solid #F7C7AE; border-radius: 10px; background: var(--white); padding: 10px 14px; font-size: 12.5px; color: var(--blue); display: flex; flex-direction: column; gap: 3px; }
+.wolfy-offslot-progress span { color: var(--ink-muted); }
+
+.wolfy-campus-controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.wolfy-category-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.wolfy-campus-ordering-layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; align-items: start; }
+.wolfy-campus-catalog-col { display: flex; flex-direction: column; gap: 14px; }
+.wolfy-vendor-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.wolfy-vendor-pill { border: 1px solid var(--line); border-radius: 11px; background: var(--white); color: var(--blue); padding: 10px 12px; text-align: left; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.wolfy-vendor-pill strong { display: block; font-size: 13.5px; }
+.wolfy-vendor-pill span { display: block; font-size: 11.5px; color: var(--ink-muted); margin-top: 2px; }
+.wolfy-vendor-pill.active { border-color: var(--blue); background: #EDF3F7; }
+.mock-tag { font-style: normal; border-radius: 6px; background: var(--soft-orange); color: var(--orange); padding: 2px 6px; font-size: 10px; font-weight: 900; }
+
+.wolfy-orders-list { display: flex; flex-direction: column; gap: 12px; }
+.wolfy-order-card { border: 1px solid var(--line); border-radius: 12px; background: #FAFAF8; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.wolfy-order-items-mini { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--blue); }
+.wolfy-order-items-mini span { border: 1px solid var(--line); border-radius: 8px; background: var(--white); padding: 4px 9px; }
+
+.optional-external-provider { border: 1px dashed rgba(34,61,79,.22); border-radius: 12px; background: rgba(255,255,255,.7); padding: 12px 16px; }
+.optional-external-provider summary { font-size: 13px; font-weight: 800; color: var(--blue); cursor: pointer; }
+
+@media (max-width: 920px) {
+  .wolfy-campus-ordering-layout { grid-template-columns: 1fr; }
+  .wolfy-mode-toggle { grid-template-columns: 1fr; }
+}
 
 .primary-action.small { height: 34px; padding: 0 14px; font-size: 12.5px; border-radius: 17px; }
 .ordering-empty-state { border: 1px dashed var(--line); border-radius: 12px; background: #FAFAF8; padding: 28px 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--blue); }
@@ -420,3 +467,27 @@
   .ordering-cart-layout { grid-template-columns: 1fr; }
   .menu-item-list { grid-template-columns: 1fr; }
 }
+
+/* Phase 5: Recurring Occurrences & Operational Delivery Batches */
+.wolfy-upcoming-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.wolfy-occurrence-pill { text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--blue); padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; }
+.wolfy-occurrence-pill strong { display: block; font-size: 13px; }
+.wolfy-occurrence-pill span { display: block; font-size: 12px; color: var(--ink-muted); }
+.wolfy-occurrence-pill small { font-size: 11px; font-weight: 800; color: #065F46; }
+.wolfy-occurrence-pill.active { border-color: var(--orange); background: var(--soft-orange); }
+.wolfy-occurrence-pill:disabled { opacity: .55; cursor: not-allowed; }
+.wolfy-occurrence-pill:disabled small { color: #B42318; }
+
+.wolfy-ops-panel { display: flex; flex-direction: column; gap: 16px; }
+.wolfy-ops-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.wolfy-ops-kpi { border: 1px solid var(--line); border-radius: 12px; background: #FAFAF8; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.wolfy-ops-kpi span { font-size: 12px; color: var(--ink-muted); font-weight: 700; }
+.wolfy-ops-kpi strong { font-size: 22px; font-weight: 900; color: var(--blue); }
+.wolfy-ops-kpi.accent { background: var(--soft-orange); border-color: #F7C7AE; }
+.wolfy-ops-kpi.accent strong { color: var(--orange); }
+.wolfy-ops-kpi.ok { background: #ECFDF3; border-color: #BBF7D0; }
+.wolfy-ops-kpi.ok strong { color: #065F46; }
+
+.wolfy-batch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
+.wolfy-batch-card { border: 1px solid var(--line); border-radius: 12px; background: #FAFAF8; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.batch-order-picker { border-top: 1px solid var(--line); padding-top: 10px; }

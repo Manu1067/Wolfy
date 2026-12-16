@@ -31,6 +31,9 @@ import type {
   SessionView,
 } from '../types/auth'
 import { CollegeRegistrationWorkspace, PlatformCollegeManagement } from './CollegeWorkflowViews'
+import { CampusOrderingWorkspace } from './CampusOrderingWorkspace'
+import { CollegeAdminOrderingPanel, PlatformAdminOrderingPanel } from './CampusAdminPanels'
+import { CollegeDeliveryOperationsPanel } from './CollegeDeliveryOperationsPanel'
 import { SwiggyConnectPanel, type PendingSwiggyCallback } from './SwiggyConnectPanel'
 
 const NOOP = () => {}
@@ -329,13 +332,22 @@ export function RoleDashboards({
             </article>
           </div>
 
-          <SwiggyConnectPanel
-            accessToken={accessToken}
-            studentName={user.fullName}
-            studentPhone={user.phoneNumber}
-            pendingCallback={pendingSwiggyCallback}
-            onCallbackHandled={onSwiggyCallbackHandled}
-          />
+          <CampusOrderingWorkspace accessToken={accessToken} />
+
+          <details className="optional-external-provider" open={Boolean(pendingSwiggyCallback)}>
+            <summary>
+              Optional External Provider Adapter (Personal Swiggy OAuth — Advanced / Individual Ordering Only)
+            </summary>
+            <div style={{ marginTop: 12 }}>
+              <SwiggyConnectPanel
+                accessToken={accessToken}
+                studentName={user.fullName}
+                studentPhone={user.phoneNumber}
+                pendingCallback={pendingSwiggyCallback}
+                onCallbackHandled={onSwiggyCallbackHandled}
+              />
+            </div>
+          </details>
         </div>
       )}
 
@@ -349,6 +361,13 @@ export function RoleDashboards({
             defaultDesignation={user.adminDesignation ?? 'College Administrator'}
             onChanged={handleWorkspaceChanged}
           />
+
+          {userCollegeId && (
+            <>
+              <CollegeDeliveryOperationsPanel accessToken={accessToken} />
+              <CollegeAdminOrderingPanel accessToken={accessToken} collegeId={userCollegeId} />
+            </>
+          )}
 
           {collegeDashboard && (
             <article className="dashboard-card">
@@ -411,6 +430,7 @@ export function RoleDashboards({
 
       {user.role === 'PLATFORM_ADMIN' && (
         <div className="dashboard-stack">
+          <PlatformAdminOrderingPanel accessToken={accessToken} />
           <PlatformCollegeManagement accessToken={accessToken} onReviewed={handleWorkspaceChanged} />
 
           {platformDashboard && (

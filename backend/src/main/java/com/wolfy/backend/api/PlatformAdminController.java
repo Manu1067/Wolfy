@@ -2,6 +2,8 @@ package com.wolfy.backend.api;
 
 import com.wolfy.backend.api.dto.AuthResponses.CollegeSummary;
 import com.wolfy.backend.api.dto.AuthResponses.UserProfile;
+import com.wolfy.backend.api.dto.CampusOrderingDtos.PlatformOrderingConfigView;
+import com.wolfy.backend.api.dto.CampusOrderingDtos.UpdatePlatformOrderingConfigRequest;
 import com.wolfy.backend.api.dto.PortalRequests.UpdateCollegeStatusRequest;
 import com.wolfy.backend.api.dto.PortalRequests.UpdateUserStatusRequest;
 import com.wolfy.backend.domain.AccountStatus;
@@ -17,6 +19,7 @@ import com.wolfy.backend.repository.UserRepository;
 import com.wolfy.backend.security.WolfyPrincipal;
 import com.wolfy.backend.service.AuthAuditService;
 import com.wolfy.backend.service.AuthService;
+import com.wolfy.backend.service.CampusOrderingService;
 import com.wolfy.backend.service.CollegeRegistrationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -30,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -45,6 +49,7 @@ public class PlatformAdminController {
     private final AuthService authService;
     private final AuthAuditService auditService;
     private final CollegeRegistrationService collegeRegistrationService;
+    private final CampusOrderingService campusOrderingService;
 
     public PlatformAdminController(
             CollegeRepository collegeRepository,
@@ -52,13 +57,15 @@ public class PlatformAdminController {
             AuthAuditEventRepository auditEventRepository,
             AuthService authService,
             AuthAuditService auditService,
-            CollegeRegistrationService collegeRegistrationService) {
+            CollegeRegistrationService collegeRegistrationService,
+            CampusOrderingService campusOrderingService) {
         this.collegeRepository = collegeRepository;
         this.userRepository = userRepository;
         this.auditEventRepository = auditEventRepository;
         this.authService = authService;
         this.auditService = auditService;
         this.collegeRegistrationService = collegeRegistrationService;
+        this.campusOrderingService = campusOrderingService;
     }
 
     @GetMapping("/dashboard")
@@ -171,6 +178,19 @@ public class PlatformAdminController {
                 httpRequest.getRemoteAddr(),
                 "TargetUser=" + user.getId() + ", status=" + user.getAccountStatus());
         return UserProfile.from(user);
+    }
+
+    @GetMapping("/ordering-config")
+    public PlatformOrderingConfigView getOrderingConfig() {
+        return campusOrderingService.getPlatformConfig();
+    }
+
+    @PutMapping("/ordering-config")
+    public PlatformOrderingConfigView updateOrderingConfig(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @Valid @RequestBody UpdatePlatformOrderingConfigRequest request,
+            HttpServletRequest httpRequest) {
+        return campusOrderingService.updatePlatformConfig(principal, request, httpRequest.getRemoteAddr());
     }
 
     public record AuditEventView(

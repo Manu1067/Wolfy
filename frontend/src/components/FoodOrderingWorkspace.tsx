@@ -1032,32 +1032,32 @@ export function FoodOrderingWorkspace({
           )}
 
           {restaurants.length > 0 && (
-            <div className="restaurant-grid">
+            <div className="wolfy-discovery-grid">
               {restaurants.map((rest, idx) => {
                 const isOpen = (rest.availabilityStatus ?? 'OPEN').toUpperCase() === 'OPEN'
                 return (
-                  <article key={rest.id ?? `${rest.name}-${idx}`} className="restaurant-card">
-                    <div className="restaurant-card-media">
+                  <article key={rest.id ?? `${rest.name}-${idx}`} className="wolfy-discovery-card">
+                    <div className="wolfy-discovery-card-media">
                       {rest.imageUrl ? (
                         <img src={rest.imageUrl} alt={rest.name} loading="lazy" />
                       ) : (
-                        <div className="restaurant-card-placeholder">
+                        <div className="wolfy-discovery-card-placeholder">
                           <UtensilsCrossed size={28} />
                         </div>
                       )}
-                      {rest.offer && <span className="restaurant-offer-badge">{rest.offer}</span>}
+                      {rest.offer && <span className="wolfy-discovery-offer-badge">{rest.offer}</span>}
                       <span className={isOpen ? 'status-pill ok' : 'status-pill warn'}>
                         {rest.availabilityStatus ?? 'UNKNOWN'}
                       </span>
                     </div>
 
-                    <div className="restaurant-card-body">
+                    <div className="wolfy-discovery-card-body">
                       <h3>{rest.name}</h3>
-                      <p className="restaurant-cuisines">
+                      <p className="wolfy-discovery-cuisines">
                         {rest.cuisines?.join(', ') || 'Cuisine unavailable'}
                       </p>
 
-                      <div className="restaurant-metrics">
+                      <div className="wolfy-discovery-metrics">
                         {rest.avgRating !== undefined && (
                           <span className="metric-rating">
                             <Star size={13} /> {rest.avgRating}
@@ -1072,7 +1072,7 @@ export function FoodOrderingWorkspace({
                         {rest.costForTwo && <span>{rest.costForTwo}</span>}
                       </div>
 
-                      <div className="restaurant-card-footer">
+                      <div className="wolfy-discovery-card-footer">
                         <span className="table-sub">
                           {rest.areaName ?? '—'}
                           {rest.distanceKm !== undefined ? ` · ${rest.distanceKm} km` : ''}

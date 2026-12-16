@@ -30,6 +30,7 @@ import com.wolfy.backend.domain.CampusOrderItem;
 import com.wolfy.backend.domain.CampusOrderStatus;
 import com.wolfy.backend.domain.CampusPickupPoint;
 import com.wolfy.backend.domain.CampusSlotInterest;
+import com.wolfy.backend.domain.CampusSlotOccurrence;
 import com.wolfy.backend.domain.CampusSlotType;
 import com.wolfy.backend.domain.College;
 import com.wolfy.backend.domain.CollegeOnboardingStatus;
@@ -61,7 +62,9 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Core Wolfy campus-first food ordering service.
@@ -86,6 +89,9 @@ public class CampusOrderingService {
     private final CampusFoodProviderRegistry providerRegistry;
     private final SwiggyMcpProperties swiggyProperties;
     private final AuthAuditService auditService;
+    private final CampusDeliveryOperationsService operationsService;
+    private final OccurrencePersistenceHelper persistenceHelper;
+    private final TransactionTemplate transactionTemplate;
 
     public CampusOrderingService(
             PlatformOrderingConfigRepository configRepository,
@@ -98,7 +104,10 @@ public class CampusOrderingService {
             SwiggyUserConnectionRepository swiggyConnectionRepository,
             CampusFoodProviderRegistry providerRegistry,
             SwiggyMcpProperties swiggyProperties,
-            AuthAuditService auditService) {
+            AuthAuditService auditService,
+            CampusDeliveryOperationsService operationsService,
+            OccurrencePersistenceHelper persistenceHelper,
+            PlatformTransactionManager transactionManager) {
         this.configRepository = configRepository;
         this.pickupPointRepository = pickupPointRepository;
         this.slotRepository = slotRepository;
@@ -110,6 +119,9 @@ public class CampusOrderingService {
         this.providerRegistry = providerRegistry;
         this.swiggyProperties = swiggyProperties;
         this.auditService = auditService;
+        this.operationsService = operationsService;
+        this.persistenceHelper = persistenceHelper;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
     // -------------------------------------------------------------------------
@@ -122,8 +134,9 @@ public class CampusOrderingService {
         College college = requireUserCollege(student);
         PlatformOrderingConfig config = loadOrCreatePlatformConfig();
         ensureCollegeDefaults(college, config);
+        operationsService.generateUpcomingOccurrences(college, 7);
 
-        LocalDate today = LocalDate.now(INDIA_ZONE);
+        LocalDate today = LocalDate.now(operationsService.resolveCollegeZone(college));
         CampusFoodProviderAdapter adapter = providerRegistry.resolve(config.getActiveProvider());
 
         List<PickupPointView> pickupPoints = pickupPointRepository
@@ -194,13 +207,11 @@ public class CampusOrderingService {
         PlatformOrderingConfig config = loadOrCreatePlatformConfig();
         ensureCollegeDefaults(college, config);
 
-        LocalDate targetDate = normalizeTargetDate(request.targetDeliveryDate());
+        LocalDate targetDate = normalizeTargetDate(request.targetDeliveryDate(), college);
         CampusDeliverySlot slot = slotRepository.findByIdAndCollegeId(request.slotId(), college.getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "CROSS_COLLEGE_ACCESS_DENIED",
                         "Selected delivery slot does not belong to your college"));
-        if (!slot.isActive()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "SLOT_INACTIVE", "Selected delivery slot is currently inactive");
-        }
+        operationsService.resolveAndValidateOccurrenceForOrdering(college, slot, targetDate);
 
         CampusPickupPoint pickupPoint = pickupPointRepository.findByIdAndCollegeId(request.pickupPointId(), college.getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "CROSS_COLLEGE_ACCESS_DENIED",
@@ -336,6 +347,8 @@ public class CampusOrderingService {
         CampusDeliverySlot slot = slotRepository.findByIdAndCollegeId(quote.slotId(), college.getId()).orElseThrow();
         CampusPickupPoint pickupPoint = pickupPointRepository.findByIdAndCollegeId(quote.pickupPointId(), college.getId())
                 .orElseThrow();
+        CampusSlotOccurrence occurrence = operationsService.resolveAndValidateOccurrenceForOrdering(
+                college, slot, quote.targetDeliveryDate());
 
         CampusOrder order = new CampusOrder();
         order.setOrderNumber(generateOrderNumber());
@@ -343,6 +356,7 @@ public class CampusOrderingService {
         order.setCollege(college);
         order.setSlot(slot);
         order.setPickupPoint(pickupPoint);
+        order.setOccurrence(occurrence);
         order.setOrderMode(slot.getSlotType());
         order.setTargetDeliveryDate(quote.targetDeliveryDate());
         order.setVendorId(quote.vendorId());
@@ -378,6 +392,15 @@ public class CampusOrderingService {
         }
 
         CampusOrder saved = orderRepository.save(order);
+        operationsService.recordOrderHistory(
+                saved,
+                student.getId(),
+                student.getEmail(),
+                student.getRole().name(),
+                null,
+                CampusOrderStatus.PLACED,
+                "Order placed",
+                "Scheduled for " + slot.getSlotName() + " on " + quote.targetDeliveryDate());
         return CampusOrderView.from(saved);
     }
 
@@ -400,8 +423,19 @@ public class CampusOrderingService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "ORDER_NOT_CANCELLABLE",
                     "Orders in status " + order.getStatus() + " can no longer be cancelled");
         }
+        CampusOrderStatus prevStatus = order.getStatus();
         order.setStatus(CampusOrderStatus.CANCELLED);
-        return CampusOrderView.from(orderRepository.save(order));
+        CampusOrder saved = orderRepository.save(order);
+        operationsService.recordOrderHistory(
+                saved,
+                principal.userId(),
+                principal.email(),
+                principal.role().name(),
+                prevStatus,
+                CampusOrderStatus.CANCELLED,
+                "Cancelled",
+                "Cancelled by student");
+        return CampusOrderView.from(saved);
     }
 
     // -------------------------------------------------------------------------
@@ -418,7 +452,7 @@ public class CampusOrderingService {
         CampusDeliverySlot slot = slotRepository.findByIdAndCollegeId(request.slotId(), college.getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "CROSS_COLLEGE_ACCESS_DENIED",
                         "Selected slot does not belong to your college"));
-        LocalDate targetDate = normalizeTargetDate(request.targetDate());
+        LocalDate targetDate = normalizeTargetDate(request.targetDate(), college);
 
         CampusSlotInterest interest = interestRepository
                 .findByStudentIdAndSlotIdAndTargetDate(student.getId(), slot.getId(), targetDate)
@@ -478,8 +512,9 @@ public class CampusOrderingService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COLLEGE_NOT_FOUND", "College not found"));
         PlatformOrderingConfig config = loadOrCreatePlatformConfig();
         ensureCollegeDefaults(college, config);
+        operationsService.generateUpcomingOccurrences(college, 7);
 
-        LocalDate today = LocalDate.now(INDIA_ZONE);
+        LocalDate today = LocalDate.now(operationsService.resolveCollegeZone(college));
         List<PickupPointView> pickupPoints = pickupPointRepository
                 .findAllByCollegeIdOrderByDefaultPointDescNameAsc(assignedCollegeId)
                 .stream()
@@ -581,51 +616,64 @@ public class CampusOrderingService {
         return toPickupView(saved);
     }
 
-    @Transactional
     public DeliverySlotView createDeliverySlot(
             WolfyPrincipal principal,
             UpsertDeliverySlotRequest request,
             String ipAddress) {
         UUID collegeId = enforceCollegeAdminScope(principal, principal.collegeId());
-        College college = collegeRepository.findById(collegeId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COLLEGE_NOT_FOUND", "College not found"));
         validateSlotRequest(request);
-
         String slotCode = request.slotCode().trim().toUpperCase();
-        if (slotRepository.existsByCollegeIdAndSlotCodeIgnoreCase(collegeId, slotCode)) {
-            throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_SLOT_CODE",
-                    "A delivery slot with code '" + slotCode + "' already exists for this college");
-        }
 
-        CampusDeliverySlot slot = new CampusDeliverySlot();
-        slot.setCollege(college);
-        applySlotFields(slot, request, slotCode);
-        CampusDeliverySlot saved = slotRepository.save(slot);
+        persistenceHelper.ensureCollegeDefaultsCommitted(collegeId);
+        DeliverySlotView view = transactionTemplate.execute(status -> {
+            College college = collegeRepository.findById(collegeId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COLLEGE_NOT_FOUND", "College not found"));
+            if (slotRepository.existsByCollegeIdAndSlotCodeIgnoreCase(collegeId, slotCode)) {
+                throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_SLOT_CODE",
+                        "A delivery slot with code '" + slotCode + "' already exists for this college");
+            }
+            CampusDeliverySlot slot = new CampusDeliverySlot();
+            slot.setCollege(college);
+            applySlotFields(slot, request, slotCode, collegeId);
+            CampusDeliverySlot saved = slotRepository.save(slot);
+            auditService.record(principal.userId(), "CAMPUS_SLOT_CREATED", principal.email(), ipAddress,
+                    "College=" + collegeId + ", slotCode=" + saved.getSlotCode() + ", type=" + saved.getSlotType());
+            return toSlotView(saved, collegeId, LocalDate.now(operationsService.resolveCollegeZone(college)));
+        });
 
-        auditService.record(principal.userId(), "CAMPUS_SLOT_CREATED", principal.email(), ipAddress,
-                "College=" + collegeId + ", slotCode=" + saved.getSlotCode() + ", type=" + saved.getSlotType());
-        return toSlotView(saved, collegeId, LocalDate.now(INDIA_ZONE));
+        College college = collegeRepository.findById(collegeId).orElseThrow();
+        operationsService.generateUpcomingOccurrences(college, 7);
+        return view;
     }
 
-    @Transactional
     public DeliverySlotView updateDeliverySlot(
             WolfyPrincipal principal,
             UUID slotId,
             UpsertDeliverySlotRequest request,
             String ipAddress) {
         UUID collegeId = enforceCollegeAdminScope(principal, principal.collegeId());
-        CampusDeliverySlot slot = slotRepository.findByIdAndCollegeId(slotId, collegeId)
-                .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "CROSS_COLLEGE_ACCESS_DENIED",
-                        "Delivery slot does not belong to your assigned college"));
         validateSlotRequest(request);
+        String slotCode = request.slotCode().trim().toUpperCase();
 
-        applySlotFields(slot, request, request.slotCode().trim().toUpperCase());
-        CampusDeliverySlot saved = slotRepository.save(slot);
+        DeliverySlotView view = transactionTemplate.execute(status -> {
+            CampusDeliverySlot slot = slotRepository.findByIdAndCollegeId(slotId, collegeId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "CROSS_COLLEGE_ACCESS_DENIED",
+                            "Delivery slot does not belong to your assigned college"));
+            if (slotRepository.existsByCollegeIdAndSlotCodeIgnoreCaseAndIdNot(collegeId, slotCode, slotId)) {
+                throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_SLOT_CODE",
+                        "Another delivery slot with code '" + slotCode + "' already exists for this college");
+            }
+            applySlotFields(slot, request, slotCode, collegeId);
+            CampusDeliverySlot saved = slotRepository.save(slot);
+            auditService.record(principal.userId(), "CAMPUS_SLOT_UPDATED", principal.email(), ipAddress,
+                    "College=" + collegeId + ", slotId=" + saved.getId()
+                            + ", window=" + saved.getStartTime() + "-" + saved.getEndTime());
+            return toSlotView(saved, collegeId, LocalDate.now(operationsService.resolveCollegeZone(slot.getCollege())));
+        });
 
-        auditService.record(principal.userId(), "CAMPUS_SLOT_UPDATED", principal.email(), ipAddress,
-                "College=" + collegeId + ", slotId=" + saved.getId()
-                        + ", window=" + saved.getStartTime() + "-" + saved.getEndTime());
-        return toSlotView(saved, collegeId, LocalDate.now(INDIA_ZONE));
+        College college = collegeRepository.findById(collegeId).orElseThrow();
+        operationsService.generateUpcomingOccurrences(college, 7);
+        return view;
     }
 
     @Transactional
@@ -699,77 +747,25 @@ public class CampusOrderingService {
     // -------------------------------------------------------------------------
 
     private PlatformOrderingConfig loadOrCreatePlatformConfig() {
-        return configRepository.findById(DEFAULT_CONFIG_KEY).orElseGet(() -> {
-            PlatformOrderingConfig fresh = new PlatformOrderingConfig();
-            fresh.setConfigKey(DEFAULT_CONFIG_KEY);
-            return configRepository.save(fresh);
-        });
+        return persistenceHelper.loadOrCreatePlatformConfigCommitted();
     }
 
     private void ensureCollegeDefaults(College college, PlatformOrderingConfig config) {
-        if (pickupPointRepository.findAllByCollegeIdOrderByDefaultPointDescNameAsc(college.getId()).isEmpty()) {
-            CampusPickupPoint primary = new CampusPickupPoint();
-            primary.setCollege(college);
-            String label = college.getDeliveryPoint() != null && !college.getDeliveryPoint().isBlank()
-                    ? college.getDeliveryPoint().trim()
-                    : "Main Campus Gate";
-            primary.setName(label);
-            primary.setLandmarkDetails("Primary designated campus drop point for " + college.getName());
-            primary.setDefaultPoint(true);
-            primary.setActive(true);
-            pickupPointRepository.save(primary);
-        }
-
-        if (slotRepository.findAllByCollegeIdOrderBySlotTypeAscStartTimeAsc(college.getId()).isEmpty()) {
-            CampusDeliverySlot lunch = new CampusDeliverySlot();
-            lunch.setCollege(college);
-            lunch.setSlotCode("LUNCH_DEFAULT");
-            lunch.setSlotName("Lunch Delivery Slot");
-            lunch.setSlotType(CampusSlotType.SCHEDULED_SLOT);
-            lunch.setStartTime(config.getDefaultLunchStart());
-            lunch.setEndTime(config.getDefaultLunchEnd());
-            lunch.setCutoffMinutesBefore(30);
-            lunch.setBaseDeliveryFeeInr(config.getDefaultScheduledDeliveryFeeInr());
-            lunch.setVerifiedStudentDeliveryFeeInr(config.getDefaultVerifiedStudentDeliveryFeeInr());
-            lunch.setVerifiedStudentDiscountPct(config.getDefaultVerifiedStudentDiscountPct());
-            lunch.setActive(true);
-            slotRepository.save(lunch);
-
-            CampusDeliverySlot evening = new CampusDeliverySlot();
-            evening.setCollege(college);
-            evening.setSlotCode("EVENING_DEFAULT");
-            evening.setSlotName("Evening Delivery Slot");
-            evening.setSlotType(CampusSlotType.SCHEDULED_SLOT);
-            evening.setStartTime(config.getDefaultEveningStart());
-            evening.setEndTime(config.getDefaultEveningEnd());
-            evening.setCutoffMinutesBefore(30);
-            evening.setBaseDeliveryFeeInr(config.getDefaultScheduledDeliveryFeeInr());
-            evening.setVerifiedStudentDeliveryFeeInr(config.getDefaultVerifiedStudentDeliveryFeeInr());
-            evening.setVerifiedStudentDiscountPct(config.getDefaultVerifiedStudentDiscountPct());
-            evening.setActive(true);
-            slotRepository.save(evening);
-
-            CampusDeliverySlot offSlot = new CampusDeliverySlot();
-            offSlot.setCollege(college);
-            offSlot.setSlotCode("OFF_SLOT_DEFAULT");
-            offSlot.setSlotName("Flexible Off-Slot Delivery");
-            offSlot.setSlotType(CampusSlotType.FLEXIBLE_OFF_SLOT);
-            offSlot.setStartTime(LocalTime.of(9, 0));
-            offSlot.setEndTime(LocalTime.of(22, 0));
-            offSlot.setCutoffMinutesBefore(45);
-            offSlot.setBaseDeliveryFeeInr(config.getDefaultOffSlotDeliveryFeeInr());
-            offSlot.setVerifiedStudentDeliveryFeeInr(config.getDefaultOffSlotDeliveryFeeInr());
-            offSlot.setVerifiedStudentDiscountPct(BigDecimal.ZERO);
-            offSlot.setOffSlotThresholdInr(config.getDefaultOffSlotDemandThresholdInr());
-            offSlot.setActive(true);
-            slotRepository.save(offSlot);
-        }
+        persistenceHelper.ensureCollegeDefaultsCommitted(college.getId());
     }
 
     private void validateSlotRequest(UpsertDeliverySlotRequest request) {
         if (!request.endTime().isAfter(request.startTime())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_SLOT_WINDOW",
                     "Delivery slot end time must be after start time");
+        }
+        if (request.effectiveStartDate() != null && request.effectiveEndDate() != null
+                && request.effectiveEndDate().isBefore(request.effectiveStartDate())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_EFFECTIVE_DATES",
+                    "Effective end date cannot be before effective start date");
+        }
+        if (request.operatingDays() != null && !request.operatingDays().isBlank()) {
+            operationsService.parseOperatingDays(request.operatingDays());
         }
         if (request.slotType() == CampusSlotType.SCHEDULED_SLOT) {
             if (request.minOrderValueInr() != null
@@ -781,7 +777,8 @@ public class CampusOrderingService {
         }
     }
 
-    private void applySlotFields(CampusDeliverySlot slot, UpsertDeliverySlotRequest request, String slotCode) {
+    private void applySlotFields(
+            CampusDeliverySlot slot, UpsertDeliverySlotRequest request, String slotCode, UUID collegeId) {
         slot.setSlotCode(slotCode);
         slot.setSlotName(request.slotName().trim());
         slot.setSlotType(request.slotType());
@@ -791,6 +788,23 @@ public class CampusOrderingService {
         slot.setBaseDeliveryFeeInr(request.baseDeliveryFeeInr());
         slot.setVerifiedStudentDeliveryFeeInr(request.verifiedStudentDeliveryFeeInr());
         slot.setVerifiedStudentDiscountPct(request.verifiedStudentDiscountPct());
+        if (request.operatingDays() != null && !request.operatingDays().isBlank()) {
+            slot.setOperatingDays(operationsService.normalizeOperatingDaysCsv(request.operatingDays()));
+        }
+        if (request.effectiveStartDate() != null) {
+            slot.setEffectiveStartDate(request.effectiveStartDate());
+        }
+        slot.setEffectiveEndDate(request.effectiveEndDate());
+        if (request.defaultPickupPointId() != null) {
+            CampusPickupPoint defaultPt = pickupPointRepository.findByIdAndCollegeId(
+                    request.defaultPickupPointId(), collegeId)
+                    .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "CROSS_COLLEGE_ACCESS_DENIED",
+                            "Default pickup point does not belong to this college"));
+            slot.setDefaultPickupPoint(defaultPt);
+        }
+        if (request.paused() != null) {
+            slot.setPaused(request.paused());
+        }
         if (request.slotType() == CampusSlotType.SCHEDULED_SLOT) {
             slot.setMinOrderValueInr(null);
             slot.setMinStudentCount(null);
@@ -866,8 +880,8 @@ public class CampusOrderingService {
         return map;
     }
 
-    private LocalDate normalizeTargetDate(LocalDate requestedDate) {
-        LocalDate today = LocalDate.now(INDIA_ZONE);
+    private LocalDate normalizeTargetDate(LocalDate requestedDate, College college) {
+        LocalDate today = LocalDate.now(operationsService.resolveCollegeZone(college));
         if (requestedDate == null) return today;
         if (requestedDate.isBefore(today)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "PAST_DELIVERY_DATE",
@@ -933,6 +947,11 @@ public class CampusOrderingService {
                 s.getVerifiedStudentDeliveryFeeInr(),
                 s.getVerifiedStudentDiscountPct(),
                 s.getOffSlotThresholdInr(),
+                s.getOperatingDays(),
+                s.getEffectiveStartDate(),
+                s.getEffectiveEndDate(),
+                s.getDefaultPickupPoint() != null ? s.getDefaultPickupPoint().getId() : null,
+                s.isPaused(),
                 s.isActive(),
                 interestCount,
                 orderCount

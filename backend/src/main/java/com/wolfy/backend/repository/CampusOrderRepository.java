@@ -22,8 +22,20 @@ public interface CampusOrderRepository extends JpaRepository<CampusOrder, UUID> 
     @EntityGraph(attributePaths = {"slot", "pickupPoint", "items", "student"})
     List<CampusOrder> findAllByCollegeIdOrderByCreatedAtDesc(UUID collegeId);
 
-    @EntityGraph(attributePaths = {"slot", "pickupPoint", "items", "college", "student"})
+    @EntityGraph(attributePaths = {"slot", "pickupPoint", "items", "college", "student", "occurrence", "deliveryBatch"})
     Optional<CampusOrder> findWithDetailsById(UUID id);
+
+    @EntityGraph(attributePaths = {"slot", "pickupPoint", "items", "student", "occurrence", "deliveryBatch"})
+    List<CampusOrder> findAllByDeliveryBatchIdOrderByCreatedAtAsc(UUID deliveryBatchId);
+
+    @EntityGraph(attributePaths = {"slot", "pickupPoint", "items", "student", "occurrence"})
+    List<CampusOrder> findAllByCollegeIdAndOccurrenceIdAndDeliveryBatchIsNullAndStatusNotInOrderByCreatedAtAsc(
+            UUID collegeId, UUID occurrenceId, Collection<CampusOrderStatus> excludedStatuses);
+
+    long countByDeliveryBatchId(UUID deliveryBatchId);
+
+    long countByCollegeIdAndOccurrenceIdAndStatusNotIn(
+            UUID collegeId, UUID occurrenceId, Collection<CampusOrderStatus> excludedStatuses);
 
     @Query("""
             SELECT COALESCE(SUM(o.itemSubtotalInr), 0)
