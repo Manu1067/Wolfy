@@ -60,6 +60,7 @@ public final class FlexibleOffSlotDtos {
             String providerSource,
             boolean mockData,
             BigDecimal itemSubtotalInr,
+            BigDecimal eligibleOrderValueInr,
             BigDecimal baseDeliveryFeeInr,
             BigDecimal additionalOffSlotFeeInr,
             BigDecimal totalEstimatedPayableInr,
@@ -186,8 +187,9 @@ public final class FlexibleOffSlotDtos {
                 long liveStudentsCount,
                 List<FlexibleOffSlotHistoryView> history) {
             BigDecimal threshold = r.getIllustrativeThresholdInr();
-            BigDecimal remaining = threshold.subtract(liveWindowDemand).max(BigDecimal.ZERO);
-            boolean reached = liveWindowDemand.compareTo(threshold) >= 0;
+            BigDecimal individualEligible = r.getItemSubtotalInr();
+            boolean eligible = individualEligible.compareTo(threshold) > 0;
+            BigDecimal remaining = eligible ? BigDecimal.ZERO : threshold.subtract(individualEligible).max(BigDecimal.ZERO);
             return new FlexibleOffSlotRequestView(
                     r.getId(),
                     r.getRequestNumber(),
@@ -219,9 +221,9 @@ public final class FlexibleOffSlotDtos {
                     r.getAdditionalOffSlotFeeInr(),
                     r.getTotalEstimatedPayableInr(),
                     threshold,
-                    liveWindowDemand,
+                    individualEligible,
                     remaining,
-                    reached,
+                    eligible,
                     liveStudentsCount,
                     r.getItems().stream()
                             .map(i -> new CampusOrderItemView(

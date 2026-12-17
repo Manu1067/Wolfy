@@ -27,9 +27,12 @@ import com.wolfy.backend.domain.CampusSlotException;
 import com.wolfy.backend.domain.CampusSlotOccurrence;
 import com.wolfy.backend.domain.CampusSlotType;
 import com.wolfy.backend.domain.College;
+import com.wolfy.backend.domain.NotificationCategory;
 import com.wolfy.backend.domain.SlotOccurrenceStatus;
 import com.wolfy.backend.domain.User;
+import com.wolfy.backend.domain.UserRole;
 import com.wolfy.backend.exception.ApiException;
+import org.springframework.context.annotation.Lazy;
 import com.wolfy.backend.repository.CampusBatchStatusHistoryRepository;
 import com.wolfy.backend.repository.CampusDeliveryBatchRepository;
 import com.wolfy.backend.repository.CampusDeliverySlotRepository;
@@ -83,6 +86,8 @@ public class CampusDeliveryOperationsService {
     private final CampusOrderStatusHistoryRepository orderHistoryRepository;
     private final OccurrencePersistenceHelper persistenceHelper;
     private final AuthAuditService auditService;
+    private final CampusNotificationService notificationService;
+    private final CampusPickupQrService pickupQrService;
     private final Clock clock;
 
     public CampusDeliveryOperationsService(
@@ -98,6 +103,8 @@ public class CampusDeliveryOperationsService {
             CampusOrderStatusHistoryRepository orderHistoryRepository,
             OccurrencePersistenceHelper persistenceHelper,
             AuthAuditService auditService,
+            CampusNotificationService notificationService,
+            @Lazy CampusPickupQrService pickupQrService,
             Clock clock) {
         this.collegeRepository = collegeRepository;
         this.userRepository = userRepository;
@@ -111,6 +118,8 @@ public class CampusDeliveryOperationsService {
         this.orderHistoryRepository = orderHistoryRepository;
         this.persistenceHelper = persistenceHelper;
         this.auditService = auditService;
+        this.notificationService = notificationService;
+        this.pickupQrService = pickupQrService;
         this.clock = clock;
     }
 
@@ -523,6 +532,9 @@ public class CampusDeliveryOperationsService {
         auditService.record(principal.userId(), "CAMPUS_OCCURRENCE_" + nextStatus.name(), principal.email(), ipAddress,
                 "College=" + college.getId() + ", occurrence=" + saved.getId()
                         + ", date=" + saved.getDeliveryDate() + ", reason=" + saved.getClosureReason());
+        List<User> affectedStudents = userRepository.findAllByCollegeIdAndRoleOrderByCreatedAtDesc(
+                college.getId(), UserRole.STUDENT);
+        notificationService.notifySlotClosureOrHoliday(college, saved, affectedStudents, saved.getClosureReason());
         return toOccurrenceView(
                 saved,
                 Instant.now(clock),
@@ -756,6 +768,8 @@ public class CampusDeliveryOperationsService {
 
         auditService.record(principal.userId(), "CAMPUS_ORDER_MARKED_COLLECTED", principal.email(), ipAddress,
                 "College=" + college.getId() + ", order=" + saved.getOrderNumber());
+        notificationService.notifyOrderLifecycle(saved, NotificationCategory.ORDER_COLLECTED, "MANUAL",
+                note != null && !note.isBlank() ? note.trim() : "Marked collected at pickup point");
         return CampusOrderView.from(saved);
     }
 
@@ -880,6 +894,9 @@ public class CampusDeliveryOperationsService {
                     recordOrderHistory(order, principal.userId(), principal.email(), principal.role().name(),
                             prev, target, "Preparing / being coordinated",
                             note != null ? note : "Batch " + batch.getBatchReference() + " entered preparation");
+                    notificationService.notifyOrderLifecycle(order,
+                            prev == CampusOrderStatus.PLACED ? NotificationCategory.ORDER_CONFIRMED : NotificationCategory.ORDER_PREPARING,
+                            "BATCH:" + batch.getBatchReference() + ":" + next.name(), note);
                 }
                 case READY_FOR_DISPATCH -> {
                     CampusOrderStatus target = prev == CampusOrderStatus.PLACED ? CampusOrderStatus.CONFIRMED : prev;
@@ -888,6 +905,8 @@ public class CampusDeliveryOperationsService {
                     recordOrderHistory(order, principal.userId(), principal.email(), principal.role().name(),
                             prev, target, "Preparing / being coordinated",
                             note != null ? note : "Batch " + batch.getBatchReference() + " ready for dispatch");
+                    notificationService.notifyOrderLifecycle(order, NotificationCategory.ORDER_PREPARING,
+                            "BATCH:" + batch.getBatchReference() + ":READY", note);
                 }
                 case DISPATCHED -> {
                     order.setStatus(CampusOrderStatus.OUT_FOR_DELIVERY);
@@ -895,14 +914,19 @@ public class CampusDeliveryOperationsService {
                     recordOrderHistory(order, principal.userId(), principal.email(), principal.role().name(),
                             prev, CampusOrderStatus.OUT_FOR_DELIVERY, "Dispatched",
                             note != null ? note : "Batch " + batch.getBatchReference() + " dispatched to campus");
+                    notificationService.notifyOrderLifecycle(order, NotificationCategory.BATCH_DISPATCHED,
+                            "BATCH:" + batch.getBatchReference() + ":DISPATCHED", note);
                 }
                 case ARRIVED_AT_CAMPUS -> {
                     // Campus arrival updates order to AT_PICKUP_POINT — NEVER marks it DELIVERED automatically!
                     order.setStatus(CampusOrderStatus.AT_PICKUP_POINT);
-                    orderRepository.save(order);
-                    recordOrderHistory(order, principal.userId(), principal.email(), principal.role().name(),
+                    CampusOrder arrived = orderRepository.saveAndFlush(order);
+                    pickupQrService.ensureTokenForArrivedOrder(arrived);
+                    recordOrderHistory(arrived, principal.userId(), principal.email(), principal.role().name(),
                             prev, CampusOrderStatus.AT_PICKUP_POINT, "Arrived at campus pickup point",
-                            note != null ? note : "Ready for student collection at " + order.getPickupPoint().getName());
+                            note != null ? note : "Ready for student collection at " + arrived.getPickupPoint().getName());
+                    notificationService.notifyOrderLifecycle(arrived, NotificationCategory.COLLECTION_READY,
+                            "BATCH:" + batch.getBatchReference() + ":ARRIVED", note);
                 }
                 case CANCELLED -> {
                     order.setDeliveryBatch(null);

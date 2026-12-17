@@ -19,10 +19,12 @@ import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.FlexibleOffSlotQuoteRespons
 import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.FlexibleOffSlotRequestView;
 import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.StudentFlexibleOffSlotWorkspaceResponse;
 import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.SubmitFlexibleOffSlotRequest;
+import com.wolfy.backend.api.dto.NotificationAndQrDtos.StudentPickupQrResponse;
 import com.wolfy.backend.security.WolfyPrincipal;
 import com.wolfy.backend.service.CampusBenefitsService;
 import com.wolfy.backend.service.CampusDeliveryOperationsService;
 import com.wolfy.backend.service.CampusOrderingService;
+import com.wolfy.backend.service.CampusPickupQrService;
 import com.wolfy.backend.service.CampusPoolService;
 import com.wolfy.backend.service.FlexibleOffSlotService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -57,18 +59,21 @@ public class CampusOrderingController {
     private final CampusPoolService poolService;
     private final CampusBenefitsService benefitsService;
     private final FlexibleOffSlotService flexibleOffSlotService;
+    private final CampusPickupQrService pickupQrService;
 
     public CampusOrderingController(
             CampusOrderingService orderingService,
             CampusDeliveryOperationsService operationsService,
             CampusPoolService poolService,
             CampusBenefitsService benefitsService,
-            FlexibleOffSlotService flexibleOffSlotService) {
+            FlexibleOffSlotService flexibleOffSlotService,
+            CampusPickupQrService pickupQrService) {
         this.orderingService = orderingService;
         this.operationsService = operationsService;
         this.poolService = poolService;
         this.benefitsService = benefitsService;
         this.flexibleOffSlotService = flexibleOffSlotService;
+        this.pickupQrService = pickupQrService;
     }
 
     @GetMapping("/context")
@@ -156,6 +161,20 @@ public class CampusOrderingController {
             @AuthenticationPrincipal WolfyPrincipal principal,
             @PathVariable UUID orderId) {
         return orderingService.cancelStudentOrder(principal, orderId);
+    }
+
+    @GetMapping("/orders/{orderId}/pickup-qr")
+    public StudentPickupQrResponse getOrderPickupQr(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID orderId) {
+        return pickupQrService.getOrCreateStudentOrderQr(principal, orderId);
+    }
+
+    @PostMapping("/orders/{orderId}/pickup-qr/regenerate")
+    public StudentPickupQrResponse regenerateOrderPickupQr(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID orderId) {
+        return pickupQrService.regenerateStudentOrderQr(principal, orderId);
     }
 
     @PostMapping("/interests")

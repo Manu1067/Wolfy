@@ -1,0 +1,15 @@
+package com.wolfy.backend.domain;
+
+public enum NotificationCategory {
+    ORDER_PLACED,
+    ORDER_CONFIRMED,
+    ORDER_PREPARING,
+    BATCH_DISPATCHED,
+    CAMPUS_ARRIVAL,
+    COLLECTION_READY,
+    ORDER_COLLECTED,
+    ORDER_CANCELLED,
+    SLOT_CHANGE,
+    CAMPUS_ANNOUNCEMENT,
+    FLEXIBLE_OFF_SLOT_UPDATE
+}

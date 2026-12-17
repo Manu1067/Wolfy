@@ -34,6 +34,7 @@ import com.wolfy.backend.domain.CampusSlotOccurrence;
 import com.wolfy.backend.domain.CampusSlotType;
 import com.wolfy.backend.domain.College;
 import com.wolfy.backend.domain.CollegeOnboardingStatus;
+import com.wolfy.backend.domain.NotificationCategory;
 import com.wolfy.backend.domain.PlatformOrderingConfig;
 import com.wolfy.backend.domain.SwiggyConnectionStatus;
 import com.wolfy.backend.domain.User;
@@ -93,6 +94,7 @@ public class CampusOrderingService {
     private final OccurrencePersistenceHelper persistenceHelper;
     private final TransactionTemplate transactionTemplate;
     private final CampusBenefitsService benefitsService;
+    private final CampusNotificationService notificationService;
 
     public CampusOrderingService(
             PlatformOrderingConfigRepository configRepository,
@@ -109,7 +111,8 @@ public class CampusOrderingService {
             CampusDeliveryOperationsService operationsService,
             OccurrencePersistenceHelper persistenceHelper,
             PlatformTransactionManager transactionManager,
-            CampusBenefitsService benefitsService) {
+            CampusBenefitsService benefitsService,
+            CampusNotificationService notificationService) {
         this.configRepository = configRepository;
         this.pickupPointRepository = pickupPointRepository;
         this.slotRepository = slotRepository;
@@ -125,6 +128,7 @@ public class CampusOrderingService {
         this.persistenceHelper = persistenceHelper;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.benefitsService = benefitsService;
+        this.notificationService = notificationService;
     }
 
     // -------------------------------------------------------------------------
@@ -307,13 +311,19 @@ public class CampusOrderingService {
         boolean offSlotThresholdMet = false;
 
         if (thresholdApplicable) {
-            BigDecimal existingDemand = orderRepository.sumItemSubtotalByCollegeModeDateExcludingStatuses(
-                    college.getId(), CampusSlotType.FLEXIBLE_OFF_SLOT, targetDate, CANCELLED_ONLY);
-            projectedOffSlotDemand = existingDemand.add(itemSubtotal).setScale(2, RoundingMode.HALF_UP);
-            offSlotThresholdMet = offSlotThreshold != null && projectedOffSlotDemand.compareTo(offSlotThreshold) >= 0;
+            // Authoritative individual order rule: food order value (after food discounts, strictly excluding
+            // delivery charges and taxes) must be STRICTLY above offSlotThreshold (₹2,000).
+            BigDecimal individualEligibleOrderValue = itemSubtotal.subtract(totalFoodDiscount)
+                    .max(BigDecimal.ZERO)
+                    .setScale(2, RoundingMode.HALF_UP);
+            projectedOffSlotDemand = individualEligibleOrderValue;
+            offSlotThresholdMet = offSlotThreshold == null
+                    || individualEligibleOrderValue.compareTo(offSlotThreshold) > 0;
         }
 
-        boolean validForOrder = unavailableItems.isEmpty() && !quotedLines.isEmpty();
+        boolean validForOrder = unavailableItems.isEmpty()
+                && !quotedLines.isEmpty()
+                && (!thresholdApplicable || offSlotThresholdMet);
 
         return new CampusCartQuoteResponse(
                 validForOrder,
@@ -365,10 +375,22 @@ public class CampusOrderingService {
                         request.items()
                 ));
 
-        if (!quote.validForOrder()) {
+        if (!quote.unavailableItems().isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "UNAVAILABLE_MENU_ITEMS",
                     "Cannot place order because one or more items are out of stock: "
                             + String.join(", ", quote.unavailableItems()));
+        }
+        if (quote.orderMode() == CampusSlotType.FLEXIBLE_OFF_SLOT
+                && quote.offSlotThresholdInr() != null
+                && !quote.offSlotThresholdMet()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "OFF_SLOT_MINIMUM_NOT_MET",
+                    "Flexible Off-Slot delivery is available only for individual food orders strictly above ₹"
+                            + quote.offSlotThresholdInr().stripTrailingZeros().toPlainString()
+                            + ". Regular scheduled campus delivery has no minimum order value.");
+        }
+        if (!quote.validForOrder()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_ORDER_QUOTE",
+                    "Order quote is not eligible for placement");
         }
 
         User student = loadStudentWithCollege(principal.userId());
@@ -447,6 +469,7 @@ public class CampusOrderingService {
                 CampusOrderStatus.PLACED,
                 "Order placed",
                 "Scheduled for " + slot.getSlotName() + " on " + quote.targetDeliveryDate());
+        notificationService.notifyOrderLifecycle(saved, NotificationCategory.ORDER_PLACED, "INITIAL", null);
         return CampusOrderView.from(saved);
     }
 
@@ -482,6 +505,7 @@ public class CampusOrderingService {
                 CampusOrderStatus.CANCELLED,
                 "Cancelled",
                 "Cancelled by student");
+        notificationService.notifyOrderLifecycle(saved, NotificationCategory.ORDER_CANCELLED, "CANCEL", "Cancelled by student");
         return CampusOrderView.from(saved);
     }
 
@@ -893,8 +917,7 @@ public class CampusOrderingService {
                 collegeId, CampusSlotType.FLEXIBLE_OFF_SLOT, date, CANCELLED_ONLY);
         long orderCount = offSlot == null ? 0 : orderRepository.countByCollegeIdAndSlotIdAndTargetDeliveryDateAndStatusNotIn(
                 collegeId, offSlot.getId(), date, CANCELLED_ONLY);
-        boolean met = threshold != null && combined.compareTo(threshold) >= 0;
-        return new OffSlotDemandProgress(date, combined, threshold, met, orderCount);
+        return new OffSlotDemandProgress(date, combined, threshold, false, orderCount);
     }
 
     private boolean isEligibleForVerifiedBenefit(User student, College college) {

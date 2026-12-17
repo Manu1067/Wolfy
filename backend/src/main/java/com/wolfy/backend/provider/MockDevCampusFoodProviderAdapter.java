@@ -68,7 +68,16 @@ public class MockDevCampusFoodProviderAdapter implements CampusFoodProviderAdapt
                             "145.00", true, true),
                     item("msc-4", "mock-spice-courtyard", "Beverages", "Mint Chaas (Temporarily Sold Out) [MOCK]",
                             "Sample unavailable item for out-of-stock handling verification.",
-                            "45.00", true, false)
+                            "45.00", true, false),
+                    item("msc-5", "mock-spice-courtyard", "Biryani", "Royal Campus Combo Box [MOCK]",
+                            "Family-sized paneer & veg biryani platter for campus groups.",
+                            "499.00", true, true),
+                    item("msc-6", "mock-spice-courtyard", "Biryani", "Campus Feast Box (Serves 4) [MOCK]",
+                            "Large biryani & kebab feast box clearly labelled as sample MOCK_DEV data.",
+                            "500.00", false, true),
+                    item("msc-7", "mock-spice-courtyard", "Snacks", "Roasted Garlic Dip Add-on [MOCK]",
+                            "Single roasted garlic dip cup add-on.",
+                            "1.00", true, true)
             ),
             "mock-dakshin-tiffins", List.of(
                     item("mdt-1", "mock-dakshin-tiffins", "South Indian", "Ghee Podi Masala Dosa [MOCK]",

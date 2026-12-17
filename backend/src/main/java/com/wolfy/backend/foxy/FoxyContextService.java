@@ -213,12 +213,10 @@ public class FoxyContextService {
                 .toList());
 
         safePayload.put("flexibleOffSlotStatus", Map.of(
-                "todayDemandWindow", Map.of(
+                "todayOffSlotPolicy", Map.of(
                         "deliveryDate", flexWorkspace.selectedWindowSummary().deliveryDate().toString(),
-                        "combinedDemandInr", flexWorkspace.selectedWindowSummary().combinedDemandInr(),
-                        "illustrativeThresholdInr", flexWorkspace.selectedWindowSummary().illustrativeThresholdInr(),
-                        "remainingToThresholdInr", flexWorkspace.selectedWindowSummary().remainingToThresholdInr(),
-                        "thresholdSignalReached", flexWorkspace.selectedWindowSummary().thresholdSignalReached(),
+                        "minimumIndividualOrderStrictlyAboveInr", flexWorkspace.selectedWindowSummary().illustrativeThresholdInr(),
+                        "combinedDemandQualifies", false,
                         "baseDeliveryFeeInr", flexWorkspace.selectedWindowSummary().baseDeliveryFeeInr(),
                         "additionalOffSlotFeeInr", flexWorkspace.selectedWindowSummary().additionalOffSlotFeeInr(),
                         "policyNotice", sanitizeData(flexWorkspace.selectedWindowSummary().policyNotice(), 240)),

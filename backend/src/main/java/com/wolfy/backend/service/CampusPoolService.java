@@ -467,8 +467,6 @@ public class CampusPoolService {
         BigDecimal threshold = slot.getOffSlotThresholdInr() != null
                 ? slot.getOffSlotThresholdInr()
                 : config.getDefaultOffSlotDemandThresholdInr();
-        BigDecimal remaining = threshold.subtract(combined).max(BigDecimal.ZERO);
-        boolean met = combined.compareTo(threshold) >= 0;
         long participants = offSlotOrders.stream()
                 .map(o -> o.getStudent().getId())
                 .distinct()
@@ -493,12 +491,12 @@ public class CampusPoolService {
                 offSlotInterests.size(),
                 combined,
                 threshold,
-                remaining,
-                met,
+                threshold,
+                false,
                 slot.getBaseDeliveryFeeInr(),
-                "Applies ONLY to eligible flexible off-slot delivery. Regular scheduled Lunch/Evening slots have zero thresholds. Reaching the illustrative ₹"
+                "Flexible Off-Slot delivery is available only for individual food orders strictly above ₹"
                         + threshold.stripTrailingZeros().toPlainString()
-                        + " combined target informs demand review and does not guarantee external dispatch.",
+                        + ". Orders from different students never combine to qualify an individual order. Regular scheduled Lunch/Evening slots have no minimum order value.",
                 myInterest != null ? myInterest.getId() : null,
                 myInterest != null ? myInterest.getPreferredCategory() : null
         );

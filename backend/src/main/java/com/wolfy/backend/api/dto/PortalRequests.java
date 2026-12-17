@@ -26,7 +26,9 @@ public final class PortalRequests {
 
     public record UpdateStudentVerificationRequest(
             @NotNull(message = "collegeVerified flag is required")
-            Boolean collegeVerified
+            Boolean collegeVerified,
+            @Size(max = 500, message = "Verification note must be 500 characters or fewer")
+            String reason
     ) {
     }
 

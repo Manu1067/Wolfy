@@ -60,6 +60,15 @@ public class User {
     @Column(name = "college_verified", nullable = false)
     private boolean collegeVerified;
 
+    @Column(name = "college_verification_note", length = 500)
+    private String collegeVerificationNote;
+
+    @Column(name = "college_verification_updated_at")
+    private Instant collegeVerificationUpdatedAt;
+
+    @Column(name = "college_verification_by")
+    private UUID collegeVerificationBy;
+
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
@@ -188,6 +197,30 @@ public class User {
 
     public void setCollegeVerified(boolean collegeVerified) {
         this.collegeVerified = collegeVerified;
+    }
+
+    public String getCollegeVerificationNote() {
+        return collegeVerificationNote;
+    }
+
+    public void setCollegeVerificationNote(String collegeVerificationNote) {
+        this.collegeVerificationNote = collegeVerificationNote;
+    }
+
+    public Instant getCollegeVerificationUpdatedAt() {
+        return collegeVerificationUpdatedAt;
+    }
+
+    public void setCollegeVerificationUpdatedAt(Instant collegeVerificationUpdatedAt) {
+        this.collegeVerificationUpdatedAt = collegeVerificationUpdatedAt;
+    }
+
+    public UUID getCollegeVerificationBy() {
+        return collegeVerificationBy;
+    }
+
+    public void setCollegeVerificationBy(UUID collegeVerificationBy) {
+        this.collegeVerificationBy = collegeVerificationBy;
     }
 
     public Instant getLastLoginAt() {

@@ -67,12 +67,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Dedicated workflow service for Phase 8: Flexible Off-Slot Campus Delivery.
+ * Dedicated workflow service for Phase 8/10: Flexible Off-Slot Campus Delivery.
  * Strictly separated from recurring SCHEDULED_SLOT ordering and batches:
  * - Enforces one active request per student per demand window (active_dedup_key + pessimistic slot lock)
- * - Aggregates combined demand excluding REJECTED / CANCELLED / duplicate requests
- * - Illustrative ₹2,000 threshold acts as a demand review signal ONLY and NEVER auto-confirms fulfillment
- * - Separate FLEXIBLE_OFF_SLOT operational batches require explicit admin confirmation
+ * - Enforces the authoritative INDIVIDUAL order requirement: flexible off-slot delivery is eligible ONLY
+ *   when the individual student's own food order value is STRICTLY ABOVE ₹2,000.00 (excluding delivery charges/taxes).
+ * - Orders from different students NEVER combine to qualify an individual student.
+ * - Reaching > ₹2,000 makes an individual request ELIGIBLE_FOR_REVIEW and NEVER auto-confirms fulfillment.
+ * - Separate FLEXIBLE_OFF_SLOT operational batches require explicit authorized admin confirmation.
  */
 @Service
 public class FlexibleOffSlotService {
@@ -179,27 +181,39 @@ public class FlexibleOffSlotService {
         CatalogEvaluation catalogEval = evaluateCatalogItems(adapter, college, request.vendorId(), request.items());
 
         FeeBreakdown fees = computeFees(college, offSlot, config);
-        BigDecimal totalEstimatedPayable = catalogEval.itemSubtotal()
+        // Individual threshold rule: evaluated strictly on authoritative food order subtotal (excluding delivery fees & taxes)
+        BigDecimal eligibleOrderValue = catalogEval.itemSubtotal().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal totalEstimatedPayable = eligibleOrderValue
                 .add(fees.baseDeliveryFee())
                 .add(fees.additionalOffSlotFee())
                 .max(BigDecimal.ZERO)
                 .setScale(2, RoundingMode.HALF_UP);
 
         String windowKey = buildDemandWindowKey(request.requestedDeliveryDate(), offSlot);
-        BigDecimal currentCombined = requestRepository.sumItemSubtotalByCollegeWindowExcludingStatuses(
-                college.getId(), windowKey, EXCLUDED_DEMAND_STATUSES);
         BigDecimal threshold = resolveThreshold(offSlot, config);
+        boolean individualEligible = eligibleOrderValue.compareTo(threshold) > 0;
         String dedupKey = buildActiveDedupKey(student.getId(), college.getId(), windowKey);
         boolean duplicateExists = requestRepository.existsByActiveDedupKey(dedupKey);
-        BigDecimal projectedCombined = duplicateExists
-                ? currentCombined
-                : currentCombined.add(catalogEval.itemSubtotal()).setScale(2, RoundingMode.HALF_UP);
-        BigDecimal remaining = threshold.subtract(projectedCombined).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
+        BigDecimal remaining = individualEligible
+                ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
+                : threshold.subtract(eligibleOrderValue).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
         long studentsCount = requestRepository.countDistinctStudentsByCollegeWindowExcludingStatuses(
                 college.getId(), windowKey, EXCLUDED_DEMAND_STATUSES);
 
+        String disclaimer = individualEligible
+                ? "Your individual food order (₹" + eligibleOrderValue
+                        + ") is strictly above ₹" + threshold.stripTrailingZeros().toPlainString()
+                        + " and eligible for fulfillment consideration. Delivery is NOT confirmed until authorized campus operations approve it."
+                : "Flexible Off-Slot delivery is available for individual orders above ₹"
+                        + threshold.stripTrailingZeros().toPlainString()
+                        + ". Regular scheduled campus delivery has no minimum order value. Orders from other students do not combine toward your eligibility (delivery fees excluded from food threshold; strictly > ₹"
+                        + threshold.stripTrailingZeros().toPlainString() + " required).";
+
         return new FlexibleOffSlotQuoteResponse(
-                catalogEval.unavailableItems().isEmpty() && !catalogEval.lines().isEmpty(),
+                catalogEval.unavailableItems().isEmpty()
+                        && !catalogEval.lines().isEmpty()
+                        && individualEligible
+                        && !duplicateExists,
                 catalogEval.unavailableItems(),
                 offSlot.getId(),
                 offSlot.getSlotName(),
@@ -214,22 +228,23 @@ public class FlexibleOffSlotService {
                 adapter.providerMode().name(),
                 adapter.isMockProvider(),
                 catalogEval.itemSubtotal(),
+                eligibleOrderValue,
                 fees.baseDeliveryFee(),
                 fees.additionalOffSlotFee(),
                 totalEstimatedPayable,
-                currentCombined.setScale(2, RoundingMode.HALF_UP),
-                projectedCombined,
+                eligibleOrderValue,
+                eligibleOrderValue,
                 threshold,
                 remaining,
-                projectedCombined.compareTo(threshold) >= 0,
+                individualEligible,
                 studentsCount,
                 duplicateExists,
                 String.format(
-                        "Includes ₹%s base delivery fee + ₹%s off-slot additional charge. Regular scheduled Lunch/Evening slots remain separate with zero demand thresholds.",
+                        "Includes ₹%s base delivery fee + ₹%s off-slot additional charge (delivery fees excluded from > ₹%s food order check). Regular scheduled Lunch/Evening slots remain separate with zero minimum order value.",
                         fees.baseDeliveryFee().toPlainString(),
-                        fees.additionalOffSlotFee().toPlainString()),
-                "Illustrative ₹" + threshold.stripTrailingZeros().toPlainString()
-                        + " combined demand is a planning signal only. Reaching it does NOT guarantee delivery — authorized campus operations confirmation is always required.",
+                        fees.additionalOffSlotFee().toPlainString(),
+                        threshold.stripTrailingZeros().toPlainString()),
+                disclaimer,
                 catalogEval.lines()
         );
     }
@@ -275,12 +290,21 @@ public class FlexibleOffSlotService {
         }
 
         FeeBreakdown fees = computeFees(college, offSlot, config);
-        BigDecimal totalEstimatedPayable = catalogEval.itemSubtotal()
+        BigDecimal eligibleOrderValue = catalogEval.itemSubtotal().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal threshold = resolveThreshold(offSlot, config);
+        if (eligibleOrderValue.compareTo(threshold) <= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "OFF_SLOT_MINIMUM_NOT_MET",
+                    "Flexible Off-Slot delivery is available only for individual food orders strictly above ₹"
+                            + threshold.stripTrailingZeros().toPlainString()
+                            + " (your eligible food order: ₹" + eligibleOrderValue
+                            + ", excluding delivery fees). Regular scheduled campus delivery has no minimum order value.");
+        }
+
+        BigDecimal totalEstimatedPayable = eligibleOrderValue
                 .add(fees.baseDeliveryFee())
                 .add(fees.additionalOffSlotFee())
                 .max(BigDecimal.ZERO)
                 .setScale(2, RoundingMode.HALF_UP);
-        BigDecimal threshold = resolveThreshold(offSlot, config);
 
         FlexibleOffSlotRequest entity = new FlexibleOffSlotRequest();
         entity.setRequestNumber(generateRequestNumber());
@@ -297,14 +321,14 @@ public class FlexibleOffSlotService {
         entity.setVendorName(catalogEval.vendorMenu().vendor().name());
         entity.setProviderSource(adapter.providerMode().name());
         entity.setMockRequest(adapter.isMockProvider());
-        entity.setStatus(FlexibleOffSlotRequestStatus.REQUESTED);
-        entity.setItemSubtotalInr(catalogEval.itemSubtotal());
+        entity.setStatus(FlexibleOffSlotRequestStatus.ELIGIBLE_FOR_REVIEW);
+        entity.setItemSubtotalInr(eligibleOrderValue);
         entity.setBaseDeliveryFeeInr(fees.baseDeliveryFee());
         entity.setAdditionalOffSlotFeeInr(fees.additionalOffSlotFee());
         entity.setTotalEstimatedPayableInr(totalEstimatedPayable);
         entity.setIllustrativeThresholdInr(threshold);
-        entity.setCombinedDemandAtSubmitInr(catalogEval.itemSubtotal());
-        entity.setThresholdSignalReached(false);
+        entity.setCombinedDemandAtSubmitInr(eligibleOrderValue);
+        entity.setThresholdSignalReached(true);
         entity.setFulfillmentConfirmed(false);
         entity.setStudentNote(request.studentNote() != null && !request.studentNote().isBlank()
                 ? request.studentNote().trim()
@@ -332,14 +356,12 @@ public class FlexibleOffSlotService {
         }
 
         recordHistory(saved, student.getId(), student.getEmail(), student.getRole().name(),
-                null, FlexibleOffSlotRequestStatus.REQUESTED,
-                "Flexible request submitted",
-                "Requested window " + request.requestedStartTime() + "–" + request.requestedEndTime()
-                        + " on " + request.requestedDeliveryDate());
-
-        // Compute aggregated window demand after saving; move from REQUESTED -> GATHERING_DEMAND or ELIGIBLE_FOR_REVIEW.
-        // Never auto-confirms fulfillment even when thresholdSignalReached is true.
-        recomputeWindowDemandSignals(college, offSlot, windowKey, threshold, saved, student);
+                FlexibleOffSlotRequestStatus.REQUESTED, FlexibleOffSlotRequestStatus.ELIGIBLE_FOR_REVIEW,
+                "Eligible for operations review",
+                "Individual food order ₹" + eligibleOrderValue + " exceeds ₹"
+                        + threshold.stripTrailingZeros().toPlainString()
+                        + " for window " + request.requestedStartTime() + "–" + request.requestedEndTime()
+                        + " on " + request.requestedDeliveryDate() + ". Awaiting authorized fulfillment confirmation.");
 
         auditService.record(student.getId(), "FLEXIBLE_OFF_SLOT_REQUEST_SUBMITTED", student.getEmail(), ipAddress,
                 "Request=" + saved.getRequestNumber() + ", window=" + windowKey + ", subtotal=" + saved.getItemSubtotalInr());
@@ -378,10 +400,6 @@ public class FlexibleOffSlotService {
                 prev, FlexibleOffSlotRequestStatus.CANCELLED,
                 "Request cancelled",
                 "Cancelled by student prior to fulfillment confirmation");
-
-        PlatformOrderingConfig config = persistenceHelper.loadOrCreatePlatformConfigCommitted();
-        BigDecimal threshold = resolveThreshold(offSlot, config);
-        recomputeWindowDemandSignals(saved.getCollege(), offSlot, saved.getDemandWindowKey(), threshold, null, saved.getStudent());
 
         auditService.record(principal.userId(), "FLEXIBLE_OFF_SLOT_REQUEST_CANCELLED", principal.email(), ipAddress,
                 "Request=" + saved.getRequestNumber() + ", window=" + saved.getDemandWindowKey());
@@ -513,12 +531,6 @@ public class FlexibleOffSlotService {
         FlexibleOffSlotRequest saved = requestRepository.saveAndFlush(req);
         recordHistory(saved, principal.userId(), principal.email(), principal.role().name(),
                 prev, target, milestone, saved.getDecisionReason());
-
-        if (target == FlexibleOffSlotRequestStatus.REJECTED) {
-            PlatformOrderingConfig config = persistenceHelper.loadOrCreatePlatformConfigCommitted();
-            BigDecimal threshold = resolveThreshold(offSlot, config);
-            recomputeWindowDemandSignals(college, offSlot, saved.getDemandWindowKey(), threshold, null, saved.getStudent());
-        }
 
         auditService.record(principal.userId(), "FLEXIBLE_OFF_SLOT_REVIEW_" + target.name(),
                 principal.email(), ipAddress,
@@ -761,70 +773,12 @@ public class FlexibleOffSlotService {
     // Internal Demand Aggregation, Pricing & Validation Helpers
     // -------------------------------------------------------------------------
 
-    private void recomputeWindowDemandSignals(
-            College college,
-            CampusDeliverySlot offSlot,
-            String windowKey,
-            BigDecimal threshold,
-            FlexibleOffSlotRequest newlySubmitted,
-            User actor) {
-        List<FlexibleOffSlotRequest> activeRequests = requestRepository
-                .findAllByCollegeIdAndDemandWindowKeyAndStatusNotIn(
-                        college.getId(), windowKey, EXCLUDED_DEMAND_STATUSES);
-
-        BigDecimal combinedDemand = activeRequests.stream()
-                .map(FlexibleOffSlotRequest::getItemSubtotalInr)
-                .reduce(BigDecimal.ZERO, BigDecimal::add)
-                .setScale(2, RoundingMode.HALF_UP);
-        boolean signalReached = combinedDemand.compareTo(threshold) >= 0;
-
-        for (FlexibleOffSlotRequest r : activeRequests) {
-            FlexibleOffSlotRequestStatus prev = r.getStatus();
-            r.setThresholdSignalReached(signalReached);
-
-            if (newlySubmitted != null && r.getId().equals(newlySubmitted.getId())) {
-                r.setCombinedDemandAtSubmitInr(combinedDemand);
-                FlexibleOffSlotRequestStatus next = signalReached
-                        ? FlexibleOffSlotRequestStatus.ELIGIBLE_FOR_REVIEW
-                        : FlexibleOffSlotRequestStatus.GATHERING_DEMAND;
-                r.setStatus(next);
-                requestRepository.saveAndFlush(r);
-                recordHistory(r, actor.getId(), actor.getEmail(), actor.getRole().name(),
-                        prev, next,
-                        signalReached ? "Eligible for operations review" : "Gathering flexible demand",
-                        signalReached
-                                ? "Illustrative ₹" + threshold.stripTrailingZeros().toPlainString()
-                                        + " signal reached (₹" + combinedDemand + "); awaiting authorized confirmation."
-                                : "Combined demand is ₹" + combinedDemand + " of ₹" + threshold
-                                        + " illustrative threshold.");
-            } else if (signalReached && prev == FlexibleOffSlotRequestStatus.GATHERING_DEMAND) {
-                r.setStatus(FlexibleOffSlotRequestStatus.ELIGIBLE_FOR_REVIEW);
-                requestRepository.saveAndFlush(r);
-                recordHistory(r, null, "system@wolfy.local", "SYSTEM",
-                        prev, FlexibleOffSlotRequestStatus.ELIGIBLE_FOR_REVIEW,
-                        "Eligible for operations review",
-                        "Window combined demand reached ₹" + combinedDemand + " — awaiting authorized confirmation");
-            } else if (!signalReached && prev == FlexibleOffSlotRequestStatus.ELIGIBLE_FOR_REVIEW
-                    && !r.isFulfillmentConfirmed()) {
-                r.setStatus(FlexibleOffSlotRequestStatus.GATHERING_DEMAND);
-                requestRepository.saveAndFlush(r);
-                recordHistory(r, null, "system@wolfy.local", "SYSTEM",
-                        prev, FlexibleOffSlotRequestStatus.GATHERING_DEMAND,
-                        "Gathering flexible demand",
-                        "Window demand changed to ₹" + combinedDemand + " (below ₹" + threshold + ")");
-            } else {
-                requestRepository.saveAndFlush(r);
-            }
-        }
-    }
-
     private FlexibleOffSlotDemandWindowSummary buildWindowSummary(
             College college, CampusDeliverySlot offSlot, PlatformOrderingConfig config, LocalDate date) {
         String windowKey = buildDemandWindowKey(date, offSlot);
-        BigDecimal combined = requestRepository.sumItemSubtotalByCollegeWindowExcludingStatuses(
+        BigDecimal aggregateEligibleValue = requestRepository.sumItemSubtotalByCollegeWindowExcludingStatuses(
                 college.getId(), windowKey, EXCLUDED_DEMAND_STATUSES).setScale(2, RoundingMode.HALF_UP);
         BigDecimal threshold = resolveThreshold(offSlot, config);
-        BigDecimal remaining = threshold.subtract(combined).max(BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP);
         long activeCount = requestRepository.countByCollegeIdAndDemandWindowKeyAndStatusNotIn(
                 college.getId(), windowKey, EXCLUDED_DEMAND_STATUSES);
         long studentsCount = requestRepository.countDistinctStudentsByCollegeWindowExcludingStatuses(
@@ -843,18 +797,18 @@ public class FlexibleOffSlotService {
                 offSlot.getSlotName(),
                 offSlot.getStartTime(),
                 offSlot.getEndTime(),
-                combined,
+                aggregateEligibleValue,
                 threshold,
-                remaining,
-                combined.compareTo(threshold) >= 0,
+                threshold,
+                false,
                 activeCount,
                 studentsCount,
                 confirmedCount,
                 fees.baseDeliveryFee(),
                 fees.additionalOffSlotFee(),
-                "Flexible off-slot delivery is separate from regular Lunch/Evening slots. Normal scheduled slots require zero minimum orders. Reaching ₹"
+                "Flexible Off-Slot delivery is available for individual orders strictly above ₹"
                         + threshold.stripTrailingZeros().toPlainString()
-                        + " combined demand is only a review signal and never guarantees delivery without authorized confirmation."
+                        + " (food value excluding delivery charges). Orders from different students never combine to qualify an individual student. Regular scheduled campus delivery has no minimum order value."
         );
     }
 

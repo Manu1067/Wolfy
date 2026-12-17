@@ -20,23 +20,34 @@ import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.CollegeFlexibleOffSlotOverv
 import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.CreateFlexibleBatchRequest;
 import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.FlexibleDeliveryBatchView;
 import com.wolfy.backend.api.dto.FlexibleOffSlotDtos.ReviewFlexibleOffSlotRequest;
+import com.wolfy.backend.api.dto.NotificationAndQrDtos.AdminNotificationsOverviewResponse;
+import com.wolfy.backend.api.dto.NotificationAndQrDtos.PickupVerificationHistoryView;
+import com.wolfy.backend.api.dto.NotificationAndQrDtos.PublishCampusAnnouncementRequest;
+import com.wolfy.backend.api.dto.NotificationAndQrDtos.VerifyPickupQrRequest;
+import com.wolfy.backend.api.dto.NotificationAndQrDtos.VerifyPickupQrResponse;
 import com.wolfy.backend.api.dto.PortalRequests.UpdateStudentVerificationRequest;
+import com.wolfy.backend.domain.AuthAuditEvent;
 import com.wolfy.backend.domain.College;
 import com.wolfy.backend.domain.User;
 import com.wolfy.backend.domain.UserRole;
 import com.wolfy.backend.exception.ApiException;
+import com.wolfy.backend.repository.AuthAuditEventRepository;
 import com.wolfy.backend.repository.CollegeRepository;
 import com.wolfy.backend.repository.UserRepository;
 import com.wolfy.backend.security.WolfyPrincipal;
 import com.wolfy.backend.service.AuthAuditService;
 import com.wolfy.backend.service.CampusBenefitsService;
+import com.wolfy.backend.service.CampusNotificationService;
 import com.wolfy.backend.service.CampusOrderingService;
+import com.wolfy.backend.service.CampusPickupQrService;
 import com.wolfy.backend.service.CampusPoolService;
 import com.wolfy.backend.service.FlexibleOffSlotService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -66,6 +77,9 @@ public class CollegeAdminController {
     private final CampusPoolService campusPoolService;
     private final CampusBenefitsService campusBenefitsService;
     private final FlexibleOffSlotService flexibleOffSlotService;
+    private final CampusPickupQrService pickupQrService;
+    private final CampusNotificationService notificationService;
+    private final AuthAuditEventRepository auditEventRepository;
 
     public CollegeAdminController(
             CollegeRepository collegeRepository,
@@ -74,7 +88,10 @@ public class CollegeAdminController {
             CampusOrderingService campusOrderingService,
             CampusPoolService campusPoolService,
             CampusBenefitsService campusBenefitsService,
-            FlexibleOffSlotService flexibleOffSlotService) {
+            FlexibleOffSlotService flexibleOffSlotService,
+            CampusPickupQrService pickupQrService,
+            CampusNotificationService notificationService,
+            AuthAuditEventRepository auditEventRepository) {
         this.collegeRepository = collegeRepository;
         this.userRepository = userRepository;
         this.auditService = auditService;
@@ -82,6 +99,9 @@ public class CollegeAdminController {
         this.campusPoolService = campusPoolService;
         this.campusBenefitsService = campusBenefitsService;
         this.flexibleOffSlotService = flexibleOffSlotService;
+        this.pickupQrService = pickupQrService;
+        this.notificationService = notificationService;
+        this.auditEventRepository = auditEventRepository;
     }
 
     @GetMapping("/dashboard")
@@ -104,10 +124,16 @@ public class CollegeAdminController {
     @Transactional(readOnly = true)
     public List<UserProfile> collegeStudents(
             @AuthenticationPrincipal WolfyPrincipal principal,
-            @PathVariable UUID collegeId) {
+            @PathVariable UUID collegeId,
+            @RequestParam(required = false) String query) {
         enforceCollegeAccess(principal, collegeId);
+        String needle = query != null && !query.isBlank() ? query.trim().toLowerCase(Locale.ROOT) : null;
         return userRepository.findAllByCollegeIdAndRoleOrderByCreatedAtDesc(collegeId, UserRole.STUDENT)
                 .stream()
+                .filter(u -> needle == null
+                        || u.getDisplayName().toLowerCase(Locale.ROOT).contains(needle)
+                        || u.getEmail().toLowerCase(Locale.ROOT).contains(needle)
+                        || (u.getStudentIdCode() != null && u.getStudentIdCode().toLowerCase(Locale.ROOT).contains(needle)))
                 .map(UserProfile::from)
                 .toList();
     }
@@ -129,15 +155,38 @@ public class CollegeAdminController {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "You can only manage students enrolled in your assigned college");
         }
 
-        student.setCollegeVerified(Boolean.TRUE.equals(request.collegeVerified()));
+        boolean verified = Boolean.TRUE.equals(request.collegeVerified());
+        student.setCollegeVerified(verified);
+        student.setCollegeVerificationNote(request.reason() != null && !request.reason().isBlank()
+                ? request.reason().trim()
+                : (verified ? "Verified by College Administrator" : "Verification revoked or rejected by College Administrator"));
+        student.setCollegeVerificationUpdatedAt(Instant.now());
+        student.setCollegeVerificationBy(principal.userId());
         student = userRepository.save(student);
         auditService.record(
                 principal.userId(),
                 "STUDENT_COLLEGE_VERIFICATION_UPDATED",
                 principal.email(),
                 httpRequest.getRemoteAddr(),
-                "Student=" + student.getId() + ", verified=" + student.isCollegeVerified());
+                "College=" + collegeId + ", Student=" + student.getId()
+                        + ", verified=" + student.isCollegeVerified()
+                        + ", note=" + student.getCollegeVerificationNote());
         return UserProfile.from(student);
+    }
+
+    @GetMapping("/colleges/{collegeId}/students/verification-history")
+    @Transactional(readOnly = true)
+    public List<PlatformAdminController.AuditEventView> collegeStudentVerificationHistory(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId) {
+        enforceCollegeAccess(principal, collegeId);
+        String scopeMarker = "College=" + collegeId;
+        return auditEventRepository.findTop25ByOrderByCreatedAtDesc()
+                .stream()
+                .filter(ev -> "STUDENT_COLLEGE_VERIFICATION_UPDATED".equals(ev.getEventType())
+                        && ev.getDetails() != null && ev.getDetails().contains(scopeMarker))
+                .map(PlatformAdminController.AuditEventView::from)
+                .toList();
     }
 
     @GetMapping("/campus-ordering/overview")
@@ -311,6 +360,58 @@ public class CollegeAdminController {
         String note = body != null ? body.get("note") : null;
         return flexibleOffSlotService.markRequestCompleted(
                 principal, collegeId, requestId, note, httpRequest.getRemoteAddr());
+    }
+
+    // -------------------------------------------------------------------------
+    // Phase 10 / 11: QR Campus Pickup Scanner, Announcements & Outbox Inspection
+    // -------------------------------------------------------------------------
+
+    @PostMapping("/colleges/{collegeId}/pickup/verify-qr")
+    public VerifyPickupQrResponse verifyPickupQr(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @Valid @RequestBody VerifyPickupQrRequest request,
+            HttpServletRequest httpRequest) {
+        enforceCollegeAccess(principal, collegeId);
+        return pickupQrService.verifyAndCollectOrder(principal, collegeId, request, httpRequest.getRemoteAddr());
+    }
+
+    @GetMapping("/colleges/{collegeId}/pickup/history")
+    public List<PickupVerificationHistoryView> listPickupVerificationHistory(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId) {
+        enforceCollegeAccess(principal, collegeId);
+        return pickupQrService.listCollegePickupHistory(collegeId);
+    }
+
+    @GetMapping("/colleges/{collegeId}/notifications/outbox")
+    public AdminNotificationsOverviewResponse collegeOutboxOverview(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId) {
+        enforceCollegeAccess(principal, collegeId);
+        return notificationService.getCollegeOutboxOverview(collegeId);
+    }
+
+    @PostMapping("/colleges/{collegeId}/notifications/outbox/retry")
+    public Map<String, Object> retryCollegeOutbox(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId) {
+        enforceCollegeAccess(principal, collegeId);
+        int retried = notificationService.retryCollegeFailedOutbox(collegeId);
+        return Map.of("retriedCount", retried);
+    }
+
+    @PostMapping("/colleges/{collegeId}/notifications/announcements")
+    public Map<String, Object> publishCampusAnnouncement(
+            @AuthenticationPrincipal WolfyPrincipal principal,
+            @PathVariable UUID collegeId,
+            @Valid @RequestBody PublishCampusAnnouncementRequest request,
+            HttpServletRequest httpRequest) {
+        enforceCollegeAccess(principal, collegeId);
+        int queued = notificationService.publishCampusAnnouncement(principal, collegeId, request);
+        auditService.record(principal.userId(), "CAMPUS_ANNOUNCEMENT_PUBLISHED", principal.email(),
+                httpRequest.getRemoteAddr(), "College=" + collegeId + ", recipients=" + queued);
+        return Map.of("recipientsNotified", queued);
     }
 
     private CollegeAdminDashboardResponse buildDashboard(UUID collegeId) {
