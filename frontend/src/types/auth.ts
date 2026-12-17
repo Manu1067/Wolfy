@@ -14,6 +14,7 @@ export type CollegeServiceabilityStatus = 'UNSERVICED' | 'PENDING_SWIGGY_REVIEW'
 export type AppView =
   | 'home'
   | 'login'
+  | 'register'
   | 'register-student'
   | 'register-college-admin'
   | 'verify-email'
@@ -1261,4 +1262,9 @@ export interface FoxyConfirmActionResponse {
   interestId: string | null
   flexibleRequestId: string | null
   flexibleRequestNumber: string | null
+}
+
+export interface QuoteLineItemRequest {
+  itemId: string
+  quantity: number
 }

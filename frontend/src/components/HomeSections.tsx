@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   Bell, ChevronDown, Coffee, CookingPot, Heart, LayoutGrid, Leaf, MapPin,
-  Menu, Star, UtensilsCrossed, UserRound, X, Sandwich, PackageOpen,
+  Menu, Star, UtensilsCrossed, UserRound, Sandwich, PackageOpen,
   Clock3, BadgeCheck, Percent, Truck, ArrowRight, CalendarDays, LogIn, UserPlus,
   Building2, LayoutDashboard, LogOut,
 } from 'lucide-react'

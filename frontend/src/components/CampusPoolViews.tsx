@@ -377,48 +377,10 @@ export function StudentCampusPoolPanel({
                       {pool.flexibleOffSlotPool.pickupPointName ?? 'Campus Gate'}
                     </p>
                   </div>
-                  <span className={pool.flexibleOffSlotPool.thresholdMet ? 'status-pill ok' : 'status-pill info'}>
-                    {pool.flexibleOffSlotPool.thresholdMet ? 'Illustrative Target Reached' : 'Collecting Demand'}
-                  </span>
+                  <span className="status-pill info">Individual eligibility</span>
                 </div>
 
-                <div className="wolfy-pool-metrics-row">
-                  <div className="wolfy-pool-stat">
-                    <span>Eligible Combined Demand</span>
-                    <strong>{formatInr(pool.flexibleOffSlotPool.combinedOffSlotDemandInr)}</strong>
-                  </div>
-                  <div className="wolfy-pool-stat">
-                    <span>Illustrative Threshold</span>
-                    <strong>{formatInr(pool.flexibleOffSlotPool.illustrativeThresholdInr)}</strong>
-                  </div>
-                  <div className="wolfy-pool-stat">
-                    <span>Remaining Amount</span>
-                    <strong>{formatInr(pool.flexibleOffSlotPool.remainingToThresholdInr)}</strong>
-                  </div>
-                  <div className="wolfy-pool-stat">
-                    <span>Participating Students / Orders</span>
-                    <strong>
-                      {pool.flexibleOffSlotPool.participatingStudentsCount} student(s) ·{' '}
-                      {pool.flexibleOffSlotPool.confirmedOffSlotOrdersCount} order(s)
-                    </strong>
-                  </div>
-                </div>
-
-                <div className="wolfy-progress-track" aria-label="Off-slot demand progress">
-                  <div
-                    className="wolfy-progress-fill"
-                    style={{
-                      width: `${Math.min(
-                        100,
-                        Math.round(
-                          (pool.flexibleOffSlotPool.combinedOffSlotDemandInr /
-                            Math.max(1, pool.flexibleOffSlotPool.illustrativeThresholdInr)) *
-                            100,
-                        ),
-                      )}%`,
-                    }}
-                  />
-                </div>
+                <p className="dashboard-meta">Flexible Off-Slot delivery is available for individual orders above ₹2,000. Regular scheduled campus delivery has no minimum order value.</p>
 
                 <div className="wolfy-provider-notice">
                   <Info size={16} />

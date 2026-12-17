@@ -515,25 +515,14 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
               >
                 <strong>Flexible Off-Slot Delivery (Separate Workflow)</strong>
                 <span>
-                  Additional delivery charge or illustrative{' '}
-                  {formatInr(context.todayOffSlotDemand.thresholdInr ?? 2000)} combined demand
+                  Individual orders above ₹2,000 · Additional delivery charge
                 </span>
               </button>
             </div>
 
             {selectedModeTab === 'FLEXIBLE_OFF_SLOT' && (
               <div className="wolfy-offslot-progress">
-                <div>
-                  <strong>Today&apos;s Illustrative Combined Off-Slot Campus Demand:</strong>{' '}
-                  {formatInr(context.todayOffSlotDemand.combinedDemandInr)} /{' '}
-                  {formatInr(context.todayOffSlotDemand.thresholdInr ?? 2000)}{' '}
-                  ({context.todayOffSlotDemand.orderCount} off-slot order(s))
-                </div>
-                <span>
-                  {context.todayOffSlotDemand.thresholdMet
-                    ? 'Illustrative combined demand condition reached for today.'
-                    : 'Below combined demand target: standard off-slot delivery charges apply. Scheduled Lunch/Evening slots remain unaffected.'}
-                </span>
+                <span>Flexible Off-Slot delivery is available for individual orders above ₹2,000. Regular scheduled campus delivery has no minimum order value.</span>
               </div>
             )}
 
@@ -863,7 +852,7 @@ export function CampusOrderingWorkspace({ accessToken }: { accessToken: string }
                       <p className="table-sub" style={{ marginTop: 4 }}>{quote.benefitSummary}</p>
                       {quote.thresholdApplicable && (
                         <p className="table-sub">
-                          Projected off-slot demand after order: {formatInr(quote.projectedOffSlotDemandInr)} /{' '}
+                          Your items: {formatInr(quote.projectedOffSlotDemandInr)} · must be above{' '}
                           {formatInr(quote.offSlotThresholdInr)}
                         </p>
                       )}

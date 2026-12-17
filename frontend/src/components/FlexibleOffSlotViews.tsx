@@ -221,11 +221,6 @@ export function StudentFlexibleOffSlotPanel({
   }
 
   const summary = workspace?.selectedWindowSummary
-  const pct =
-    summary && summary.illustrativeThresholdInr > 0
-      ? Math.min(100, Math.round((summary.combinedDemandInr / summary.illustrativeThresholdInr) * 100))
-      : 0
-
   return (
     <div className="wolfy-panel-stack">
       <div className="wolfy-offslot-separation-banner">
@@ -295,23 +290,8 @@ export function StudentFlexibleOffSlotPanel({
             </div>
 
             <div className="wolfy-offslot-progress-box">
+              <p className="dashboard-meta">Flexible Off-Slot delivery is available for individual orders above ₹2,000. Regular scheduled campus delivery has no minimum order value.</p>
               <div className="wolfy-kpi-row">
-                <div>
-                  <small>Eligible Combined Demand</small>
-                  <strong>{formatInr(summary.combinedDemandInr)}</strong>
-                </div>
-                <div>
-                  <small>Illustrative Signal Target</small>
-                  <strong>{formatInr(summary.illustrativeThresholdInr)}</strong>
-                </div>
-                <div>
-                  <small>Remaining Demand Signal</small>
-                  <strong>{formatInr(summary.remainingToThresholdInr)}</strong>
-                </div>
-                <div>
-                  <small>Participating Students</small>
-                  <strong>{summary.participatingStudentsCount}</strong>
-                </div>
                 <div>
                   <small>Off-Slot Delivery Fee</small>
                   <strong>
@@ -319,10 +299,6 @@ export function StudentFlexibleOffSlotPanel({
                   </strong>
                 </div>
               </div>
-              <div className="wolfy-progress-track">
-                <div className="wolfy-progress-fill" style={{ width: `${pct}%` }} />
-              </div>
-              <p className="dashboard-meta">{summary.policyNotice}</p>
             </div>
           </div>
         )
@@ -482,8 +458,12 @@ export function StudentFlexibleOffSlotPanel({
             </div>
             <p className="dashboard-meta">{quote.feeDisclosure}</p>
             <p className="dashboard-meta">
-              Window demand after submission: <b>{formatInr(quote.projectedCombinedDemandInr)}</b> /{' '}
-              {formatInr(quote.illustrativeThresholdInr)} (Remaining: {formatInr(quote.remainingToThresholdInr)}).{' '}
+              Your order amount: <b>{formatInr(quote.itemSubtotalInr)}</b> ·{' '}
+              {quote.itemSubtotalInr > quote.illustrativeThresholdInr
+                ? 'Eligible for fulfillment review.'
+                : quote.itemSubtotalInr === quote.illustrativeThresholdInr
+                  ? 'Not eligible yet: add any item to go above the limit.'
+                  : `Not eligible: add more than ${formatInr(quote.illustrativeThresholdInr - quote.itemSubtotalInr)}.`}{' '}
               {quote.fulfillmentDisclaimer}
             </p>
             {quote.duplicateActiveRequestExists ? (
@@ -504,7 +484,7 @@ export function StudentFlexibleOffSlotPanel({
                   />
                   <span>
                     I understand the additional off-slot charge applies and that fulfillment requires explicit campus
-                    operations confirmation even if ₹{quote.illustrativeThresholdInr} combined demand is reached.
+                    operations confirmation even when my order is eligible.
                   </span>
                 </label>
                 <button
@@ -552,8 +532,7 @@ export function StudentFlexibleOffSlotPanel({
                     {formatInr(req.additionalOffSlotFeeInr)} off-slot fee)
                   </span>
                   <span>
-                    Window Demand: <b>{formatInr(req.currentWindowCombinedDemandInr)}</b> /{' '}
-                    {formatInr(req.illustrativeThresholdInr)} ({req.windowParticipatingStudentsCount} student(s))
+                    Individual minimum: above {formatInr(req.illustrativeThresholdInr)}
                   </span>
                   <span>
                     Fulfillment:{' '}
@@ -786,11 +765,8 @@ export function CollegeFlexibleOffSlotPanel({
           <div className="wolfy-panel-stack">
             <div className="wolfy-kpi-row">
               <div>
-                <small>Window Combined Demand ({overview.selectedDate})</small>
-                <strong>
-                  {formatInr(overview.windowSummary.combinedDemandInr)} /{' '}
-                  {formatInr(overview.windowSummary.illustrativeThresholdInr)}
-                </strong>
+                <small>Individual Order Minimum ({overview.selectedDate})</small>
+                <strong>Above {formatInr(overview.windowSummary.illustrativeThresholdInr)}</strong>
               </div>
               <div>
                 <small>Awaiting Review / Confirm</small>
@@ -815,8 +791,7 @@ export function CollegeFlexibleOffSlotPanel({
             <div className="rule-note">
               <ShieldCheck size={16} />
               <span>
-                Fulfillment requires explicit authorized confirmation. Reaching ₹
-                {overview.windowSummary.illustrativeThresholdInr} never auto-confirms delivery.
+                Fulfillment requires explicit authorized confirmation. Individual eligibility never auto-confirms delivery.
               </span>
             </div>
 
@@ -883,7 +858,7 @@ export function CollegeFlexibleOffSlotPanel({
                           <td>
                             <span className={statusPillClass(r.status)}>{r.status}</span>
                             {r.thresholdSignalReached && (
-                              <div className="table-sub">Threshold signal met (review only)</div>
+                              <div className="table-sub">Individually eligible (review only)</div>
                             )}
                           </td>
                           <td>
