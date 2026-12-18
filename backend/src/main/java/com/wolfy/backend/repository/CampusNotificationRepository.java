@@ -18,7 +18,7 @@ public interface CampusNotificationRepository extends JpaRepository<CampusNotifi
 
     boolean existsByEventDedupKey(String eventDedupKey);
 
-    @Modifying
-    @Query("UPDATE CampusNotification n SET n.read = true, n.readAt = :now WHERE n.recipientUserId = :userId AND n.read = false")
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE CampusNotification n SET n.read = true, n.readAt = :now WHERE n.recipientUser.id = :userId AND n.read = false")
     int markAllReadByRecipient(@Param("userId") UUID userId, @Param("now") Instant now);
 }
