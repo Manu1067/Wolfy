@@ -41,6 +41,36 @@ function formatTime12(time24: string): string {
   return `${hour12}:${minute} ${period}`
 }
 
+/** Pool capacity per scheduled slot. The backend does not send a capacity value yet, so 20 is a display constant. */
+export const POOL_CAPACITY = 20
+
+function CapacityMeter({ confirmed, label }: { confirmed: number; label: string }) {
+  const used = Math.max(0, confirmed)
+  const remaining = Math.max(0, POOL_CAPACITY - used)
+  const pct = Math.min(100, Math.round((used / POOL_CAPACITY) * 100))
+  const state = used === 0 ? 'empty' : used >= POOL_CAPACITY ? 'full' : used >= 15 ? 'nearly' : 'filling'
+  const stateText = { empty: 'No orders yet', filling: 'Filling', nearly: 'Nearly full', full: 'Pool full' }[state]
+  return (
+    <div className={`wolfy-capacity wolfy-capacity-${state}`}>
+      <div className="wolfy-capacity-head">
+        <strong>{used} / {POOL_CAPACITY} confirmed orders</strong>
+        <span className="wolfy-capacity-badge">{stateText}</span>
+      </div>
+      <div
+        className="wolfy-progress-track wolfy-capacity-track"
+        role="progressbar"
+        aria-label={`${label} capacity`}
+        aria-valuemin={0}
+        aria-valuemax={POOL_CAPACITY}
+        aria-valuenow={Math.min(used, POOL_CAPACITY)}
+      >
+        <div className="wolfy-progress-fill" style={{ width: `${pct}%` }} />
+      </div>
+      <small>{pct}% capacity filled · {remaining} {remaining === 1 ? 'space' : 'spaces'} remaining · planning interest is not counted</small>
+    </div>
+  )
+}
+
 function formatInr(amount: number | null | undefined): string {
   if (amount === null || amount === undefined || Number.isNaN(amount)) return '—'
   return `₹${amount.toFixed(amount % 1 === 0 ? 0 : 2)}`
@@ -220,6 +250,14 @@ export function StudentCampusPoolPanel({
                 Scheduled Lunch and Evening slots <b>never require minimum student count or ₹2,000 minimum order value</b>.
               </div>
 
+              <h4 className="wolfy-pool-title">WOLFY CAMPUS ORDER POOL</h4>
+              <p className="dashboard-meta">
+                {pool.collegeName}
+                {pool.scheduledSlots[0] ? ` · ${pool.scheduledSlots[0].deliveryDate}` : ''}
+              </p>
+              {pool.scheduledSlots.length === 0 && (
+                <p className="dashboard-meta">No delivery slots are scheduled for this date.</p>
+              )}
               <div className="wolfy-pool-grid">
                 {pool.scheduledSlots.map((slot) => (
                   <div key={slot.slotId} className="wolfy-pool-card">
@@ -242,6 +280,8 @@ export function StudentCampusPoolPanel({
                         {slot.pickupPointLandmark ? ` (${slot.pickupPointLandmark})` : ''}
                       </span>
                     </div>
+
+                    <CapacityMeter confirmed={slot.confirmedOrdersCount} label={slot.slotName} />
 
                     {/* Strictly separate counters */}
                     <div className="wolfy-pool-metrics-row">
