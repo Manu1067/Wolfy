@@ -1,5 +1,6 @@
 import type {
   AccountStatus,
+  UserRole,
   ActionMessageResponse,
   AdminBenefitsOverviewResponse,
   AdminCollegeListResponse,
@@ -1289,6 +1290,134 @@ export function confirmFoxyAction(
         items: proposal.items,
       }),
     },
+    accessToken,
+  )
+}
+
+export interface CampusNotificationItem {
+  id: string
+  category: string
+  title: string
+  message: string
+  relatedOrderId: string | null
+  read: boolean
+  createdAt: string
+}
+
+export interface CampusNotificationsPage {
+  unreadCount: number
+  page: number
+  totalPages: number
+  items: CampusNotificationItem[]
+}
+
+export function fetchNotifications(accessToken: string, page: number) {
+  return requestJson<CampusNotificationsPage>(
+    `/api/v1/students/notifications?page=${page}&size=10`,
+    {},
+    accessToken,
+  )
+}
+
+export function markNotificationRead(accessToken: string, id: string) {
+  return requestJson<unknown>(
+    `/api/v1/students/notifications/${encodeURIComponent(id)}/read`,
+    { method: 'PATCH' },
+    accessToken,
+  )
+}
+
+export function markAllNotificationsRead(accessToken: string) {
+  return requestJson<unknown>('/api/v1/students/notifications/read-all', { method: 'POST' }, accessToken)
+}
+
+export interface AdminOutboxEvent {
+  id: string
+  eventType: string
+  subject: string
+  maskedRecipientEmail: string
+  status: string
+  attemptCount: number
+  maxAttempts: number
+  lastError: string | null
+  createdAt: string
+}
+
+export interface AdminNotificationsOverview {
+  emailConfigured: boolean
+  emailProvider: string
+  pendingOrFailedCount: number
+  smtpAcceptedCount: number
+  inAppOnlyCount: number
+  recentEvents: AdminOutboxEvent[]
+}
+
+export interface PlatformGovernanceOverview {
+  totalColleges: number
+  pendingColleges: number
+  verifiedColleges: number
+  suspendedColleges: number
+  serviceableColleges: number
+  unservicedColleges: number
+  registeredStudents: number
+  verifiedStudents: number
+  confirmedCampusOrders: number
+  deliveredCampusOrders: number
+  activeDeliveryBatches: number
+}
+
+export function fetchGovernanceOverview(accessToken: string) {
+  return requestJson<PlatformGovernanceOverview>('/api/v1/platform-admin/governance/overview', {}, accessToken)
+}
+
+export function fetchAdminNotifications(accessToken: string, collegeId?: string) {
+  const path = collegeId
+    ? `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/notifications/outbox`
+    : '/api/v1/platform-admin/notifications/outbox'
+  return requestJson<AdminNotificationsOverview>(path, {}, accessToken)
+}
+
+export function retryCollegeOutbox(accessToken: string, collegeId: string) {
+  return requestJson<unknown>(
+    `/api/v1/college-admin/colleges/${encodeURIComponent(collegeId)}/notifications/outbox/retry`,
+    { method: 'POST' },
+    accessToken,
+  )
+}
+
+export interface UserSessionSummary {
+  id: string
+  deviceLabel: string
+  maskedIpAddress: string
+  lastUsedAt: string | null
+  expiresAt: string
+  createdAt: string
+}
+
+export function fetchPlatformUsers(accessToken: string) {
+  return requestJson<UserProfile[]>('/api/v1/platform-admin/users', {}, accessToken)
+}
+
+export function updatePlatformUserStatus(accessToken: string, userId: string, accountStatus: AccountStatus) {
+  return requestJson<UserProfile>(
+    `/api/v1/platform-admin/users/${encodeURIComponent(userId)}/status`,
+    { method: 'PATCH', body: JSON.stringify({ accountStatus }) },
+    accessToken,
+  )
+}
+
+export function updatePlatformUserRole(accessToken: string, userId: string, role: UserRole, collegeId?: string) {
+  return requestJson<UserProfile>(
+    `/api/v1/platform-admin/users/${encodeURIComponent(userId)}/role`,
+    { method: 'PATCH', body: JSON.stringify({ role, collegeId: collegeId || null }) },
+    accessToken,
+  )
+}
+
+export function fetchPlatformUserSessions(accessToken: string, userId: string) {
+  return requestJson<UserSessionSummary[]>(
+    `/api/v1/platform-admin/users/${encodeURIComponent(userId)}/sessions`,
+    {},
     accessToken,
   )
 }

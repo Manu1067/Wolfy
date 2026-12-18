@@ -16,3 +16,11 @@ body { margin: 0; min-width: 320px; min-height: 100vh; background: #EFEFEB; }
 button, input { font: inherit; }
 button, a { cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible, article:focus-visible { outline: 3px solid rgba(254,122,66,.38); outline-offset: 2px; }
+
+/* Polish: accessibility and overflow fixes only; palette unchanged */
+:focus-visible { outline: 2px solid #FE7A42; outline-offset: 2px; }
+img { max-width: 100%; height: auto; }
+.dashboard-card table { font-size: 0.9rem; }
+.dashboard-card th, .dashboard-card td { padding: 6px 8px; vertical-align: top; }
+.dashboard-card button:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (max-width: 640px) { .dashboard-card { overflow-wrap: anywhere; } }

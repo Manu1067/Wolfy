@@ -526,7 +526,7 @@ public class CampusNotificationService {
             }
         }
         sb.append("\nCampus: ").append(collegeName != null ? collegeName : "Your Wolfy Campus").append("\n");
-        sb.append("Manage your orders and pickup passes inside your Wolfy Student Portal.\n");
+        sb.append("Manage your orders inside your Wolfy Student Portal. This message confirms Wolfy sent it to the mail server, not that it reached your inbox.\n");
         return sb.toString();
     }
 

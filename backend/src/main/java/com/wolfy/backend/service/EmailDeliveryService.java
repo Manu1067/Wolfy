@@ -89,14 +89,16 @@ public class EmailDeliveryService {
             return new DeliveryOutcome(false, "SMTP_NOT_CONFIGURED");
         }
         try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(fromAddress);
-            message.setTo(recipientEmail);
-            message.setSubject(subject);
-            message.setText(body);
-            sender.send(message);
+            jakarta.mail.internet.MimeMessage mime = sender.createMimeMessage();
+            org.springframework.mail.javamail.MimeMessageHelper helper =
+                    new org.springframework.mail.javamail.MimeMessageHelper(mime, true, "UTF-8");
+            helper.setFrom(fromAddress);
+            helper.setTo(recipientEmail);
+            helper.setSubject(subject);
+            helper.setText(body, WolfyEmailHtml.render(subject, body));
+            sender.send(mime);
             return new DeliveryOutcome(true, "SENT");
-        } catch (MailException exception) {
+        } catch (MailException | jakarta.mail.MessagingException exception) {
             log.error("Failed sending email '{}' to {}", subject, recipientEmail, exception);
             return new DeliveryOutcome(true, "DELIVERY_FAILED");
         }

@@ -32,6 +32,9 @@ import type {
 } from '../types/auth'
 import { CollegeRegistrationWorkspace, PlatformCollegeManagement } from './CollegeWorkflowViews'
 import { CampusOrderingWorkspace } from './CampusOrderingWorkspace'
+import { NotificationCenter } from './NotificationCenter'
+import { AdminOperationsPanel } from './AdminOperationsPanel'
+import { PlatformUsersPanel } from './PlatformUsersPanel'
 import { CollegeAdminOrderingPanel, PlatformAdminOrderingPanel } from './CampusAdminPanels'
 import { CollegeDeliveryOperationsPanel } from './CollegeDeliveryOperationsPanel'
 import { CollegePoolAnalyticsPanel, PlatformPoolAnalyticsPanel } from './CampusPoolViews'
@@ -337,6 +340,8 @@ export function RoleDashboards({
 
           <CampusOrderingWorkspace accessToken={accessToken} />
 
+          <NotificationCenter accessToken={accessToken} />
+
           <details className="optional-external-provider" open={Boolean(pendingSwiggyCallback)}>
             <summary>
               Optional External Provider Adapter (Personal Swiggy OAuth — Advanced / Individual Ordering Only)
@@ -373,6 +378,7 @@ export function RoleDashboards({
                 collegeId={userCollegeId}
               />
               <CollegePoolAnalyticsPanel accessToken={accessToken} collegeId={userCollegeId} />
+              <AdminOperationsPanel accessToken={accessToken} collegeId={userCollegeId} />
               <CollegeDeliveryOperationsPanel accessToken={accessToken} />
               <CollegeFlexibleOffSlotPanel accessToken={accessToken} collegeId={userCollegeId} />
               <CollegeAdminOrderingPanel accessToken={accessToken} collegeId={userCollegeId} />
@@ -446,6 +452,12 @@ export function RoleDashboards({
             colleges={platformDashboard?.colleges ?? []}
           />
           <PlatformPoolAnalyticsPanel accessToken={accessToken} />
+          <AdminOperationsPanel accessToken={accessToken} />
+          <PlatformUsersPanel
+            accessToken={accessToken}
+            currentUserId={user.id}
+            colleges={platformDashboard?.colleges ?? []}
+          />
           <PlatformAdminOrderingPanel accessToken={accessToken} />
           <PlatformCollegeManagement accessToken={accessToken} onReviewed={handleWorkspaceChanged} />
 

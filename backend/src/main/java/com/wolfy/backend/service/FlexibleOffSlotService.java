@@ -191,7 +191,7 @@ public class FlexibleOffSlotService {
 
         String windowKey = buildDemandWindowKey(request.requestedDeliveryDate(), offSlot);
         BigDecimal threshold = resolveThreshold(offSlot, config);
-        boolean individualEligible = eligibleOrderValue.compareTo(threshold) > 0;
+        boolean individualEligible = isIndividuallyEligible(eligibleOrderValue, threshold);
         String dedupKey = buildActiveDedupKey(student.getId(), college.getId(), windowKey);
         boolean duplicateExists = requestRepository.existsByActiveDedupKey(dedupKey);
         BigDecimal remaining = individualEligible
@@ -292,7 +292,7 @@ public class FlexibleOffSlotService {
         FeeBreakdown fees = computeFees(college, offSlot, config);
         BigDecimal eligibleOrderValue = catalogEval.itemSubtotal().setScale(2, RoundingMode.HALF_UP);
         BigDecimal threshold = resolveThreshold(offSlot, config);
-        if (eligibleOrderValue.compareTo(threshold) <= 0) {
+        if (!isIndividuallyEligible(eligibleOrderValue, threshold)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "OFF_SLOT_MINIMUM_NOT_MET",
                     "Flexible Off-Slot delivery is available only for individual food orders strictly above ₹"
                             + threshold.stripTrailingZeros().toPlainString()
@@ -1132,5 +1132,10 @@ public class FlexibleOffSlotService {
         }
         return collegeRepository.findById(principal.collegeId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COLLEGE_NOT_FOUND", "College not found"));
+    }
+
+    /** A student's own food subtotal must be strictly above the threshold; never pooled with others. */
+    public static boolean isIndividuallyEligible(BigDecimal ownFoodSubtotal, BigDecimal threshold) {
+        return ownFoodSubtotal != null && ownFoodSubtotal.compareTo(threshold) > 0;
     }
 }

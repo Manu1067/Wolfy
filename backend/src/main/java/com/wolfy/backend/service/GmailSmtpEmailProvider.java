@@ -54,15 +54,17 @@ public class GmailSmtpEmailProvider implements TransactionalEmailProvider {
             return new EmailDispatchResult(true, EmailDispatchStatus.FAILED, providerName(), "Missing recipient email");
         }
         try {
-            SimpleMailMessage msg = new SimpleMailMessage();
-            msg.setFrom(fromAddress);
-            msg.setTo(recipientEmail);
-            msg.setSubject(subject);
-            msg.setText(bodyText);
-            sender.send(msg);
+            jakarta.mail.internet.MimeMessage mime = sender.createMimeMessage();
+            org.springframework.mail.javamail.MimeMessageHelper helper =
+                    new org.springframework.mail.javamail.MimeMessageHelper(mime, true, "UTF-8");
+            helper.setFrom(fromAddress);
+            helper.setTo(recipientEmail);
+            helper.setSubject(subject);
+            helper.setText(bodyText, WolfyEmailHtml.render(subject, bodyText));
+            sender.send(mime);
             // Only claims SMTP relay acceptance, never end-user inbox delivery
             return new EmailDispatchResult(true, EmailDispatchStatus.SMTP_ACCEPTED, providerName(), null);
-        } catch (MailException ex) {
+        } catch (MailException | jakarta.mail.MessagingException ex) {
             log.warn("Transactional SMTP submission failed for subject '{}': {}", subject, ex.getClass().getSimpleName());
             String err = ex.getMessage() != null ? ex.getMessage() : ex.getClass().getSimpleName();
             if (err.length() > 450) {
