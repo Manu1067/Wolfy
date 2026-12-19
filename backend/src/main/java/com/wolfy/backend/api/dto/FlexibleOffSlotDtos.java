@@ -186,10 +186,18 @@ public final class FlexibleOffSlotDtos {
                 BigDecimal liveWindowDemand,
                 long liveStudentsCount,
                 List<FlexibleOffSlotHistoryView> history) {
+
             BigDecimal threshold = r.getIllustrativeThresholdInr();
             BigDecimal individualEligible = r.getItemSubtotalInr();
+
+            // Eligibility is based only on this student's own food subtotal.
+            // The threshold must be exceeded, not merely met.
             boolean eligible = individualEligible.compareTo(threshold) > 0;
-            BigDecimal remaining = eligible ? BigDecimal.ZERO : threshold.subtract(individualEligible).max(BigDecimal.ZERO);
+
+            BigDecimal remaining = eligible
+                    ? BigDecimal.ZERO
+                    : threshold.subtract(individualEligible).max(BigDecimal.ZERO);
+
             return new FlexibleOffSlotRequestView(
                     r.getId(),
                     r.getRequestNumber(),
@@ -221,7 +229,7 @@ public final class FlexibleOffSlotDtos {
                     r.getAdditionalOffSlotFeeInr(),
                     r.getTotalEstimatedPayableInr(),
                     threshold,
-                    individualEligible,
+                    liveWindowDemand,
                     remaining,
                     eligible,
                     liveStudentsCount,

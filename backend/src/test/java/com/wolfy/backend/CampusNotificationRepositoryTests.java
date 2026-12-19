@@ -74,8 +74,8 @@ class CampusNotificationRepositoryTests {
         CampusNotification otherUser = notifications.findById(bUnread.getId()).orElseThrow();
         assertThat(otherUser.isRead()).isFalse();
         assertThat(otherUser.getReadAt()).isNull();
-        assertThat(notifications.countByRecipientUserIdAndReadFalse(a.getId())).isZero();
-        assertThat(notifications.countByRecipientUserIdAndReadFalse(b.getId())).isEqualTo(1);
+        assertThat(notifications.countUnreadForRecipient(a.getId())).isZero();
+        assertThat(notifications.countUnreadForRecipient(b.getId())).isEqualTo(1);
     }
 
     @Test

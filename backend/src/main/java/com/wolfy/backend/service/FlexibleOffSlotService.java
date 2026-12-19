@@ -200,6 +200,16 @@ public class FlexibleOffSlotService {
         long studentsCount = requestRepository.countDistinctStudentsByCollegeWindowExcludingStatuses(
                 college.getId(), windowKey, EXCLUDED_DEMAND_STATUSES);
 
+        // These values are planning analytics only. They must never be used to determine
+        // an individual student's eligibility, which is checked exclusively above.
+        BigDecimal currentCombinedDemand = requestRepository
+                .sumItemSubtotalByCollegeWindowExcludingStatuses(
+                        college.getId(), windowKey, EXCLUDED_DEMAND_STATUSES)
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal projectedCombinedDemand = currentCombinedDemand
+                .add(eligibleOrderValue)
+                .setScale(2, RoundingMode.HALF_UP);
+
         String disclaimer = individualEligible
                 ? "Your individual food order (₹" + eligibleOrderValue
                         + ") is strictly above ₹" + threshold.stripTrailingZeros().toPlainString()
@@ -232,8 +242,8 @@ public class FlexibleOffSlotService {
                 fees.baseDeliveryFee(),
                 fees.additionalOffSlotFee(),
                 totalEstimatedPayable,
-                eligibleOrderValue,
-                eligibleOrderValue,
+                currentCombinedDemand,
+                projectedCombinedDemand,
                 threshold,
                 remaining,
                 individualEligible,
