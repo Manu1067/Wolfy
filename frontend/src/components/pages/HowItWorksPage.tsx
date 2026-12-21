@@ -2,124 +2,315 @@ import {
   ArrowRight,
   BadgeCheck,
   Building2,
+  ChefHat,
   Clock,
   MapPin,
   Percent,
   ShieldCheck,
+  Sparkles,
   Store,
   Truck,
   Users,
   UtensilsCrossed,
   Zap,
 } from 'lucide-react'
+import { FOOD_PHOTOS, LOCAL_FALLBACKS } from '../../data/foodImages'
 import { useWolfyStore } from '../../store/wolfyStore'
+import { FoodImage } from '../ui/FoodImage'
 import type { RouteView } from '../../types/app'
 
 export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) => void }) {
   const expressConfig = useWolfyStore((s) => s.expressConfig)
 
+  const journeySteps = [
+    {
+      num: '01',
+      title: 'Campus Food Ordering',
+      subtitle: 'College & kitchen curation',
+      text: 'Colleges register pickup points and students browse verified city partner kitchens curated for campus slots.',
+      icon: Building2,
+      image: FOOD_PHOTOS.dosa1,
+      fallback: LOCAL_FALLBACKS.dosa,
+    },
+    {
+      num: '02',
+      title: 'Scheduled Slot Orders',
+      subtitle: 'Predictable daily windows',
+      text: 'Verified students place individual orders before cutoff for Breakfast, Lunch, Evening Snacks, or Dinner.',
+      icon: UtensilsCrossed,
+      image: FOOD_PHOTOS.biryani1,
+      fallback: LOCAL_FALLBACKS.biryani,
+    },
+    {
+      num: '03',
+      title: 'Group Kitchen Prep',
+      subtitle: 'Fresh batched preparation',
+      text: 'Partner kitchens receive organized campus slot orders together so meals are freshly packed on schedule.',
+      icon: ChefHat,
+      image: FOOD_PHOTOS.pizza1,
+      fallback: LOCAL_FALLBACKS.pizza,
+    },
+    {
+      num: '04',
+      title: 'Campus Gate Delivery',
+      subtitle: 'Single consolidated drop',
+      text: 'Orders arrive together at the designated campus collection point, cutting 10–15 km last-mile delivery costs.',
+      icon: Truck,
+      image: FOOD_PHOTOS.wrap1,
+      fallback: LOCAL_FALLBACKS.wrap,
+    },
+    {
+      num: '05',
+      title: 'Student Benefits & Pickup',
+      subtitle: 'Privacy-safe collection',
+      text: 'Verified students unlock flat campus delivery fees (₹10–₹12) and collect sealed meals using a private pickup code.',
+      icon: BadgeCheck,
+      image: FOOD_PHOTOS.burger1,
+      fallback: LOCAL_FALLBACKS.burger,
+    },
+  ]
+
   return (
     <div className="wolfy-page">
-      <div className="wolfy-page-header">
-        <div className="min-w-0 flex-1">
-          <span className="wolfy-kicker">The WOLFY Collective Model</span>
-          <h1 className="wolfy-page-title mt-1.5">
-            How Scheduled Campus Delivery Unlocks Remote Colleges
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-            Many premier residential campuses like <strong className="text-[#17233D]">IIIT Tiruchirappalli</strong> sit 10–15 km outside city centres. WOLFY groups orders together into predictable daily campus batches so deliveries stay affordable and reliable.
+      {/* Upgraded Hero Section */}
+      <section className="relative overflow-hidden rounded-[24px] bg-[#17233D] p-7 text-white shadow-[0_12px_36px_rgba(23,35,61,0.16)] sm:p-10">
+        <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#FC8019]/20 blur-3xl" />
+        <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-7">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FC8019]/20 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FFB477]">
+              <Sparkles className="h-3.5 w-3.5" /> The WOLFY Collective Model
+            </span>
+            <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+              Scheduled Campus Delivery Built for{' '}
+              <span className="text-[#FC8019]">Remote Residential Colleges</span>
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              Many residential campuses sit 10–15 km outside city food hubs. WOLFY aligns student demand into scheduled campus delivery windows so restaurants prepare in organized batches and verified students enjoy low delivery fees without exposing personal order details.
+            </p>
+
+            <div className="grid grid-cols-3 gap-3 pt-1 sm:max-w-lg">
+              {[
+                { label: 'Daily Slots', value: '4 Windows' },
+                { label: 'Verified Fee', value: '₹10 – ₹12' },
+                { label: 'Drop Model', value: 'Campus Gate' },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 backdrop-blur-xs"
+                >
+                  <p className="font-display text-base font-extrabold text-white sm:text-lg">
+                    {stat.value}
+                  </p>
+                  <p className="text-[11px] text-slate-300">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate('campus-delivery')}
+                className="wolfy-btn-primary"
+              >
+                View Live Campus Batch <ArrowRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('register-college')}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white transition hover:bg-white/20"
+              >
+                <Building2 className="h-4 w-4 text-[#FC8019]" /> Register College
+              </button>
+            </div>
+          </div>
+
+          {/* Right Curated Food Collage */}
+          <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+            <div className="space-y-3">
+              <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
+                <FoodImage
+                  src="/food/hero-biryani.jpg"
+                  fallback={LOCAL_FALLBACKS.biryani}
+                  alt="Campus batch biryani bowls"
+                  className="h-36 w-full object-cover transition duration-300 hover:scale-105"
+                />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
+                <FoodImage
+                  src="/food/dosa.jpg"
+                  fallback={LOCAL_FALLBACKS.dosa}
+                  alt="South Indian campus breakfast"
+                  className="h-28 w-full object-cover transition duration-300 hover:scale-105"
+                />
+              </div>
+            </div>
+            <div className="mt-4 space-y-3">
+              <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
+                <FoodImage
+                  src="/food/hero-pizza.jpg"
+                  fallback={LOCAL_FALLBACKS.pizza}
+                  alt="Fresh oven pizza for evening campus slot"
+                  className="h-28 w-full object-cover transition duration-300 hover:scale-105"
+                />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
+                <FoodImage
+                  src="/food/hero-wrap.jpg"
+                  fallback={LOCAL_FALLBACKS.wrap}
+                  alt="Grilled wraps packed for campus pickup"
+                  className="h-36 w-full object-cover transition duration-300 hover:scale-105"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5 Visual Journey Steps (Privacy-Conscious Aggregate Flow) */}
+      <section className="space-y-5">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <span className="wolfy-kicker">End-to-End Campus Flow</span>
+            <h2 className="font-display mt-1 text-2xl font-extrabold text-[#17233D]">
+              From Kitchen Prep to Campus Gate in 5 Clear Stages
+            </h2>
+          </div>
+          <p className="text-xs text-slate-500">
+            Batch progress uses aggregate student counts only — personal order details stay private.
           </p>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={() => onNavigate('campus-delivery')}
-            className="wolfy-btn-primary"
-          >
-            View Live Campus Batch <ArrowRight className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('register-college')}
-            className="wolfy-btn-secondary"
-          >
-            <Building2 className="h-4 w-4 text-[#FC8019]" /> Register College
-          </button>
-        </div>
-      </div>
 
-      {/* 5 Steps */}
-      <div className="space-y-4">
-        <h2 className="font-display text-2xl font-extrabold text-[#17233D]">5 Simple Steps</h2>
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-5">
-          {[
-            { num: '1', title: 'College Registers', text: 'Admin submits college details, student count, and drop point.', icon: Building2 },
-            { num: '2', title: 'Student Verifies', text: 'Verify via college email domain or admin roll-number review.', icon: BadgeCheck },
-            { num: '3', title: 'Order Together', text: 'Pick from 18 partner kitchens and choose a delivery slot.', icon: UtensilsCrossed },
-            { num: '4', title: 'Batch Confirms', text: 'Once unique student threshold hits (e.g. 20), batch locks in.', icon: Users },
-            { num: '5', title: 'Campus Pickup', text: 'Collect your sealed meal at the campus gate with your PIN.', icon: MapPin },
-          ].map(({ num, title, text, icon: Icon }) => (
-            <div key={num} className="rounded-2xl border border-[#ECE6DE] bg-white p-5 shadow-xs">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#FC8019]">
-                <Icon className="h-5 w-5" />
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
+          {journeySteps.map(({ num, title, subtitle, text, icon: Icon, image, fallback }) => (
+            <article
+              key={num}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[#ECE6DE] bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#FC8019]/40 hover:shadow-md"
+            >
+              <div className="relative h-32 w-full overflow-hidden bg-[#FFF3E8]">
+                <FoodImage
+                  src={image}
+                  fallback={fallback}
+                  alt={title}
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                />
+                <span className="absolute top-2.5 left-2.5 rounded-full bg-[#17233D]/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white">
+                  STEP {num}
+                </span>
               </div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#FC8019]">Step {num}</p>
-              <h3 className="mt-1 text-sm font-bold text-[#17233D]">{title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{text}</p>
-            </div>
+              <div className="flex flex-1 flex-col p-4">
+                <div className="mb-2.5 flex items-center gap-2">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FFF1E6] text-[#FC8019]">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-bold text-[#17233D]">{title}</h3>
+                    <p className="truncate text-[11px] font-medium text-[#FC8019]">{subtitle}</p>
+                  </div>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-600">{text}</p>
+              </div>
+            </article>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Scheduled vs Express Comparison */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="rounded-3xl border-2 border-[#FC8019] bg-white p-7 shadow-sm">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF1E6] px-3 py-1 text-xs font-bold text-[#E06B0A]">
-              <Clock className="h-3.5 w-3.5" /> Recommended
+              <Clock className="h-3.5 w-3.5" /> Recommended Daily Slots
             </span>
-            <span className="text-xs font-bold text-emerald-700">₹10–₹12 verified fee</span>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+              ₹10–₹12 verified fee
+            </span>
           </div>
-          <h3 className="font-display text-xl font-extrabold text-[#17233D]">Option A: Scheduled Campus Delivery</h3>
+          <h3 className="font-display text-xl font-extrabold text-[#17233D]">
+            Option A: Scheduled Campus Delivery
+          </h3>
+          <p className="mt-1.5 text-xs text-slate-500">
+            Ideal for everyday meals with transparent slot timing and aggregate batch tracking.
+          </p>
           <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
-            <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> Predefined daily slots: Breakfast, Lunch, Snacks & Dinner</li>
-            <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> Unique students counted transparently toward batch threshold</li>
-            <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> Live countdown until order cutoff with instant notifications</li>
-            <li className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> Configurable reschedule or refund if threshold isn&apos;t reached</li>
+            <li className="flex items-start gap-2">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> Predefined daily slots: Breakfast, Lunch, Evening Snacks &amp; Dinner
+            </li>
+            <li className="flex items-start gap-2">
+              <Users className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> Only aggregate campus participation counts are displayed publicly
+            </li>
+            <li className="flex items-start gap-2">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> Live countdown until order cutoff with instant status alerts
+            </li>
+            <li className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> Configurable reschedule or refund protection if batch conditions aren&apos;t met
+            </li>
           </ul>
         </div>
 
         <div className="rounded-3xl border border-[#ECE6DE] bg-white p-7 shadow-sm">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#17233D]/10 px-3 py-1 text-xs font-bold text-[#17233D]">
               <Zap className="h-3.5 w-3.5 text-[#FC8019]" /> Outside Slot Hours
             </span>
-            <span className="text-xs font-bold text-slate-600">+₹{expressConfig.additionalFee} express fee</span>
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+              +₹{expressConfig.additionalFee} express fee
+            </span>
           </div>
-          <h3 className="font-display text-xl font-extrabold text-[#17233D]">Option B: Express / On-Demand Delivery</h3>
+          <h3 className="font-display text-xl font-extrabold text-[#17233D]">
+            Option B: Express / On-Demand Delivery
+          </h3>
+          <p className="mt-1.5 text-xs text-slate-500">
+            Optional off-slot coordination when orders fall outside regular campus windows.
+          </p>
           <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
-            <li className="flex items-start gap-2"><Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#FC8019]" /> Minimum collective order value: <strong>₹{expressConfig.minCollectiveOrderValue.toLocaleString('en-IN')}</strong></li>
-            <li className="flex items-start gap-2"><Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#FC8019]" /> Multiple students can combine contributions into one Express pool</li>
-            <li className="flex items-start gap-2"><Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#FC8019]" /> ETA {expressConfig.estimatedTimeRange} subject to partner availability</li>
-            <li className="flex items-start gap-2"><Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#FC8019]" /> Additional ₹{expressConfig.additionalFee} fee clearly shown before checkout</li>
+            <li className="flex items-start gap-2">
+              <Zap className="mt-0.5 h-4 w-4 shrink-0 text-[#FC8019]" /> Minimum collective pool condition:{' '}
+              <strong>₹{expressConfig.minCollectiveOrderValue.toLocaleString('en-IN')}</strong>
+            </li>
+            <li className="flex items-start gap-2">
+              <Users className="mt-0.5 h-4 w-4 shrink-0 text-[#FC8019]" /> Aggregate demand tracking keeps student identities confidential
+            </li>
+            <li className="flex items-start gap-2">
+              <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#FC8019]" /> ETA {expressConfig.estimatedTimeRange} subject to partner availability
+            </li>
+            <li className="flex items-start gap-2">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#FC8019]" /> Additional ₹{expressConfig.additionalFee} fee clearly disclosed before checkout
+            </li>
           </ul>
         </div>
-      </div>
+      </section>
 
       {/* Win-Win-Win */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      <section className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {[
-          { icon: Percent, title: 'For Students', desc: 'Exclusive discounts, low flat delivery fees, and access to favourite city restaurants right on campus.' },
-          { icon: Store, title: 'For Restaurants', desc: 'Predictable bulk prep orders from one campus location — higher volume, zero last-mile chaos.' },
-          { icon: Truck, title: 'For Swiggy Ecosystem', desc: 'Opens high-retention residential college markets previously unreachable with unit-economic consolidated delivery.' },
+          {
+            icon: Percent,
+            title: 'For Verified Students',
+            desc: 'Exclusive student discounts, flat low delivery fees, and reliable meal arrival at designated campus gates.',
+          },
+          {
+            icon: Store,
+            title: 'For Partner Restaurants',
+            desc: 'Predictable batched kitchen preparation with one drop point — higher volume and zero scattered last-mile friction.',
+          },
+          {
+            icon: Truck,
+            title: 'For Campus Logistics',
+            desc: 'Makes city dining practical for remote residential colleges through structured delivery schedules and verified campus zones.',
+          },
         ].map(({ icon: Icon, title, desc }) => (
-          <div key={title} className="rounded-2xl border border-[#ECE6DE] bg-[#FFFDF9] p-6">
-            <Icon className="h-6 w-6 text-[#FC8019]" />
-            <h4 className="mt-3 text-base font-bold text-[#17233D]">{title}</h4>
-            <p className="mt-1.5 text-sm text-slate-600">{desc}</p>
+          <div
+            key={title}
+            className="rounded-2xl border border-[#ECE6DE] bg-white p-6 shadow-xs transition hover:border-[#FC8019]/35"
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF3E8] text-[#FC8019]">
+              <Icon className="h-5 w-5" />
+            </div>
+            <h4 className="mt-3.5 text-base font-bold text-[#17233D]">{title}</h4>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{desc}</p>
           </div>
         ))}
-      </div>
+      </section>
     </div>
   )
 }

@@ -15,6 +15,7 @@ import { OrdersPage } from './components/pages/OrdersPage'
 import { AuthPage } from './components/pages/AuthPage'
 import { CollegeRegistrationPage } from './components/pages/CollegeRegistrationPage'
 import { StudentDashboardPage } from './components/pages/StudentDashboardPage'
+import { CollegeAdminDashboardPage } from './components/pages/CollegeAdminDashboardPage'
 import { AdminDashboardPage } from './components/pages/AdminDashboardPage'
 import { PartnerDashboardPage } from './components/pages/PartnerDashboardPage'
 import { useAuthStore } from './store/authStore'
@@ -40,6 +41,7 @@ const ROUTE_PATHS: Record<RouteView, string> = {
   'forgot-password': '/forgot-password',
   'reset-password': '/reset-password',
   dashboard: '/dashboard',
+  'college-admin': '/college-admin',
   admin: '/admin',
   partner: '/partner',
 }
@@ -185,7 +187,8 @@ function App() {
             onOpenFoxy={() => setFoxyOpen(true)}
           />
         )}
-        {view === 'admin' && <AdminDashboardPage />}
+        {view === 'college-admin' && <CollegeAdminDashboardPage onNavigate={navigate} />}
+        {view === 'admin' && <AdminDashboardPage onNavigate={navigate} />}
         {view === 'partner' && <PartnerDashboardPage />}
       </main>
 

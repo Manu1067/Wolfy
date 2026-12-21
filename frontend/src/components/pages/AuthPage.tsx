@@ -62,6 +62,7 @@ export function AuthPage({
     const demoRes = demoLogin(email)
     if (demoRes.ok && demoRes.user) {
       if (demoRes.user.role === 'ADMIN') onNavigate('admin')
+      else if (demoRes.user.role === 'COLLEGE_ADMIN') onNavigate('college-admin')
       else if (demoRes.user.role === 'RESTAURANT_PARTNER') onNavigate('partner')
       else onNavigate('dashboard')
       return
@@ -71,7 +72,9 @@ export function AuthPage({
       const response = await loginUser({ email: email.trim(), password })
       setAuthSession(response)
       showToast('Signed in via live WOLFY backend!')
-      onNavigate('dashboard')
+      if (response.user.role === 'COLLEGE_ADMIN') onNavigate('college-admin')
+      else if (response.user.role === 'PLATFORM_ADMIN') onNavigate('admin')
+      else onNavigate('dashboard')
     } catch {
       setError('Account not found. Try a demo credential below or start the Spring Boot backend for live DB accounts.')
     }
@@ -157,6 +160,17 @@ export function AuthPage({
                 <div>
                   <p className="font-bold">Verified Student (IIIT Trichy)</p>
                   <p className="text-slate-300">student@iiitt.ac.in</p>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => quickLogin('collegeadmin@iiitt.ac.in', 'college-admin')}
+                className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left text-xs transition hover:bg-[#FC8019]"
+              >
+                <Building2 className="h-5 w-5 shrink-0" />
+                <div>
+                  <p className="font-bold">College Admin (IIIT Trichy)</p>
+                  <p className="text-slate-300">collegeadmin@iiitt.ac.in</p>
                 </div>
               </button>
               <button

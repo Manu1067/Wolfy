@@ -3,10 +3,15 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Coffee,
+  Cookie,
   Info,
   MapPin,
+  Moon,
   RefreshCw,
   ShieldCheck,
+  Sun,
+  Sunrise,
   TrendingUp,
   UserPlus,
   Users,
@@ -219,19 +224,43 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{heroBatch.autoRefundPolicy}</p>
               </div>
               <div className="rounded-2xl border border-[#ECE6DE] bg-white p-4 lg:col-span-7">
-                <p className="mb-2 text-xs font-bold text-[#17233D]">
-                  Recent Participants ({heroBatch.participants.length} unique)
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {heroBatch.participants.slice(-12).map((p) => (
-                    <span
-                      key={p.studentId}
-                      className="rounded-full border border-[#ECE6DE] bg-[#FFF9F3] px-2.5 py-1 text-[11px] font-semibold text-[#17233D]"
-                    >
-                      {p.studentName} · ₹{p.orderValue}
-                    </span>
-                  ))}
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-[#17233D]">
+                    Privacy-Protected Batch Participation Summary
+                  </p>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                    Aggregates Only
+                  </span>
                 </div>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div className="rounded-xl border border-[#ECE6DE] bg-[#FFF9F3] p-3">
+                    <p className="text-[11px] font-medium text-slate-500">Unique Students</p>
+                    <p className="font-display mt-0.5 text-lg font-extrabold text-[#17233D]">
+                      {heroBatch.participants.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#ECE6DE] bg-[#FFF9F3] p-3">
+                    <p className="text-[11px] font-medium text-slate-500">Confirmed Orders</p>
+                    <p className="font-display mt-0.5 text-lg font-extrabold text-[#17233D]">
+                      {heroBatch.participants.length}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#ECE6DE] bg-[#FFF9F3] p-3">
+                    <p className="text-[11px] font-medium text-slate-500">Aggregate Pool</p>
+                    <p className="font-display mt-0.5 text-lg font-extrabold text-[#17233D]">
+                      ₹{heroBatch.totalOrderValue.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#ECE6DE] bg-[#FFF9F3] p-3">
+                    <p className="text-[11px] font-medium text-slate-500">Remaining Needed</p>
+                    <p className="font-display mt-0.5 text-lg font-extrabold text-[#FC8019]">
+                      {needed === 0 ? '0 (Unlocked)' : `${needed} more`}
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-[11px] text-slate-500">
+                  Student names, individual order values, and personal details are never exposed publicly.
+                </p>
               </div>
             </div>
           </div>
@@ -256,46 +285,97 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
 
       {/* All Active Slots for Selected College */}
       <div>
-        <h2 className="font-display mb-4 text-xl font-extrabold text-[#17233D]">
-          Scheduled Daily Delivery Slots
-        </h2>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl font-extrabold text-[#17233D]">
+              Scheduled Daily Delivery Slots
+            </h2>
+            <p className="text-xs text-slate-500">
+              Choose a recurring campus slot to browse restaurants and join today&apos;s delivery window.
+            </p>
+          </div>
+        </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {deliverySlots.map((slot) => {
             const batch = collegeBatches.find((b) => b.slotId === slot.id)
             const slotJoined = batch?.participants.length ?? 0
             const slotPct = Math.min(100, Math.round((slotJoined / Math.max(1, slot.minParticipants)) * 100))
+            const slotMeta =
+              slot.name === 'Breakfast'
+                ? { Icon: Sunrise, badgeBg: 'bg-amber-50 text-amber-600' }
+                : slot.name === 'Lunch'
+                  ? { Icon: Sun, badgeBg: 'bg-[#FFF3E8] text-[#FC8019]' }
+                  : slot.name === 'Evening Snacks'
+                    ? { Icon: Cookie, badgeBg: 'bg-orange-50 text-orange-600' }
+                    : slot.name === 'Dinner'
+                      ? { Icon: Moon, badgeBg: 'bg-indigo-50 text-indigo-600' }
+                      : { Icon: Coffee, badgeBg: 'bg-slate-100 text-[#17233D]' }
+            const SlotIcon = slotMeta.Icon
+
             return (
               <div
                 key={slot.id}
-                className="flex flex-col rounded-2xl border border-[#ECE6DE] bg-white p-5 shadow-xs"
+                className="flex flex-col justify-between rounded-2xl border border-[#ECE6DE] bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#FC8019]/40 hover:shadow-md"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-display text-base font-bold text-[#17233D]">{slot.name}</h3>
-                    <p className="text-xs font-semibold text-[#FC8019]">{slot.windowLabel}</p>
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <div
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${slotMeta.badgeBg}`}
+                      >
+                        <SlotIcon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-display truncate text-base font-bold text-[#17233D]">
+                          {slot.name}
+                        </h3>
+                        <p className="text-xs font-semibold text-[#FC8019]">{slot.windowLabel}</p>
+                      </div>
+                    </div>
                   </div>
-                  {batch && <BatchStatusBadge status={batch.status} />}
-                </div>
-                <div className="mt-3 space-y-1 text-xs text-slate-600">
-                  <p className="flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-slate-400" /> Cutoff: <strong>{slot.cutoffLabel}</strong></p>
-                  <p>Verified Fee: <strong className="text-emerald-700">₹{slot.verifiedDeliveryFee}</strong> (std ₹{slot.deliveryFee})</p>
-                </div>
-                <div className="mt-4">
-                  <div className="mb-1 flex justify-between text-[11px] font-bold text-[#17233D]">
-                    <span>{slotJoined}/{slot.minParticipants} students</span>
-                    <span>{slotPct}%</span>
+
+                  {batch && (
+                    <div className="mt-3">
+                      <BatchStatusBadge status={batch.status} />
+                    </div>
+                  )}
+
+                  <div className="mt-3.5 space-y-1.5 rounded-xl bg-[#FFF9F3] p-3 text-xs text-slate-600">
+                    <p className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 text-slate-500">
+                        <Clock className="h-3.5 w-3.5 text-slate-400" /> Order Cutoff
+                      </span>
+                      <strong className="text-[#17233D]">{slot.cutoffLabel}</strong>
+                    </p>
+                    <p className="flex items-center justify-between gap-2">
+                      <span className="text-slate-500">Verified Fee</span>
+                      <span>
+                        <strong className="text-emerald-700">₹{slot.verifiedDeliveryFee}</strong>{' '}
+                        <span className="text-[11px] text-slate-400 line-through">₹{slot.deliveryFee}</span>
+                      </span>
+                    </p>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className={`h-full rounded-full ${slotJoined >= slot.minParticipants ? 'bg-emerald-500' : 'bg-[#FC8019]'}`}
-                      style={{ width: `${slotPct}%` }}
-                    />
+
+                  <div className="mt-4">
+                    <div className="mb-1.5 flex justify-between text-[11px] font-bold text-[#17233D]">
+                      <span>{slotJoined}/{slot.minParticipants} students</span>
+                      <span className="text-[#FC8019]">{slotPct}%</span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          slotJoined >= slot.minParticipants ? 'bg-emerald-500' : 'bg-[#FC8019]'
+                        }`}
+                        style={{ width: `${slotPct}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
+
                 <button
                   type="button"
                   onClick={() => onNavigate('restaurants')}
-                  className="wolfy-btn-soft mt-auto w-full"
+                  className="wolfy-btn-soft mt-5 w-full"
                 >
                   Order for {slot.name}
                 </button>
@@ -375,12 +455,31 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
               />
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-2">
-              {expressPool?.contributions.map((c) => (
-                <span key={c.id} className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#17233D] shadow-2xs">
-                  {c.studentName}: ₹{c.amount}
-                </span>
-              ))}
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              <div className="rounded-xl border border-[#ECE6DE] bg-white px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Participating Students
+                </p>
+                <p className="font-display text-sm font-extrabold text-[#17233D]">
+                  {new Set(expressPool?.contributions.map((c) => c.studentId) ?? []).size}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#ECE6DE] bg-white px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Confirmed Pledges
+                </p>
+                <p className="font-display text-sm font-extrabold text-[#17233D]">
+                  {expressPool?.contributions.length ?? 0}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#ECE6DE] bg-white px-3 py-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                  Remaining Target
+                </p>
+                <p className="font-display text-sm font-extrabold text-[#FC8019]">
+                  ₹{Math.max(0, expressConfig.minCollectiveOrderValue - (expressPool?.currentAmount ?? 0)).toLocaleString('en-IN')}
+                </p>
+              </div>
             </div>
           </div>
 

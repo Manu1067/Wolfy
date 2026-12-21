@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import {
-  BadgeCheck,
   BarChart3,
   Building2,
   CheckCircle2,
   IndianRupee,
+  Lock,
   Package,
   Plus,
   RefreshCw,
   Shield,
+  ShieldAlert,
   Sliders,
   Store,
   Trash2,
@@ -17,27 +18,36 @@ import {
   Users,
   XCircle,
 } from 'lucide-react'
+import { useAuthStore } from '../../store/authStore'
 import { useWolfyStore } from '../../store/wolfyStore'
 import { FOOD_PHOTOS, LOCAL_FALLBACKS } from '../../data/foodImages'
+import { RoleDashboards } from '../RoleDashboards'
 import { BarChartCard, SparklineAreaCard } from '../ui/Charts'
 import { ApprovalBadge, BatchStatusBadge, OrderStatusBadge } from '../ui/StatusBadge'
-import type { BatchStatus } from '../../types/app'
+import type { BatchStatus, RouteView } from '../../types/app'
 
-type AdminTab = 'overview' | 'colleges' | 'students' | 'restaurants' | 'orders' | 'batches' | 'settings'
+type AdminTab = 'overview' | 'colleges' | 'restaurants' | 'orders' | 'batches' | 'settings' | 'backend'
 
-export function AdminDashboardPage() {
+export function AdminDashboardPage({
+  onNavigate,
+}: {
+  onNavigate?: (view: RouteView) => void
+}) {
+  const demoUser = useWolfyStore((s) => s.currentDemoUser)
+  const backendUser = useAuthStore((s) => s.user)
+  const isAuthorizedPlatformAdmin =
+    demoUser?.role === 'ADMIN' || backendUser?.role === 'PLATFORM_ADMIN'
+
   const colleges = useWolfyStore((s) => s.colleges)
   const restaurants = useWolfyStore((s) => s.restaurants)
   const menuItems = useWolfyStore((s) => s.menuItems)
   const orders = useWolfyStore((s) => s.orders)
   const batches = useWolfyStore((s) => s.batches)
-  const verificationRequests = useWolfyStore((s) => s.verificationRequests)
   const deliverySlots = useWolfyStore((s) => s.deliverySlots)
   const expressConfig = useWolfyStore((s) => s.expressConfig)
 
   const updateCollegeApproval = useWolfyStore((s) => s.updateCollegeApproval)
   const updateCollegeConfig = useWolfyStore((s) => s.updateCollegeConfig)
-  const decideStudentVerification = useWolfyStore((s) => s.decideStudentVerification)
   const addRestaurant = useWolfyStore((s) => s.addRestaurant)
   const updateRestaurant = useWolfyStore((s) => s.updateRestaurant)
   const deleteRestaurant = useWolfyStore((s) => s.deleteRestaurant)
@@ -120,6 +130,51 @@ export function AdminDashboardPage() {
   const filteredOrders =
     orderCollegeFilter === 'ALL' ? orders : orders.filter((o) => o.collegeId === orderCollegeFilter)
 
+  if (!isAuthorizedPlatformAdmin) {
+    return (
+      <div className="wolfy-page">
+        <div className="mx-auto max-w-xl rounded-[20px] border border-[#EAE2D8] bg-white p-8 text-center shadow-[0_8px_28px_rgba(23,35,61,0.06)]">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF3E8] text-[#FC8019]">
+            <Lock className="h-7 w-7" />
+          </div>
+          <span className="wolfy-kicker mx-auto">
+            <ShieldAlert className="h-3.5 w-3.5" /> WOLFY Platform Admin Only
+          </span>
+          <h1 className="wolfy-page-title mt-3">Platform Operations Console Restricted</h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            Platform-wide restaurant onboarding, batch controls, and college approvals require a WOLFY Platform Admin account. College Admins should use their dedicated College Admin Portal.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {demoUser?.role === 'COLLEGE_ADMIN' || backendUser?.role === 'COLLEGE_ADMIN' ? (
+              <button
+                type="button"
+                onClick={() => onNavigate?.('college-admin')}
+                className="wolfy-btn-primary"
+              >
+                Open College Admin Portal
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onNavigate?.('login')}
+                className="wolfy-btn-primary"
+              >
+                Sign In as Platform Admin
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onNavigate?.('home')}
+              className="wolfy-btn-secondary"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="wolfy-page">
       {/* Header */}
@@ -132,7 +187,7 @@ export function AdminDashboardPage() {
             WOLFY Platform Admin Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Manage colleges, verify students, control restaurants, configure thresholds, and simulate batch progress.
+            Manage partner colleges, restaurants, delivery slots, and batch logistics. Individual student verification is handled separately by each campus in the College Admin Portal.
           </p>
         </div>
         <button
@@ -149,11 +204,13 @@ export function AdminDashboardPage() {
         {[
           { id: 'overview' as AdminTab, label: 'Overview & Analytics', icon: BarChart3 },
           { id: 'colleges' as AdminTab, label: `Colleges (${colleges.length})`, icon: Building2 },
-          { id: 'students' as AdminTab, label: `Verifications (${verificationRequests.filter((r) => r.status === 'PENDING').length})`, icon: BadgeCheck },
           { id: 'batches' as AdminTab, label: `Batches (${batches.length})`, icon: Truck },
           { id: 'restaurants' as AdminTab, label: `Restaurants (${restaurants.length})`, icon: Store },
           { id: 'orders' as AdminTab, label: `Orders (${orders.length})`, icon: Package },
           { id: 'settings' as AdminTab, label: 'Slots & Express Rules', icon: Sliders },
+          ...(backendUser?.role === 'PLATFORM_ADMIN'
+            ? [{ id: 'backend' as AdminTab, label: 'Live Platform Console', icon: Shield }]
+            : []),
         ].map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -273,57 +330,6 @@ export function AdminDashboardPage() {
               </div>
             </div>
           ))}
-        </div>
-      )}
-
-      {/* STUDENT VERIFICATIONS */}
-      {tab === 'students' && (
-        <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5 shadow-xs">
-          <h2 className="font-display mb-4 text-lg font-bold text-[#17233D]">Student Verification Queue</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-400">
-                <tr>
-                  <th className="py-2.5 pr-4">Student</th>
-                  <th className="py-2.5 pr-4">College</th>
-                  <th className="py-2.5 pr-4">ID / Dept</th>
-                  <th className="py-2.5 pr-4">Status</th>
-                  <th className="py-2.5">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {verificationRequests.map((req) => {
-                  const col = colleges.find((c) => c.id === req.collegeId)
-                  return (
-                    <tr key={req.id}>
-                      <td className="py-3 pr-4">
-                        <p className="font-bold text-[#17233D]">{req.studentName}</p>
-                        <p className="text-slate-500">{req.email}</p>
-                      </td>
-                      <td className="py-3 pr-4 font-medium">{col?.name ?? '—'}</td>
-                      <td className="py-3 pr-4">
-                        <p className="font-mono font-bold">{req.studentIdCode}</p>
-                        <p className="text-slate-500">{req.department} · {req.yearOfStudy}</p>
-                      </td>
-                      <td className="py-3 pr-4">
-                        <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${req.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-700' : req.status === 'REJECTED' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'}`}>
-                          {req.status}
-                        </span>
-                      </td>
-                      <td className="py-3">
-                        {req.status === 'PENDING' && (
-                          <div className="flex gap-2">
-                            <button type="button" onClick={() => decideStudentVerification(req.id, 'APPROVED')} className="rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white">Approve</button>
-                            <button type="button" onClick={() => decideStudentVerification(req.id, 'REJECTED')} className="rounded-lg border border-red-200 px-3 py-1.5 font-bold text-red-600">Reject</button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
         </div>
       )}
 
@@ -532,6 +538,12 @@ export function AdminDashboardPage() {
               Enable Express / On-Demand Delivery Option
             </label>
           </div>
+        </div>
+      )}
+
+      {tab === 'backend' && backendUser?.role === 'PLATFORM_ADMIN' && (
+        <div className="rounded-2xl border border-[#ECE6DE] bg-white p-4">
+          <RoleDashboards onNavigate={() => onNavigate?.('home')} />
         </div>
       )}
     </div>

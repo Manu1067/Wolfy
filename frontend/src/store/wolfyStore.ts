@@ -922,23 +922,37 @@ export const useWolfyStore = create<WolfyStoreState>()(
       },
 
       decideStudentVerification: (requestId, status) => {
+        const currentUser = get().currentDemoUser
         const req = get().verificationRequests.find((r) => r.id === requestId)
         if (!req) return
+        if (currentUser?.role === 'STUDENT' || currentUser?.role === 'RESTAURANT_PARTNER') {
+          get().showToast('Unauthorized: Only an authorized College Admin can verify students.')
+          return
+        }
+        if (currentUser?.role === 'COLLEGE_ADMIN' && currentUser.collegeId !== req.collegeId) {
+          get().showToast('Access denied: You can only manage students of your assigned college.')
+          return
+        }
+        const wasApproved = req.status === 'APPROVED'
+        const willBeApproved = status === 'APPROVED'
+        const delta = !wasApproved && willBeApproved ? 1 : wasApproved && !willBeApproved ? -1 : 0
         set((s) => ({
           verificationRequests: s.verificationRequests.map((r) =>
             r.id === requestId ? { ...r, status } : r,
           ),
           users: s.users.map((u) =>
-            u.id === req.userId ? { ...u, collegeVerified: status === 'APPROVED' } : u,
+            u.id === req.userId ? { ...u, collegeVerified: willBeApproved } : u,
           ),
           currentDemoUser:
             s.currentDemoUser?.id === req.userId
-              ? { ...s.currentDemoUser, collegeVerified: status === 'APPROVED' }
+              ? { ...s.currentDemoUser, collegeVerified: willBeApproved }
               : s.currentDemoUser,
           colleges:
-            status === 'APPROVED'
+            delta !== 0
               ? s.colleges.map((c) =>
-                  c.id === req.collegeId ? { ...c, verifiedStudents: c.verifiedStudents + 1 } : c,
+                  c.id === req.collegeId
+                    ? { ...c, verifiedStudents: Math.max(0, c.verifiedStudents + delta) }
+                    : c,
                 )
               : s.colleges,
         }))

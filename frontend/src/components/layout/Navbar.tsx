@@ -94,43 +94,44 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
         ref={headerRef}
         className="sticky top-0 z-40 border-b border-[#ECE6DE] bg-[#FFF9F3]/95 backdrop-blur-md"
       >
-        <div className="wolfy-container flex h-[68px] items-center justify-between gap-3">
+        <div className="wolfy-container flex h-[68px] items-center justify-between gap-2 xl:gap-4">
           {/* Left: Brand + Campus Selector */}
-          <div className="flex min-w-0 items-center gap-3">
+          <div className="flex min-w-0 shrink items-center gap-2 xl:gap-3">
             <button
               type="button"
               onClick={() => go('home')}
-              className="flex shrink-0 items-center gap-2.5 rounded-xl pr-1 text-left transition hover:opacity-90"
+              className="flex shrink-0 items-center gap-2 rounded-xl pr-0.5 text-left transition hover:opacity-90"
             >
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#0B0F1A] shadow-xs">
-                <img src="/brand/wolfy-logo.jpg" alt="WOLFY" className="h-10 w-10 object-cover" />
+              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-[#0B0F1A] shadow-xs xl:h-10 xl:w-10">
+                <img src="/brand/wolfy-logo.jpg" alt="WOLFY" className="h-full w-full object-cover" />
               </div>
               <div className="leading-tight">
-                <span className="font-display block text-[17px] font-extrabold tracking-tight text-[#17233D]">
+                <span className="font-display block text-[16px] font-extrabold tracking-tight text-[#17233D] xl:text-[17px]">
                   WOLF<span className="text-[#FC8019]">Y</span>
                 </span>
-                <span className="hidden text-[10px] font-semibold tracking-wide text-slate-500 sm:block">
+                <span className="hidden text-[10px] font-semibold tracking-wide text-slate-500 xl:block">
                   CAMPUS CONNECT
                 </span>
               </div>
             </button>
 
-            <div className="hidden h-7 w-px bg-[#E5DDD2] md:block" />
+            <div className="hidden h-7 w-px shrink-0 bg-[#E5DDD2] md:block" />
 
             {/* Campus Selector */}
-            <div className="relative hidden md:block">
+            <div className="relative hidden min-w-0 md:block">
               <button
                 type="button"
+                title={selectedCollege?.name ?? 'Select Campus'}
                 onClick={() => {
                   setCollegeOpen((v) => !v)
                   setNotifOpen(false)
                   setProfileOpen(false)
                 }}
-                className="flex h-10 items-center gap-2 rounded-[10px] border border-[#DDD3C6] bg-white px-3 text-left transition hover:border-[#FC8019]/60"
+                className="flex h-10 min-w-0 max-w-[190px] items-center gap-1.5 rounded-[10px] border border-[#DDD3C6] bg-white px-2.5 text-left transition hover:border-[#FC8019]/60 lg:max-w-[148px] xl:max-w-[205px] xl:gap-2 xl:px-3"
               >
                 <MapPin className="h-4 w-4 shrink-0 text-[#FC8019]" />
-                <div className="max-w-[175px] leading-tight">
-                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                <div className="min-w-0 flex-1 leading-tight">
+                  <span className="block truncate text-[9px] font-semibold uppercase tracking-wide text-slate-400 xl:text-[10px]">
                     Delivering to
                   </span>
                   <span className="block truncate text-xs font-bold text-[#17233D]">
@@ -196,7 +197,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
           </div>
 
           {/* Center: Desktop Nav Links */}
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary navigation">
+          <nav className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1" aria-label="Primary navigation">
             {navItems.map((item) => {
               const isActive =
                 activeView === item.view ||
@@ -207,7 +208,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   key={item.view}
                   type="button"
                   onClick={() => go(item.view)}
-                  className={`h-9 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold transition ${
+                  className={`h-9 whitespace-nowrap rounded-lg px-2 text-[12px] font-semibold transition xl:px-2.5 xl:text-[13px] ${
                     isActive
                       ? 'bg-[#FFF1E6] text-[#E06B0A]'
                       : 'text-[#17233D]/80 hover:bg-[#17233D]/5 hover:text-[#17233D]'
@@ -220,7 +221,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
           </nav>
 
           {/* Right: Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 xl:gap-2">
             {/* Notifications */}
             <div className="relative hidden sm:block">
               <button
@@ -335,13 +336,15 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                     </div>
                   </div>
                   <div className="space-y-0.5 py-1">
-                    <button
-                      type="button"
-                      onClick={() => go('dashboard')}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      <LayoutDashboard className="h-4 w-4 text-[#FC8019]" /> My Dashboard
-                    </button>
+                    {activeUser.role === 'STUDENT' && (
+                      <button
+                        type="button"
+                        onClick={() => go('dashboard')}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <LayoutDashboard className="h-4 w-4 text-[#FC8019]" /> My Dashboard
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => go('orders')}
@@ -349,20 +352,35 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                     >
                       <Package className="h-4 w-4 text-[#FC8019]" /> My Orders & Tracking
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => go('admin')}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      <Shield className="h-4 w-4 text-[#17233D]" /> Admin Console
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => go('partner')}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      <Store className="h-4 w-4 text-[#17233D]" /> Partner Portal
-                    </button>
+                    {activeUser.role === 'COLLEGE_ADMIN' && (
+                      <button
+                        type="button"
+                        onClick={() => go('college-admin')}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Building2 className="h-4 w-4 text-[#17233D]" /> College Admin Portal
+                      </button>
+                    )}
+                    {(activeUser.role === 'ADMIN' || activeUser.role === 'PLATFORM_ADMIN') && (
+                      <button
+                        type="button"
+                        onClick={() => go('admin')}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Shield className="h-4 w-4 text-[#17233D]" /> Platform Admin Console
+                      </button>
+                    )}
+                    {(activeUser.role === 'RESTAURANT_PARTNER' ||
+                      activeUser.role === 'ADMIN' ||
+                      activeUser.role === 'PLATFORM_ADMIN') && (
+                      <button
+                        type="button"
+                        onClick={() => go('partner')}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        <Store className="h-4 w-4 text-[#17233D]" /> Partner Portal
+                      </button>
+                    )}
                   </div>
                   <div className="border-t border-slate-100 pt-1">
                     <button
@@ -436,27 +454,44 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               >
                 Register College
               </button>
-              <button
-                type="button"
-                onClick={() => go('admin')}
-                className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
-              >
-                Admin Console
-              </button>
-              <button
-                type="button"
-                onClick={() => go('partner')}
-                className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
-              >
-                Partner Portal
-              </button>
-              <button
-                type="button"
-                onClick={() => go('dashboard')}
-                className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
-              >
-                Student Portal
-              </button>
+              {activeUser?.role === 'COLLEGE_ADMIN' && (
+                <button
+                  type="button"
+                  onClick={() => go('college-admin')}
+                  className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
+                >
+                  College Admin Portal
+                </button>
+              )}
+              {(activeUser?.role === 'ADMIN' || activeUser?.role === 'PLATFORM_ADMIN') && (
+                <button
+                  type="button"
+                  onClick={() => go('admin')}
+                  className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
+                >
+                  Platform Admin
+                </button>
+              )}
+              {(activeUser?.role === 'RESTAURANT_PARTNER' ||
+                activeUser?.role === 'ADMIN' ||
+                activeUser?.role === 'PLATFORM_ADMIN') && (
+                <button
+                  type="button"
+                  onClick={() => go('partner')}
+                  className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
+                >
+                  Partner Portal
+                </button>
+              )}
+              {(!activeUser || activeUser.role === 'STUDENT') && (
+                <button
+                  type="button"
+                  onClick={() => go('dashboard')}
+                  className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
+                >
+                  Student Portal
+                </button>
+              )}
             </div>
           </div>
         )}

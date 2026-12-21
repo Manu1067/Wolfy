@@ -17,6 +17,7 @@ export type RouteView =
   | 'forgot-password'
   | 'reset-password'
   | 'dashboard'
+  | 'college-admin'
   | 'admin'
   | 'partner'
 
