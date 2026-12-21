@@ -65,6 +65,12 @@
   --btn-height-sm: 34px;
   --input-height: 42px;
 
+  /* Motion Design System */
+  --ease-wolfy: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 380ms;
+
   /* Subtle Elevation */
   --shadow-card: 0 2px 10px rgba(23, 35, 61, 0.04);
   --shadow-card-hover: 0 10px 26px rgba(23, 35, 61, 0.09);
@@ -85,7 +91,8 @@
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  /* Use clip (not hidden) so html/body do not become scroll containers that break position: sticky and window.scrollY */
+  overflow-x: clip;
 }
 
 body {
@@ -94,7 +101,7 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--charcoal);
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.5;
 }
 
@@ -493,6 +500,192 @@ textarea:focus-visible {
 @keyframes pulseSoft {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.55; }
+}
+
+@keyframes wolfyFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(6px, -16px, 0) rotate(5deg);
+  }
+}
+
+@keyframes wolfyFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(5deg);
+  }
+  50% {
+    transform: translate3d(-8px, -12px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes wolfyFloatC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(5px, 14px, 0) rotate(6deg);
+  }
+}
+
+.wolfy-float-a {
+  animation-name: wolfyFloatA;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.wolfy-float-b {
+  animation-name: wolfyFloatB;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.wolfy-float-c {
+  animation-name: wolfyFloatC;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* ============================================
+   GLOBAL MOTION & MICRO-INTERACTION KEYFRAMES
+   ============================================ */
+@keyframes wolfyPopIn {
+  0% { transform: scale(0.75); opacity: 0.6; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes wolfyHeartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.28); }
+  65% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@keyframes wolfyShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+
+@keyframes wolfyDropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes wolfyPulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(252, 128, 25, 0.45); }
+  70% { box-shadow: 0 0 0 9px rgba(252, 128, 25, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(252, 128, 25, 0); }
+}
+
+@keyframes wolfyShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes wolfyFoxyIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes wolfyHeroFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes wolfyDotBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes wolfyConfetti {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx, 0px), var(--ty, -60px)) scale(0.5) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+.wolfy-pop {
+  animation: wolfyPopIn 280ms var(--ease-wolfy) both;
+}
+
+.wolfy-heart-pop {
+  animation: wolfyHeartPop 340ms var(--ease-wolfy);
+}
+
+.wolfy-shake {
+  animation: wolfyShake 340ms ease-in-out;
+}
+
+.wolfy-dropdown {
+  animation: wolfyDropdown 180ms var(--ease-wolfy) both;
+  transform-origin: top right;
+}
+
+.wolfy-dropdown-left {
+  animation: wolfyDropdown 180ms var(--ease-wolfy) both;
+  transform-origin: top left;
+}
+
+.wolfy-pulse-ring {
+  animation: wolfyPulseRing 1.9s ease-out infinite;
+}
+
+.wolfy-progress-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: wolfyShimmer 2.4s linear infinite;
+}
+
+@media (min-width: 768px) {
+  .wolfy-foxy-idle {
+    animation: wolfyFoxyIdle 3.8s ease-in-out infinite;
+  }
+  .wolfy-hero-float {
+    animation: wolfyHeroFloat 6.5s ease-in-out infinite;
+  }
+}
+
+.wolfy-thinking-dot {
+  animation: wolfyDotBounce 1.15s ease-in-out infinite;
+}
+
+.wolfy-confetti-dot {
+  animation: wolfyConfetti 1.05s var(--ease-wolfy) forwards;
+}
+
+.wolfy-badge-shine {
+  position: relative;
+  overflow: hidden;
+}
+.wolfy-badge-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.45) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: wolfyShimmer 4s ease-in-out infinite;
+  pointer-events: none;
 }
 
 .animate-fade-in-up {

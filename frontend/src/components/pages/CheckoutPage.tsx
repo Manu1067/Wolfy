@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useWolfyStore } from '../../store/wolfyStore'
 import { VegIndicator } from '../ui/StatusBadge'
+import { AnimatedCheckmark, AnimatedNumber, CelebrationBurst, WOLFY_EASE } from '../ui/MotionPrimitives'
 import type { DeliveryMode, PaymentMethod, RouteView } from '../../types/app'
 
 export function CheckoutPage({
@@ -55,6 +57,8 @@ export function CheckoutPage({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI')
   const [sandboxModalOpen, setSandboxModalOpen] = useState(false)
   const [processing, setProcessing] = useState(false)
+  const [paymentSuccess, setPaymentSuccess] = useState(false)
+  const [couponShake, setCouponShake] = useState(0)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   if (cart.length === 0) {
@@ -100,6 +104,7 @@ export function CheckoutPage({
     } else {
       setAppliedCouponCode('')
       setCouponFeedback({ ok: false, text: res.message })
+      setCouponShake((k) => k + 1)
     }
   }
 
@@ -131,7 +136,12 @@ export function CheckoutPage({
       setProcessing(false)
       setSandboxModalOpen(false)
       if (res.ok && res.order) {
-        onOrderCreated(res.order.id)
+        setPaymentSuccess(true)
+        const newOrderId = res.order.id
+        window.setTimeout(() => {
+          setPaymentSuccess(false)
+          onOrderCreated(newOrderId)
+        }, 1150)
       } else {
         setErrorMsg(res.error ?? 'Could not create order.')
       }
@@ -369,8 +379,9 @@ export function CheckoutPage({
               </div>
               {(couponFeedback || couponEval.message) && (
                 <p
+                  key={couponShake}
                   className={`mt-1.5 text-xs font-medium ${
-                    (couponFeedback?.ok ?? couponEval.valid) ? 'text-emerald-700' : 'text-red-600'
+                    (couponFeedback?.ok ?? couponEval.valid) ? 'text-emerald-700 wolfy-pop' : 'text-red-600 wolfy-shake'
                   }`}
                 >
                   {couponFeedback?.text ?? couponEval.message}
@@ -407,7 +418,7 @@ export function CheckoutPage({
               )}
               <div className="flex justify-between border-t border-[#ECE6DE] pt-3 text-lg font-extrabold text-[#17233D]">
                 <span>To Pay</span>
-                <span>₹{total}</span>
+                <AnimatedNumber value={total} prefix="₹" />
               </div>
             </div>
 
@@ -429,10 +440,36 @@ export function CheckoutPage({
         </div>
       </div>
 
+      {/* Payment Confirmation Celebration Overlay */}
+      {paymentSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17233D]/60 p-4 backdrop-blur-[2px]">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.28, ease: WOLFY_EASE }}
+            className="relative flex w-full max-w-sm flex-col items-center rounded-3xl bg-white p-8 text-center shadow-2xl"
+          >
+            <CelebrationBurst active={true} />
+            <AnimatedCheckmark size={64} stroke="#0F8A5F" />
+            <h3 className="font-display mt-4 text-xl font-extrabold text-[#17233D]">
+              Payment Confirmed!
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
+              Sandbox order placed — redirecting to live tracking...
+            </p>
+          </motion.div>
+        </div>
+      )}
+
       {/* Sandbox Razorpay Modal */}
       {sandboxModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#17233D]/60 p-4 backdrop-blur-[2px]">
-          <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: WOLFY_EASE }}
+            className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl"
+          >
             <div className="flex items-center justify-between bg-[#17233D] px-6 py-4 text-white">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-[#FC8019]">
@@ -479,7 +516,7 @@ export function CheckoutPage({
                 )}
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
     </div>

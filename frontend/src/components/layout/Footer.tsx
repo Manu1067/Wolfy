@@ -3,9 +3,15 @@ import type { RouteView } from '../../types/app'
 
 const CURRENT_YEAR = new Date().getFullYear()
 
-export function Footer({ onNavigate }: { onNavigate: (view: RouteView) => void }) {
+export function Footer({
+  onNavigate,
+  compact = false,
+}: {
+  onNavigate: (view: RouteView) => void
+  compact?: boolean
+}) {
   return (
-    <footer className="mt-16 border-t border-[#233252] bg-[#17233D] pb-24 text-slate-300 md:pb-10">
+    <footer className={`${compact ? 'mt-4' : 'mt-16'} border-t border-[#233252] bg-[#17233D] pb-24 text-slate-300 md:pb-10`}>
       <div className="wolfy-container py-12">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}

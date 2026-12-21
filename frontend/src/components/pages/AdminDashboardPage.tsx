@@ -23,6 +23,7 @@ import { RoleDashboards } from '../RoleDashboards'
 import { BarChartCard, SparklineAreaCard } from '../ui/Charts'
 import { PortalAccessDenied } from '../ui/PortalAccessDenied'
 import { ApprovalBadge, BatchStatusBadge, OrderStatusBadge } from '../ui/StatusBadge'
+import { AnimatedNumber } from '../ui/MotionPrimitives'
 import type { BatchStatus, RouteView } from '../../types/app'
 
 type AdminTab = 'overview' | 'colleges' | 'restaurants' | 'orders' | 'batches' | 'settings' | 'backend'
@@ -195,17 +196,19 @@ export function AdminDashboardPage({
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
-              { label: 'Total Colleges', value: `${approvedColleges} / ${colleges.length}`, sub: 'Approved active', icon: Building2 },
-              { label: 'Verified Students', value: totalVerified.toLocaleString('en-IN'), sub: `of ${totalStudents.toLocaleString('en-IN')} registered`, icon: Users },
-              { label: 'Active Batches', value: String(batches.length), sub: `${batchCompletionPct}% threshold met`, icon: Truck },
-              { label: 'Total Order Value', value: `₹${totalOrderValue.toLocaleString('en-IN')}`, sub: `AOV ₹${avgOrderValue}`, icon: IndianRupee },
-            ].map(({ label, value, sub, icon: Icon }) => (
+              { label: 'Total Colleges', num: approvedColleges, prefix: '', suffix: ` / ${colleges.length}`, sub: 'Approved active', icon: Building2 },
+              { label: 'Verified Students', num: totalVerified, prefix: '', suffix: '', sub: `of ${totalStudents.toLocaleString('en-IN')} registered`, icon: Users },
+              { label: 'Active Batches', num: batches.length, prefix: '', suffix: '', sub: `${batchCompletionPct}% threshold met`, icon: Truck },
+              { label: 'Total Order Value', num: totalOrderValue, prefix: '₹', suffix: '', sub: `AOV ₹${avgOrderValue}`, icon: IndianRupee },
+            ].map(({ label, num, prefix, suffix, sub, icon: Icon }) => (
               <div key={label} className="wolfy-stat-card">
                 <div className="wolfy-stat-icon">
                   <Icon className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">{value}</p>
+                  <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">
+                    <AnimatedNumber value={num} prefix={prefix} suffix={suffix} />
+                  </p>
                   <p className="text-xs font-semibold text-slate-700">{label}</p>
                   <p className="text-[11px] text-slate-500">{sub}</p>
                 </div>

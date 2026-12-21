@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   CheckCircle2,
@@ -21,6 +21,7 @@ import {
 import { useWolfyStore } from '../../store/wolfyStore'
 import { CountdownTimer } from '../ui/CountdownTimer'
 import { BatchStatusBadge } from '../ui/StatusBadge'
+import { AnimatedNumber, CelebrationBurst } from '../ui/MotionPrimitives'
 import type { BatchStatus, RouteView } from '../../types/app'
 
 const LIFECYCLE: BatchStatus[] = [
@@ -60,6 +61,19 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
   const minReq = heroBatch?.minParticipants ?? college.minParticipants
   const needed = Math.max(0, minReq - joined)
   const pct = Math.min(100, Math.round((joined / Math.max(1, minReq)) * 100))
+
+  // Trigger brief celebration ONLY when live batch transitions to threshold met
+  const prevNeededRef = useRef(needed)
+  const [showCelebrate, setShowCelebrate] = useState(false)
+  useEffect(() => {
+    if (prevNeededRef.current > 0 && needed === 0) {
+      setShowCelebrate(true)
+      const id = window.setTimeout(() => setShowCelebrate(false), 1250)
+      prevNeededRef.current = needed
+      return () => window.clearTimeout(id)
+    }
+    prevNeededRef.current = needed
+  }, [needed])
 
   const nextBatchStatus = (status: BatchStatus): BatchStatus | null => {
     const idx = LIFECYCLE.indexOf(status)
@@ -131,20 +145,26 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
             </div>
 
             {/* Big Progress Meter */}
-            <div className="mt-7 rounded-2xl bg-white/10 p-5 backdrop-blur-sm">
+            <div className="relative mt-7 rounded-2xl bg-white/10 p-5 backdrop-blur-sm">
+              <CelebrationBurst active={showCelebrate} />
               <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
                 <div>
-                  <span className="font-display text-4xl font-extrabold tabular-nums text-white">{joined}</span>
+                  <span className="font-display text-4xl font-extrabold tabular-nums text-white">
+                    <AnimatedNumber value={joined} />
+                  </span>
                   <span className="font-display text-2xl font-bold text-slate-300"> / {minReq}</span>
                   <span className="ml-2 text-sm font-semibold text-slate-200">unique students joined</span>
                 </div>
-                <span className={`rounded-full px-3.5 py-1 text-xs font-extrabold ${needed > 0 ? 'bg-[#FC8019] text-white' : 'bg-emerald-500 text-white'}`}>
+                <span
+                  key={needed === 0 ? 'met' : 'collecting'}
+                  className={`wolfy-pop rounded-full px-3.5 py-1 text-xs font-extrabold ${needed > 0 ? 'bg-[#FC8019] text-white' : 'bg-emerald-500 text-white'}`}
+                >
                   {needed > 0 ? `${needed} more students needed!` : 'Minimum threshold reached!'}
                 </span>
               </div>
               <div className="h-4 w-full overflow-hidden rounded-full bg-white/20">
                 <div
-                  className={`h-full rounded-full transition-all duration-500 ${needed === 0 ? 'bg-emerald-400' : 'bg-[#FC8019]'}`}
+                  className={`wolfy-progress-shimmer h-full rounded-full transition-all duration-500 ${needed === 0 ? 'bg-emerald-400' : 'bg-[#FC8019]'}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -201,9 +221,9 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
                 return (
                   <span
                     key={st}
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${
                       active
-                        ? 'border-[#FC8019] bg-[#FC8019] text-white'
+                        ? 'wolfy-pulse-ring border-[#FC8019] bg-[#FC8019] text-white'
                         : done
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                           : 'border-slate-200 bg-slate-50 text-slate-400'
@@ -236,19 +256,19 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
                   <div className="rounded-xl border border-[#ECE6DE] bg-[#FFF9F3] p-3">
                     <p className="text-[11px] font-medium text-slate-500">Unique Students</p>
                     <p className="font-display mt-0.5 text-lg font-extrabold text-[#17233D]">
-                      {heroBatch.participants.length}
+                      <AnimatedNumber value={heroBatch.participants.length} />
                     </p>
                   </div>
                   <div className="rounded-xl border border-[#ECE6DE] bg-[#FFF9F3] p-3">
                     <p className="text-[11px] font-medium text-slate-500">Confirmed Orders</p>
                     <p className="font-display mt-0.5 text-lg font-extrabold text-[#17233D]">
-                      {heroBatch.participants.length}
+                      <AnimatedNumber value={heroBatch.participants.length} />
                     </p>
                   </div>
                   <div className="rounded-xl border border-[#ECE6DE] bg-[#FFF9F3] p-3">
                     <p className="text-[11px] font-medium text-slate-500">Aggregate Pool</p>
                     <p className="font-display mt-0.5 text-lg font-extrabold text-[#17233D]">
-                      ₹{heroBatch.totalOrderValue.toLocaleString('en-IN')}
+                      <AnimatedNumber value={heroBatch.totalOrderValue} prefix="₹" />
                     </p>
                   </div>
                   <div className="rounded-xl border border-[#ECE6DE] bg-[#FFF9F3] p-3">

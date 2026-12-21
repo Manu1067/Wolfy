@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import {
   ArrowRight,
   BadgeCheck,
@@ -30,6 +31,7 @@ import { RestaurantCard } from '../layout/RestaurantCard'
 import { CountdownTimer } from '../ui/CountdownTimer'
 import { BatchStatusBadge } from '../ui/StatusBadge'
 import { FoodImage } from '../ui/FoodImage'
+import { AnimatedNumber, CelebrationBurst, RevealSection, WOLFY_EASE } from '../ui/MotionPrimitives'
 import type { RouteView } from '../../types/app'
 
 const HOME_CATEGORIES = [
@@ -75,6 +77,19 @@ export function HomePage({
   const needed = Math.max(0, target - joined)
   const pct = Math.min(100, Math.round((joined / Math.max(1, target)) * 100))
 
+  // Trigger brief celebration ONLY when real state crosses threshold (never on mount)
+  const prevNeededRef = useRef(needed)
+  const [celebrate, setCelebrate] = useState(false)
+  useEffect(() => {
+    if (prevNeededRef.current > 0 && needed === 0) {
+      setCelebrate(true)
+      const id = window.setTimeout(() => setCelebrate(false), 1200)
+      prevNeededRef.current = needed
+      return () => window.clearTimeout(id)
+    }
+    prevNeededRef.current = needed
+  }, [needed])
+
   const visibleRestaurants = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     const filtered = restaurants.filter((r) => {
@@ -105,19 +120,39 @@ export function HomePage({
         />
         <div className="wolfy-container grid grid-cols-1 items-center gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
           <div className="relative z-10 lg:col-span-5 xl:col-span-5">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-amber-200">
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.32, ease: WOLFY_EASE }}
+              className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-amber-200"
+            >
               <MapPin className="h-3.5 w-3.5 text-[#FC8019]" />
               <span>Pilot Campus: {college.name}</span>
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            </div>
-            <h1 className="wolfy-hero-title text-white">
+            </motion.div>
+            <motion.h1
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.38, delay: 0.06, ease: WOLFY_EASE }}
+              className="wolfy-hero-title text-white"
+            >
               Your Campus. Your Food.{' '}
               <span className="text-[#FC8019]">Delivered Together.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-300">
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.36, delay: 0.14, ease: WOLFY_EASE }}
+              className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-300"
+            >
               Bringing your favourite restaurants closer to campus. Order together, save more and enjoy scheduled food delivery directly to your college.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.34, delay: 0.22, ease: WOLFY_EASE }}
+              className="mt-7 flex flex-wrap gap-3"
+            >
               <button
                 type="button"
                 onClick={() => onNavigate('restaurants')}
@@ -132,7 +167,7 @@ export function HomePage({
               >
                 <Users className="h-4 w-4 text-[#FC8019]" /> Explore Campus Delivery
               </button>
-            </div>
+            </motion.div>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" /> ₹12 flat verified delivery
@@ -147,8 +182,13 @@ export function HomePage({
           </div>
 
           {/* Authentic Restaurant Food Mosaic */}
-          <div className="relative z-10 lg:col-span-7 xl:col-span-7">
-            <div className="grid grid-cols-12 gap-3.5">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.45, delay: 0.1, ease: WOLFY_EASE }}
+            className="relative z-10 lg:col-span-7 xl:col-span-7"
+          >
+            <div className="wolfy-hero-float grid grid-cols-12 gap-3.5">
               <div className="col-span-7 aspect-[16/13] overflow-hidden rounded-2xl border border-white/10 shadow-xl">
                 <FoodImage
                   src={FOOD_PHOTOS.biryani1}
@@ -204,7 +244,7 @@ export function HomePage({
                 </span>
               </button>
             )}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -237,15 +277,16 @@ export function HomePage({
                 </span>
               </p>
 
-              <div className="mt-5 rounded-2xl border border-[#F3E5D7] bg-[#FFF9F3] p-5">
+              <div className="relative mt-5 rounded-2xl border border-[#F3E5D7] bg-[#FFF9F3] p-5">
+                <CelebrationBurst active={celebrate} />
                 <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
                   <div>
                     <span className="font-display text-2xl font-extrabold tabular-nums text-[#17233D]">
-                      {joined} / {target}
+                      <AnimatedNumber value={joined} /> / {target}
                     </span>
                     <span className="ml-2 text-xs font-semibold text-slate-600">participating students</span>
                   </div>
-                  <span className={`text-xs font-bold ${needed > 0 ? 'text-[#E06B0A]' : 'text-[#0F8A5F]'}`}>
+                  <span className={`text-xs font-bold transition-colors ${needed > 0 ? 'text-[#E06B0A]' : 'text-[#0F8A5F]'}`}>
                     {needed > 0 ? `${needed} more orders needed` : 'Minimum threshold reached'}
                   </span>
                 </div>
@@ -257,7 +298,7 @@ export function HomePage({
                   aria-valuemax={target}
                 >
                   <div
-                    className={`h-full rounded-full transition-all duration-500 ${
+                    className={`wolfy-progress-shimmer h-full rounded-full transition-all duration-500 ${
                       needed === 0 ? 'bg-[#0F8A5F]' : 'bg-[#FC8019]'
                     }`}
                     style={{ width: `${pct}%` }}
@@ -402,8 +443,10 @@ export function HomePage({
           </div>
         ) : (
           <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {visibleRestaurants.map((r) => (
-              <RestaurantCard key={r.id} restaurant={r} onViewMenu={onOpenRestaurant} />
+            {visibleRestaurants.map((r, idx) => (
+              <RevealSection key={r.id} delay={Math.min(idx * 0.04, 0.24)} className="h-full">
+                <RestaurantCard restaurant={r} onViewMenu={onOpenRestaurant} />
+              </RevealSection>
             ))}
           </div>
         )}

@@ -33,7 +33,7 @@ export function RestaurantCard({
         <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {restaurant.campusSpecial && (
-              <span className="rounded-md bg-[#FC8019] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-xs">
+              <span className="wolfy-badge-shine rounded-md bg-[#FC8019] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-xs">
                 Campus Special
               </span>
             )}
@@ -54,7 +54,11 @@ export function RestaurantCard({
               saved ? 'bg-[#FC8019] text-white' : 'bg-black/40 text-white hover:bg-black/65'
             }`}
           >
-            <Heart className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} />
+            <Heart
+              key={saved ? 'saved' : 'unsaved'}
+              className={`h-4 w-4 ${saved ? 'wolfy-heart-pop' : ''}`}
+              fill={saved ? 'currentColor' : 'none'}
+            />
           </button>
         </div>
 

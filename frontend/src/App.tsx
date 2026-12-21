@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { CheckCircle2, Info, X } from 'lucide-react'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
@@ -20,6 +21,7 @@ import { AdminDashboardPage } from './components/pages/AdminDashboardPage'
 import { PartnerDashboardPage } from './components/pages/PartnerDashboardPage'
 import { useAuthStore } from './store/authStore'
 import { useWolfyStore } from './store/wolfyStore'
+import { WOLFY_EASE } from './components/ui/MotionPrimitives'
 import type { RouteView } from './types/app'
 
 const ROUTE_PATHS: Record<RouteView, string> = {
@@ -120,6 +122,7 @@ function App() {
   )
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex min-h-screen flex-col bg-[#FFF9F3] text-[#1F2937]">
       {/* Subtle Honest Hackathon Demo Banner */}
       {!demoBannerDismissed && (
@@ -141,7 +144,15 @@ function App() {
 
       <Navbar activeView={view} onNavigate={navigate} />
 
-      <main className="flex-1 animate-fade-in-up">
+      <main className="flex-1">
+        <AnimatePresence mode="wait">
+        <motion.div
+          key={view === 'restaurant-detail' ? `rd-${activeRestaurantId}` : view}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.2, ease: WOLFY_EASE }}
+        >
         {view === 'home' && (
           <HomePage
             onNavigate={navigate}
@@ -190,9 +201,21 @@ function App() {
         {view === 'college-admin' && <CollegeAdminDashboardPage onNavigate={navigate} />}
         {view === 'admin' && <AdminDashboardPage onNavigate={navigate} />}
         {view === 'partner' && <PartnerDashboardPage onNavigate={navigate} />}
+        </motion.div>
+        </AnimatePresence>
       </main>
 
-      <Footer onNavigate={navigate} />
+      <Footer
+        onNavigate={navigate}
+        compact={
+          view === 'login' ||
+          view === 'register' ||
+          view === 'register-student' ||
+          view === 'forgot-password' ||
+          view === 'reset-password' ||
+          view === 'verify-email'
+        }
+      />
       <CartDrawer onNavigate={navigate} />
       <FoxyFloatingWidget
         open={foxyOpen}
@@ -201,24 +224,32 @@ function App() {
       />
 
       {/* Global Toast */}
-      {toastMessage && (
-        <div
-          role="status"
-          className="fixed left-1/2 top-20 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#17233D] px-5 py-2.5 text-xs font-bold text-white shadow-2xl"
-        >
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            onClick={clearToast}
-            className="ml-1 rounded-full p-0.5 text-slate-400 hover:text-white"
-            aria-label="Close notification"
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key={toastMessage}
+            role="status"
+            initial={{ opacity: 0, y: -14, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: WOLFY_EASE }}
+            className="fixed left-1/2 top-20 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#17233D] px-5 py-2.5 text-xs font-bold text-white shadow-2xl"
           >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
+            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <span>{toastMessage}</span>
+            <button
+              type="button"
+              onClick={clearToast}
+              className="ml-1 rounded-full p-0.5 text-slate-400 hover:text-white"
+              aria-label="Close notification"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
+    </MotionConfig>
   )
 }
 

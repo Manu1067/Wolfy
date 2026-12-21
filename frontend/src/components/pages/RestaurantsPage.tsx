@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
+import { motion } from 'framer-motion'
 import { MapPin, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { useWolfyStore } from '../../store/wolfyStore'
 import { FOOD_CATEGORIES } from '../../data/seedData'
 import { RestaurantCard } from '../layout/RestaurantCard'
 import { PageHeader } from '../ui/PageHeader'
+import { WOLFY_EASE } from '../ui/MotionPrimitives'
 
 export function RestaurantsPage({
   onOpenRestaurant,
@@ -158,11 +160,17 @@ export function RestaurantsPage({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <motion.div
+          key={`${category}-${slotFilter}-${vegOnly}-${campusOnly}-${sortBy}`}
+          initial={{ opacity: 0.65, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: WOLFY_EASE }}
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+        >
           {filtered.map((r) => (
             <RestaurantCard key={r.id} restaurant={r} onViewMenu={onOpenRestaurant} />
           ))}
-        </div>
+        </motion.div>
       )}
     </div>
   )

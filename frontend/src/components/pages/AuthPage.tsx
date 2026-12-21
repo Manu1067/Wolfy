@@ -14,6 +14,7 @@ import {
 import { useWolfyStore } from '../../store/wolfyStore'
 import { useAuthStore } from '../../store/authStore'
 import { loginUser } from '../../api/authApi'
+import { FoodEmojiBackground } from '../ui/FoodEmojiBackground'
 import type { RouteView } from '../../types/app'
 
 export function AuthPage({
@@ -124,7 +125,7 @@ export function AuthPage({
   }
 
   return (
-    <div className="wolfy-page">
+    <div className="wolfy-container flex flex-col gap-4 py-5 sm:py-7">
       <button
         type="button"
         onClick={() => onNavigate('home')}
@@ -133,12 +134,16 @@ export function AuthPage({
         <ArrowLeft className="h-4 w-4" /> Back to Home
       </button>
 
-      <div className="mx-auto grid w-full max-w-[1040px] grid-cols-1 overflow-hidden rounded-[20px] border border-[#EAE2D8] bg-white shadow-[0_8px_30px_rgba(23,35,61,0.08)] lg:grid-cols-12">
+      {/* Card-level wrapper ensures both decorative sticker columns match exact card top & bottom */}
+      <div className="relative w-full overflow-x-clip">
+        <FoodEmojiBackground />
+
+        <div className="relative z-10 mx-auto grid w-full max-w-[1040px] grid-cols-1 overflow-hidden rounded-[20px] border border-[#EAE2D8] bg-white shadow-[0_8px_30px_rgba(23,35,61,0.08)] lg:grid-cols-12">
         {/* Left brand panel */}
-        <div className="flex flex-col justify-between bg-[#17233D] p-8 text-white lg:col-span-5">
+        <div className="flex flex-col justify-between bg-[#17233D] p-7 text-white lg:col-span-5">
           <div>
-            <div className="mb-6 flex items-center gap-3">
-              <img src="/brand/wolfy-logo.jpg" alt="WOLFY" className="h-12 w-12 rounded-2xl object-cover" />
+            <div className="mb-5 flex items-center gap-3">
+              <img src="/brand/wolfy-logo.jpg" alt="WOLFY" className="h-11 w-11 rounded-2xl object-cover" />
               <div>
                 <p className="font-display text-xl font-extrabold">
                   WOLF<span className="text-[#FC8019]">Y</span>
@@ -148,22 +153,22 @@ export function AuthPage({
                 </p>
               </div>
             </div>
-            <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+            <h1 className="font-display text-2xl font-extrabold leading-tight">
               Verified Access for <span className="text-[#FC8019]">Every Campus Role.</span>
             </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
               Unverified accounts never receive student-exclusive discounts automatically — college verification protects partner offers.
             </p>
 
             {/* Quick Demo Login Cards */}
-            <div className="mt-7 space-y-2.5">
+            <div className="mt-5 space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200">
                 One-Click Hackathon Demo Logins
               </p>
               <button
                 type="button"
                 onClick={() => quickLogin('student@iiitt.ac.in', 'dashboard')}
-                className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left text-xs transition hover:bg-[#FC8019]"
+                className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-left text-xs transition hover:bg-[#FC8019]"
               >
                 <GraduationCap className="h-5 w-5 shrink-0" />
                 <div>
@@ -174,7 +179,7 @@ export function AuthPage({
               <button
                 type="button"
                 onClick={() => quickLogin('collegeadmin@iiitt.ac.in', 'college-admin')}
-                className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left text-xs transition hover:bg-[#FC8019]"
+                className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-left text-xs transition hover:bg-[#FC8019]"
               >
                 <Building2 className="h-5 w-5 shrink-0" />
                 <div>
@@ -185,7 +190,7 @@ export function AuthPage({
               <button
                 type="button"
                 onClick={() => quickLogin('admin@wolfy.demo', 'admin')}
-                className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left text-xs transition hover:bg-[#FC8019]"
+                className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-left text-xs transition hover:bg-[#FC8019]"
               >
                 <Shield className="h-5 w-5 shrink-0" />
                 <div>
@@ -196,7 +201,7 @@ export function AuthPage({
               <button
                 type="button"
                 onClick={() => quickLogin('partner@wolfy.demo', 'partner')}
-                className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-left text-xs transition hover:bg-[#FC8019]"
+                className="flex w-full items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-left text-xs transition hover:bg-[#FC8019]"
               >
                 <Store className="h-5 w-5 shrink-0" />
                 <div>
@@ -210,15 +215,15 @@ export function AuthPage({
           <button
             type="button"
             onClick={() => onNavigate('register-college')}
-            className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-dashed border-white/30 py-2.5 text-xs font-bold text-slate-200 transition hover:border-[#FC8019] hover:text-[#FC8019]"
+            className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-dashed border-white/30 py-2.5 text-xs font-bold text-slate-200 transition hover:border-[#FC8019] hover:text-[#FC8019]"
           >
             <Building2 className="h-4 w-4" /> Register a New College Instead
           </button>
         </div>
 
-        {/* Right form panel */}
-        <div className="p-7 sm:p-10 lg:col-span-7">
-          <div className="mb-6 flex gap-2 rounded-xl bg-[#FFF9F3] p-1">
+        {/* Right form panel — natural top-to-bottom flow (28px gap from tabs to heading) */}
+        <div className="flex flex-col p-7 sm:p-9 lg:col-span-7">
+          <div className="mb-7 flex gap-2 rounded-xl bg-[#FFF9F3] p-1">
             <button
               type="button"
               onClick={() => {
@@ -256,6 +261,8 @@ export function AuthPage({
               Forgot Password
             </button>
           </div>
+
+          <div>
 
           {error && (
             <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
@@ -394,7 +401,9 @@ export function AuthPage({
               </button>
             </form>
           )}
+          </div>
         </div>
+      </div>
       </div>
     </div>
   )

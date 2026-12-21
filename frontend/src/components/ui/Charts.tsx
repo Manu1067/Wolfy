@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
+import { WOLFY_EASE } from './MotionPrimitives'
 
 export function BarChartCard({
   title,
@@ -46,9 +48,13 @@ export function BarChartCard({
                 </span>
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className="h-full rounded-full transition-all duration-500 group-hover:brightness-95"
-                  style={{ width: `${pct}%`, backgroundColor: item.color ?? accentColor }}
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: `${pct}%` }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.55, delay: idx * 0.05, ease: WOLFY_EASE }}
+                  className="h-full rounded-full transition-colors group-hover:brightness-95"
+                  style={{ backgroundColor: item.color ?? accentColor }}
                 />
               </div>
             </div>
@@ -104,8 +110,26 @@ export function SparklineAreaCard({
           const y = padY + innerH * t
           return <line key={t} x1={padX} x2={width - padX} y1={y} y2={y} stroke="#EFEAE3" strokeDasharray="4 4" />
         })}
-        <path d={areaPath} fill="url(#wolfyAreaGrad)" />
-        <path d={linePath} fill="none" stroke="#FC8019" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <motion.path
+          d={areaPath}
+          fill="url(#wolfyAreaGrad)"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.55, ease: WOLFY_EASE }}
+        />
+        <motion.path
+          d={linePath}
+          fill="none"
+          stroke="#FC8019"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          initial={{ pathLength: 0 }}
+          whileInView={{ pathLength: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.75, ease: WOLFY_EASE }}
+        />
         {pts.map((p) => (
           <g key={p.label}>
             <circle cx={p.x} cy={p.y} r="4.5" fill="#fff" stroke="#FC8019" strokeWidth="2.5" />

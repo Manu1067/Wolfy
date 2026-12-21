@@ -15,6 +15,7 @@ import { useWolfyStore } from '../../store/wolfyStore'
 import { useAuthStore } from '../../store/authStore'
 import { RestaurantCard } from '../layout/RestaurantCard'
 import { OrderStatusBadge } from '../ui/StatusBadge'
+import { AnimatedNumber } from '../ui/MotionPrimitives'
 import { RoleDashboards } from '../RoleDashboards'
 import { PortalAccessDenied } from '../ui/PortalAccessDenied'
 import type { RouteView } from '../../types/app'
@@ -142,7 +143,7 @@ export function StudentDashboardPage({
               <div className="wolfy-stat-icon"><Wallet className="h-4 w-4" /></div>
               <div>
                 <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">
-                  ₹{demoUser?.walletBalance ?? 0}
+                  <AnimatedNumber value={demoUser?.walletBalance ?? 0} prefix="₹" />
                 </p>
                 <p className="text-xs font-medium text-slate-500">Campus Rewards Wallet</p>
               </div>
@@ -159,7 +160,9 @@ export function StudentDashboardPage({
             <div className="wolfy-stat-card">
               <div className="wolfy-stat-icon"><Package className="h-4 w-4" /></div>
               <div>
-                <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">{myOrders.length}</p>
+                <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">
+                  <AnimatedNumber value={myOrders.length} />
+                </p>
                 <p className="text-xs font-medium text-slate-500">Total Orders</p>
               </div>
             </div>

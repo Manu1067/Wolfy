@@ -113,7 +113,9 @@ export function OffersPage({ onNavigate }: { onNavigate: (view: RouteView) => vo
                 <button
                   type="button"
                   onClick={() => handleCopy(coupon.code)}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#FC8019] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#E06B0A]"
+                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold text-white transition ${
+                    copiedCode === coupon.code ? 'wolfy-pop bg-[#0F8A5F]' : 'bg-[#FC8019] hover:bg-[#E06B0A]'
+                  }`}
                 >
                   {copiedCode === coupon.code ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {copiedCode === coupon.code ? 'Copied!' : 'Apply'}

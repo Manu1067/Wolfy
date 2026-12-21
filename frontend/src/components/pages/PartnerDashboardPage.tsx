@@ -19,6 +19,7 @@ import { BarChartCard } from '../ui/Charts'
 import { FoodImage } from '../ui/FoodImage'
 import { PortalAccessDenied } from '../ui/PortalAccessDenied'
 import { OrderStatusBadge, VegIndicator } from '../ui/StatusBadge'
+import { AnimatedNumber } from '../ui/MotionPrimitives'
 
 export function PartnerDashboardPage({
   onNavigate,
@@ -157,7 +158,7 @@ export function PartnerDashboardPage({
           </div>
           <div>
             <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">
-              {myOrders.length}
+              <AnimatedNumber value={myOrders.length} />
             </p>
             <p className="text-xs font-medium text-slate-500">Incoming Orders</p>
           </div>

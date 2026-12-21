@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import {
   CheckCircle2,
   Clock,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useWolfyStore } from '../../store/wolfyStore'
 import { OrderStatusBadge } from '../ui/StatusBadge'
+import { CelebrationBurst, WOLFY_EASE } from '../ui/MotionPrimitives'
 import type { OrderStatus, RouteView } from '../../types/app'
 
 const TRACKING_STEPS: Array<{ status: OrderStatus; label: string }> = [
@@ -52,6 +54,23 @@ export function OrdersPage({
   const activeStepIdx = activeOrder
     ? TRACKING_STEPS.findIndex((s) => s.status === activeOrder.status)
     : -1
+
+  // Trigger brief celebration ONLY when active order transitions to COMPLETED
+  const prevStatusRef = useRef(activeOrder?.status)
+  const [completedCelebrate, setCompletedCelebrate] = useState(false)
+  useEffect(() => {
+    if (
+      prevStatusRef.current &&
+      prevStatusRef.current !== 'COMPLETED' &&
+      activeOrder?.status === 'COMPLETED'
+    ) {
+      setCompletedCelebrate(true)
+      const id = window.setTimeout(() => setCompletedCelebrate(false), 1200)
+      prevStatusRef.current = activeOrder?.status
+      return () => window.clearTimeout(id)
+    }
+    prevStatusRef.current = activeOrder?.status
+  }, [activeOrder?.status])
 
   const nextDemoStep =
     activeOrder && activeStepIdx >= 0 && activeStepIdx < TRACKING_STEPS.length - 1
@@ -157,7 +176,14 @@ export function OrdersPage({
                   </div>
 
                   {/* Pickup Code / QR Card */}
-                  <div className="flex items-center gap-3 rounded-2xl border border-[#FCD5B5] bg-[#FFF1E6] px-4 py-3">
+                  <motion.div
+                    key={activeOrder.pickupCode}
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.3, ease: WOLFY_EASE }}
+                    className="relative flex items-center gap-3 rounded-2xl border border-[#FCD5B5] bg-[#FFF1E6] px-4 py-3"
+                  >
+                    <CelebrationBurst active={completedCelebrate} />
                     <QrCode className="h-9 w-9 text-[#17233D]" />
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-wider text-[#D9660A]">Pickup PIN</p>
@@ -165,7 +191,7 @@ export function OrdersPage({
                         {activeOrder.pickupCode}
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
                 </div>
 
                 {/* Key Info */}
@@ -229,11 +255,11 @@ export function OrdersPage({
                           <div key={step.status} className="flex items-start gap-3">
                             <div className="flex flex-col items-center">
                               <div
-                                className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs font-bold ${
+                                className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors ${
                                   current
-                                    ? 'border-[#FC8019] bg-[#FC8019] text-white ring-4 ring-[#FFF1E6]'
+                                    ? 'wolfy-pulse-ring border-[#FC8019] bg-[#FC8019] text-white'
                                     : completed
-                                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                                      ? 'wolfy-pop border-emerald-600 bg-emerald-600 text-white'
                                       : 'border-slate-200 bg-white text-slate-300'
                                 }`}
                               >

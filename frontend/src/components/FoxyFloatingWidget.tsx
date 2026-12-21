@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Loader2, Send, Sparkles, Trash2, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowRight, Send, Sparkles, Trash2, X } from 'lucide-react'
 import { sendFoxyChat } from '../api/authApi'
 import { useAuthStore } from '../store/authStore'
 import { useWolfyStore } from '../store/wolfyStore'
 import { answerFoxyLocally, type FoxyLocalReply } from '../utils/foxyEngine'
+import { WOLFY_EASE } from './ui/MotionPrimitives'
 
 interface ChatEntry {
   id: string
@@ -130,11 +132,13 @@ export function FoxyFloatingWidget({
 
   if (!open) {
     return (
-      <button
+      <motion.button
         type="button"
         onClick={() => onSetOpen(true)}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
         aria-label="Open FOXY AI assistant"
-        className="fixed bottom-20 right-4 z-40 flex items-center gap-2.5 rounded-full border border-white/15 bg-[#17233D] py-2 pl-2 pr-4 text-white shadow-2xl transition hover:-translate-y-0.5 hover:bg-[#223254] md:bottom-6 md:right-6"
+        className="wolfy-foxy-idle fixed bottom-20 right-4 z-40 flex items-center gap-2.5 rounded-full border border-white/15 bg-[#17233D] py-2 pl-2 pr-4 text-white shadow-2xl transition-colors hover:bg-[#223254] md:bottom-6 md:right-6"
       >
         <img
           src="/brand/foxy-ai-logo.jpg"
@@ -147,7 +151,7 @@ export function FoxyFloatingWidget({
           </span>
           <span className="block text-[10px] text-slate-300">Ask about food & batch</span>
         </div>
-      </button>
+      </motion.button>
     )
   }
 
@@ -159,7 +163,13 @@ export function FoxyFloatingWidget({
   ]
 
   return (
-    <aside
+    <AnimatePresence>
+    <motion.aside
+      key="foxy-panel"
+      initial={{ opacity: 0, y: 18, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 14, scale: 0.96 }}
+      transition={{ duration: 0.24, ease: WOLFY_EASE }}
       aria-label="FOXY AI Campus Food Assistant"
       className="fixed bottom-4 left-4 right-4 z-50 flex h-[min(540px,calc(100vh-32px))] flex-col overflow-hidden rounded-2xl border border-[#EAE2D8] bg-white shadow-[0_24px_52px_rgba(23,35,61,0.22)] sm:left-auto sm:right-6 sm:w-[380px]"
     >
@@ -231,7 +241,13 @@ export function FoxyFloatingWidget({
         )}
 
         {messages.map((m) => (
-          <div key={m.id} className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}>
+          <motion.div
+            key={m.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: WOLFY_EASE }}
+            className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
+          >
             <div
               className={`max-w-[90%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-2xs ${
                 m.role === 'user'
@@ -244,10 +260,13 @@ export function FoxyFloatingWidget({
 
             {m.suggestions && m.suggestions.length > 0 && (
               <div className="mt-2 w-full space-y-1.5">
-                {m.suggestions.map((sug) => (
-                  <button
+                {m.suggestions.map((sug, idx) => (
+                  <motion.button
                     key={`${m.id}-${sug.title}`}
                     type="button"
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.22, delay: idx * 0.06, ease: WOLFY_EASE }}
                     onClick={() => {
                       onSetOpen(false)
                       onOpenRestaurant(sug.restaurantId)
@@ -265,7 +284,7 @@ export function FoxyFloatingWidget({
                     ) : (
                       <ArrowRight className="ml-2 h-3.5 w-3.5 shrink-0 text-[#FC8019]" />
                     )}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
             )}
@@ -284,12 +303,17 @@ export function FoxyFloatingWidget({
                 ))}
               </div>
             )}
-          </div>
+          </motion.div>
         ))}
 
         {sending && (
-          <div className="inline-flex items-center gap-2 rounded-2xl border border-[#ECE6DE] bg-white px-3.5 py-2 text-xs text-slate-500">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#FC8019]" /> Checking live campus data...
+          <div className="inline-flex items-center gap-2 rounded-2xl border border-[#ECE6DE] bg-white px-3.5 py-2.5 text-xs text-slate-500">
+            <span className="flex items-center gap-1" aria-label="FOXY is thinking">
+              <span className="wolfy-thinking-dot h-1.5 w-1.5 rounded-full bg-[#FC8019]" style={{ animationDelay: '0ms' }} />
+              <span className="wolfy-thinking-dot h-1.5 w-1.5 rounded-full bg-[#FC8019]" style={{ animationDelay: '160ms' }} />
+              <span className="wolfy-thinking-dot h-1.5 w-1.5 rounded-full bg-[#FC8019]" style={{ animationDelay: '320ms' }} />
+            </span>
+            <span>FOXY is checking live data...</span>
           </div>
         )}
       </div>
@@ -306,11 +330,12 @@ export function FoxyFloatingWidget({
           type="submit"
           disabled={!input.trim() || sending}
           aria-label="Send message"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FC8019] text-white transition hover:bg-[#E06B0A] disabled:opacity-50"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FC8019] text-white transition hover:bg-[#E06B0A] active:scale-95 disabled:opacity-50"
         >
           <Send className="h-4 w-4" />
         </button>
       </form>
-    </aside>
+    </motion.aside>
+    </AnimatePresence>
   )
 }

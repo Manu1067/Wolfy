@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Minus, Plus, ShoppingBag, Tag, Trash2, X } from 'lucide-react'
 import { useWolfyStore } from '../../store/wolfyStore'
 import { FoodImage } from '../ui/FoodImage'
+import { AnimatedNumber, WOLFY_EASE } from '../ui/MotionPrimitives'
 import { VegIndicator } from '../ui/StatusBadge'
 import type { RouteView } from '../../types/app'
 
@@ -22,8 +24,7 @@ export function CartDrawer({ onNavigate }: { onNavigate: (view: RouteView) => vo
 
   const [couponInput, setCouponInput] = useState(appliedCouponCode)
   const [couponMsg, setCouponMsg] = useState<{ ok: boolean; text: string } | null>(null)
-
-  if (!open) return null
+  const [shakeKey, setShakeKey] = useState(0)
 
   const subtotal = cart.reduce((acc, i) => acc + i.price * i.quantity, 0)
   const tax = Math.round(subtotal * 0.05)
@@ -49,13 +50,29 @@ export function CartDrawer({ onNavigate }: { onNavigate: (view: RouteView) => vo
     } else {
       setAppliedCouponCode('')
       setCouponMsg({ ok: false, text: res.message })
+      setShakeKey((k) => k + 1)
     }
   }
 
   return (
+    <AnimatePresence>
+    {open && (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-[#17233D]/50 backdrop-blur-[2px]" onClick={() => setOpen(false)} />
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+        className="absolute inset-0 bg-[#17233D]/50 backdrop-blur-[2px]"
+        onClick={() => setOpen(false)}
+      />
+      <motion.aside
+        initial={{ x: '100%' }}
+        animate={{ x: 0 }}
+        exit={{ x: '100%' }}
+        transition={{ duration: 0.28, ease: WOLFY_EASE }}
+        className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#ECE6DE] px-5 py-4">
           <div className="flex items-center gap-2.5">
@@ -186,8 +203,9 @@ export function CartDrawer({ onNavigate }: { onNavigate: (view: RouteView) => vo
                 </div>
                 {(couponMsg || couponEval.message) && (
                   <p
+                    key={shakeKey}
                     className={`mt-2 text-xs font-medium ${
-                      (couponMsg?.ok ?? couponEval.valid) ? 'text-emerald-700' : 'text-red-600'
+                      (couponMsg?.ok ?? couponEval.valid) ? 'text-emerald-700 wolfy-pop' : 'text-red-600 wolfy-shake'
                     }`}
                   >
                     {couponMsg?.text ?? couponEval.message}
@@ -229,7 +247,7 @@ export function CartDrawer({ onNavigate }: { onNavigate: (view: RouteView) => vo
                 )}
                 <div className="flex justify-between border-t border-[#ECE6DE] pt-2.5 text-base font-extrabold text-[#17233D]">
                   <span>Estimated Total</span>
-                  <span>₹{total}</span>
+                  <AnimatedNumber value={total} prefix="₹" />
                 </div>
                 <p className="text-[11px] text-slate-400">
                   Final delivery slot (Scheduled vs Express) & transparent fee breakdown shown before payment.
@@ -254,7 +272,9 @@ export function CartDrawer({ onNavigate }: { onNavigate: (view: RouteView) => vo
             </button>
           </div>
         )}
-      </aside>
+      </motion.aside>
     </div>
+    )}
+    </AnimatePresence>
   )
 }

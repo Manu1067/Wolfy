@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
   Clock,
@@ -15,6 +16,7 @@ import {
 import { useWolfyStore } from '../../store/wolfyStore'
 import { FoodImage } from '../ui/FoodImage'
 import { VegIndicator } from '../ui/StatusBadge'
+import { AnimatedNumber, WOLFY_EASE } from '../ui/MotionPrimitives'
 import type { MenuItemRecord, RouteView } from '../../types/app'
 
 export function RestaurantDetailPage({
@@ -101,7 +103,11 @@ export function RestaurantDetailPage({
               }`}
               aria-label="Toggle favourite"
             >
-              <Heart className="h-5 w-5" fill={isFav ? 'currentColor' : 'none'} />
+              <Heart
+                key={isFav ? 'fav-on' : 'fav-off'}
+                className={`h-5 w-5 ${isFav ? 'wolfy-heart-pop' : ''}`}
+                fill={isFav ? 'currentColor' : 'none'}
+              />
             </button>
           </div>
           <div className="absolute bottom-5 left-5 right-5 text-white">
@@ -237,20 +243,25 @@ export function RestaurantDetailPage({
                   />
                 </div>
                 {qty > 0 ? (
-                  <div className="flex items-center rounded-xl border border-[#FC8019] bg-[#FFF1E6] px-1 py-0.5">
+                  <div className="wolfy-pop flex items-center rounded-xl border border-[#FC8019] bg-[#FFF1E6] px-1 py-0.5">
                     <button
                       type="button"
                       onClick={() => updateCartQty(item.id, -1)}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#FC8019] hover:bg-white"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#FC8019] transition hover:bg-white active:scale-90"
                       aria-label="Decrease quantity"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="min-w-[22px] text-center text-xs font-extrabold text-[#17233D]">{qty}</span>
+                    <span
+                      key={qty}
+                      className="wolfy-pop min-w-[22px] text-center text-xs font-extrabold tabular-nums text-[#17233D]"
+                    >
+                      {qty}
+                    </span>
                     <button
                       type="button"
                       onClick={() => updateCartQty(item.id, 1)}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#FC8019] hover:bg-white"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-[#FC8019] transition hover:bg-white active:scale-90"
                       aria-label="Increase quantity"
                     >
                       <Plus className="h-3.5 w-3.5" />
@@ -273,8 +284,15 @@ export function RestaurantDetailPage({
       </div>
 
       {/* Floating Cart Bar */}
+      <AnimatePresence>
       {cartCount > 0 && (
-        <div className="fixed bottom-20 left-4 right-4 z-30 mx-auto max-w-xl md:bottom-6">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 24 }}
+          transition={{ duration: 0.26, ease: WOLFY_EASE }}
+          className="fixed bottom-20 left-4 right-4 z-30 mx-auto max-w-xl md:bottom-6"
+        >
           <button
             type="button"
             onClick={() => setCartDrawerOpen(true)}
@@ -283,14 +301,19 @@ export function RestaurantDetailPage({
             <div className="flex items-center gap-3 text-left">
               <ShoppingBag className="h-5 w-5" />
               <div>
-                <p className="text-xs font-semibold text-white/90">{cartCount} item{cartCount === 1 ? '' : 's'} in cart</p>
-                <p className="text-sm font-extrabold">₹{cartSubtotal} + taxes</p>
+                <p className="text-xs font-semibold text-white/90">
+                  <AnimatedNumber value={cartCount} /> item{cartCount === 1 ? '' : 's'} in cart
+                </p>
+                <p className="text-sm font-extrabold">
+                  <AnimatedNumber value={cartSubtotal} prefix="₹" /> + taxes
+                </p>
               </div>
             </div>
             <span className="text-sm font-extrabold">View Cart →</span>
           </button>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Restaurant Switch Conflict Modal */}
       {conflictItem && (

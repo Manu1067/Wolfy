@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { useWolfyStore } from '../../store/wolfyStore'
 import { useAuthStore } from '../../store/authStore'
+import { useSmartHeader } from '../../hooks/useSmartHeader'
 import type { RouteView } from '../../types/app'
 
 interface NavbarProps {
@@ -59,6 +60,14 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [portalAccessNotice, setPortalAccessNotice] = useState<string | null>(null)
 
+  const anyMenuOpen = collegeOpen || notifOpen || (profileOpen && Boolean(activeUser)) || mobileMenuOpen
+  const { isHidden, isScrolled } = useSmartHeader({
+    topOffset: 84,
+    deltaThreshold: 6,
+    forceVisible: anyMenuOpen,
+    resetKey: activeView,
+  })
+
   const headerRef = useRef<HTMLElement | null>(null)
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
@@ -66,10 +75,21 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
         setCollegeOpen(false)
         setNotifOpen(false)
         setProfileOpen(false)
+        setMobileMenuOpen(false)
+      }
+    }
+    const onResize = () => {
+      // Prevent hidden mobile drawer state from keeping forceVisible stuck true on desktop
+      if (window.innerWidth >= 1280) {
+        setMobileMenuOpen(false)
       }
     }
     document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
+    window.addEventListener('resize', onResize, { passive: true })
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside)
+      window.removeEventListener('resize', onResize)
+    }
   }, [])
 
   const navItems: Array<{ label: string; view: RouteView }> = [
@@ -128,7 +148,15 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
     <>
       <header
         ref={headerRef}
-        className="sticky top-0 z-40 border-b border-[#ECE6DE] bg-[#FFF9F3]/95 backdrop-blur-md"
+        className={`sticky top-0 z-40 border-b border-[#ECE6DE] bg-[#FFF9F3]/95 backdrop-blur-md will-change-transform ${
+          isHidden ? 'pointer-events-none' : ''
+        } ${isScrolled && !isHidden ? 'shadow-[0_6px_22px_rgba(23,35,61,0.08)]' : ''}`}
+        style={{
+          transform: isHidden ? 'translate3d(0, -100%, 0)' : 'translate3d(0, 0, 0)',
+          transition: isHidden
+            ? 'transform 250ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease'
+            : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease',
+        }}
       >
         <div className="wolfy-container flex h-[68px] items-center justify-between gap-4">
           {/* LEFT SECTION: WOLFY Logo + College Selector (fixed sensible width, never collides) */}
@@ -178,7 +206,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               </button>
 
               {collegeOpen && (
-                <div className="absolute left-0 top-[calc(100%+8px)] w-80 rounded-2xl border border-[#ECE6DE] bg-white p-2 shadow-xl">
+                <div className="wolfy-dropdown-left absolute left-0 top-[calc(100%+8px)] w-80 rounded-2xl border border-[#ECE6DE] bg-white p-2 shadow-xl">
                   <div className="px-3 py-2">
                     <p className="text-xs font-bold text-[#17233D]">Select your college campus</p>
                     <p className="text-[11px] text-slate-500">Affects restaurants, delivery slots & batch progress</p>
@@ -282,7 +310,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 top-[calc(100%+8px)] w-80 rounded-2xl border border-[#ECE6DE] bg-white p-3 shadow-xl">
+                <div className="wolfy-dropdown absolute right-0 top-[calc(100%+8px)] w-80 rounded-2xl border border-[#ECE6DE] bg-white p-3 shadow-xl">
                   <div className="mb-2 flex items-center justify-between px-1">
                     <p className="text-xs font-bold text-[#17233D]">Campus Updates</p>
                     {unreadCount > 0 && (
@@ -322,7 +350,10 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               <ShoppingBag className="h-[18px] w-[18px] text-[#FC8019]" />
               <span className="hidden text-xs font-bold sm:inline">Cart</span>
               {cartCount > 0 && (
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FC8019] px-1.5 text-[11px] font-bold text-white">
+                <span
+                  key={cartCount}
+                  className="wolfy-pop flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FC8019] px-1.5 text-[11px] font-bold text-white"
+                >
                   {cartCount}
                 </span>
               )}
@@ -360,7 +391,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               )}
 
               {profileOpen && activeUser && (
-                <div className="absolute right-0 top-[calc(100%+8px)] w-64 rounded-2xl border border-[#ECE6DE] bg-white p-2 shadow-xl">
+                <div className="wolfy-dropdown absolute right-0 top-[calc(100%+8px)] w-64 rounded-2xl border border-[#ECE6DE] bg-white p-2 shadow-xl">
                   <div className="border-b border-slate-100 px-3 py-2.5">
                     <p className="truncate text-sm font-bold text-[#17233D]">{activeUser.name}</p>
                     <p className="truncate text-xs text-slate-500">{activeUser.email}</p>
