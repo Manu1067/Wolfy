@@ -261,7 +261,7 @@ export function StudentDashboardPage({
               <p className="mt-1 text-xs text-slate-500">Tap the heart icon on any restaurant card to save it here.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {favRestaurants.map((r) => (
                 <RestaurantCard key={r.id} restaurant={r} onViewMenu={onOpenRestaurant} />
               ))}

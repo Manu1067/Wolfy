@@ -130,22 +130,22 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
         ref={headerRef}
         className="sticky top-0 z-40 border-b border-[#ECE6DE] bg-[#FFF9F3]/95 backdrop-blur-md"
       >
-        <div className="wolfy-container flex h-[68px] items-center justify-between gap-2 xl:gap-4">
-          {/* Left: Brand + Campus Selector */}
-          <div className="flex min-w-0 shrink items-center gap-2 xl:gap-3">
+        <div className="wolfy-container flex h-[68px] items-center justify-between gap-4">
+          {/* LEFT SECTION: WOLFY Logo + College Selector (fixed sensible width, never collides) */}
+          <div className="flex shrink-0 items-center gap-3">
             <button
               type="button"
               onClick={() => go('home')}
-              className="flex shrink-0 items-center gap-2 rounded-xl pr-0.5 text-left transition hover:opacity-90"
+              className="flex shrink-0 items-center gap-2.5 rounded-xl pr-0.5 text-left transition hover:opacity-90"
             >
-              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-[#0B0F1A] shadow-xs xl:h-10 xl:w-10">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#0B0F1A] shadow-xs">
                 <img src="/brand/wolfy-logo.jpg" alt="WOLFY" className="h-full w-full object-cover" />
               </div>
               <div className="leading-tight">
-                <span className="font-display block text-[16px] font-extrabold tracking-tight text-[#17233D] xl:text-[17px]">
+                <span className="font-display block text-[17px] font-extrabold tracking-tight text-[#17233D]">
                   WOLF<span className="text-[#FC8019]">Y</span>
                 </span>
-                <span className="hidden text-[10px] font-semibold tracking-wide text-slate-500 xl:block">
+                <span className="hidden text-[10px] font-semibold tracking-wide text-slate-500 sm:block">
                   CAMPUS CONNECT
                 </span>
               </div>
@@ -154,7 +154,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
             <div className="hidden h-7 w-px shrink-0 bg-[#E5DDD2] md:block" />
 
             {/* Campus Selector */}
-            <div className="relative hidden min-w-0 md:block">
+            <div className="relative hidden shrink-0 md:block">
               <button
                 type="button"
                 title={selectedCollege?.name ?? 'Select Campus'}
@@ -163,11 +163,11 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   setNotifOpen(false)
                   setProfileOpen(false)
                 }}
-                className="flex h-10 min-w-0 max-w-[190px] items-center gap-1.5 rounded-[10px] border border-[#DDD3C6] bg-white px-2.5 text-left transition hover:border-[#FC8019]/60 lg:max-w-[148px] xl:max-w-[205px] xl:gap-2 xl:px-3"
+                className="flex h-10 w-[188px] items-center gap-2 rounded-[10px] border border-[#DDD3C6] bg-white px-2.5 text-left transition hover:border-[#FC8019]/60 xl:w-[196px] 2xl:w-[220px]"
               >
                 <MapPin className="h-4 w-4 shrink-0 text-[#FC8019]" />
                 <div className="min-w-0 flex-1 leading-tight">
-                  <span className="block truncate text-[9px] font-semibold uppercase tracking-wide text-slate-400 xl:text-[10px]">
+                  <span className="block truncate text-[9.5px] font-semibold uppercase tracking-wide text-slate-400">
                     Delivering to
                   </span>
                   <span className="block truncate text-xs font-bold text-[#17233D]">
@@ -232,8 +232,11 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
             </div>
           </div>
 
-          {/* Center: Desktop Nav Links */}
-          <nav className="hidden shrink-0 items-center gap-0.5 lg:flex xl:gap-1" aria-label="Primary navigation">
+          {/* CENTER SECTION: Navigation Links (occupies flexible middle space, zero overlap) */}
+          <nav
+            className="hidden min-w-0 flex-1 items-center justify-center gap-1 xl:flex 2xl:gap-1.5"
+            aria-label="Primary navigation"
+          >
             {navItems.map((item) => {
               const isActive =
                 activeView === item.view ||
@@ -244,10 +247,10 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   key={item.view}
                   type="button"
                   onClick={() => go(item.view)}
-                  className={`h-9 whitespace-nowrap rounded-lg px-2 text-[12px] font-semibold transition xl:px-2.5 xl:text-[13px] ${
+                  className={`inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold transition 2xl:px-3.5 ${
                     isActive
                       ? 'bg-[#FFF1E6] text-[#E06B0A]'
-                      : 'text-[#17233D]/80 hover:bg-[#17233D]/5 hover:text-[#17233D]'
+                      : 'text-[#17233D]/85 hover:bg-[#17233D]/5 hover:text-[#17233D]'
                   }`}
                 >
                   {item.label === 'Explore Restaurants' ? 'Restaurants' : item.label}
@@ -256,8 +259,8 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
             })}
           </nav>
 
-          {/* Right: Actions */}
-          <div className="flex shrink-0 items-center gap-1.5 xl:gap-2">
+          {/* RIGHT SECTION: Actions */}
+          <div className="flex shrink-0 items-center gap-2">
             {/* Notifications */}
             <div className="relative hidden sm:block">
               <button
@@ -441,21 +444,21 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               )}
             </div>
 
-            {/* Mobile Hamburger */}
+            {/* Mobile/Tablet Hamburger (shown below xl so nav links never overlap campus selector) */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle menu"
-              className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#DDD3C6] bg-white text-[#17233D] lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#DDD3C6] bg-white text-[#17233D] xl:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu */}
+        {/* Mobile/Tablet Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="border-t border-[#EAE2D8] bg-white px-4 py-4 shadow-lg lg:hidden">
+          <div className="border-t border-[#EAE2D8] bg-white px-4 py-4 shadow-lg xl:hidden">
             <div className="mb-3">
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-400">
                 Delivering to campus

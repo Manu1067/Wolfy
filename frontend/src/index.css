@@ -46,10 +46,10 @@
   --text-xs: 0.75rem;                               /* 12px */
 
   /* Layout & Spacing */
-  --container-max: 1240px;
+  --container-max: 1600px;
   --nav-height: 68px;
-  --space-page-x: clamp(16px, 3vw, 32px);
-  --space-section: clamp(32px, 4.5vw, 52px);
+  --space-page-x: 16px;
+  --space-section: clamp(32px, 4vw, 52px);
   --card-pad: 20px;
   --card-pad-lg: 24px;
 
@@ -126,26 +126,44 @@ textarea:focus-visible {
    ============================================ */
 @layer components {
   .wolfy-container {
-    width: 100%;
+    width: calc(100% - 32px);
     max-width: var(--container-max);
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: var(--space-page-x);
-    padding-right: var(--space-page-x);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 640px) {
+    .wolfy-container {
+      width: calc(100% - 48px);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .wolfy-container {
+      width: calc(100% - 64px);
+    }
   }
 
   .wolfy-page {
-    width: 100%;
+    width: calc(100% - 32px);
     max-width: var(--container-max);
-    margin-left: auto;
-    margin-right: auto;
-    padding-left: var(--space-page-x);
-    padding-right: var(--space-page-x);
+    margin-inline: auto;
     padding-top: 28px;
     padding-bottom: 48px;
     display: flex;
     flex-direction: column;
     gap: 28px;
+  }
+
+  @media (min-width: 640px) {
+    .wolfy-page {
+      width: calc(100% - 48px);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .wolfy-page {
+      width: calc(100% - 64px);
+    }
   }
 
   .wolfy-kicker {

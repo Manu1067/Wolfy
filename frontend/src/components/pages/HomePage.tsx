@@ -92,7 +92,7 @@ export function HomePage({
       if (sortBy === 'price') return a.avgPriceForTwo - b.avgPriceForTwo
       return (b.campusSpecial ? 1 : 0) - (a.campusSpecial ? 1 : 0) || b.rating - a.rating
     })
-    return sorted.slice(0, 9)
+    return sorted.slice(0, 8)
   }, [restaurants, category, searchQuery, sortBy])
 
   return (
@@ -103,8 +103,8 @@ export function HomePage({
           className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#FC8019]/15 blur-3xl"
           aria-hidden="true"
         />
-        <div className="wolfy-container grid grid-cols-1 items-center gap-8 py-10 lg:grid-cols-12 lg:gap-10 lg:py-14">
-          <div className="relative z-10 lg:col-span-6">
+        <div className="wolfy-container grid grid-cols-1 items-center gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
+          <div className="relative z-10 lg:col-span-5 xl:col-span-5">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-amber-200">
               <MapPin className="h-3.5 w-3.5 text-[#FC8019]" />
               <span>Pilot Campus: {college.name}</span>
@@ -147,9 +147,9 @@ export function HomePage({
           </div>
 
           {/* Authentic Restaurant Food Mosaic */}
-          <div className="relative z-10 lg:col-span-6">
-            <div className="grid grid-cols-12 gap-3">
-              <div className="col-span-7 aspect-[4/4.2] overflow-hidden rounded-2xl border border-white/10 shadow-xl">
+          <div className="relative z-10 lg:col-span-7 xl:col-span-7">
+            <div className="grid grid-cols-12 gap-3.5">
+              <div className="col-span-7 aspect-[16/13] overflow-hidden rounded-2xl border border-white/10 shadow-xl">
                 <FoodImage
                   src={FOOD_PHOTOS.biryani1}
                   fallback={LOCAL_FALLBACKS.biryani}
@@ -401,7 +401,7 @@ export function HomePage({
             </button>
           </div>
         ) : (
-          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visibleRestaurants.map((r) => (
               <RestaurantCard key={r.id} restaurant={r} onViewMenu={onOpenRestaurant} />
             ))}

@@ -199,7 +199,7 @@ export function RestaurantDetailPage({
       </div>
 
       {/* Menu List */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {visibleItems.map((item) => {
           const qty = cartQtyFor(item.id)
           return (

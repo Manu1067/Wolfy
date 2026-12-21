@@ -361,7 +361,7 @@ export function AdminDashboardPage({
             <input value={newRestOffer} onChange={(e) => setNewRestOffer(e.target.value)} placeholder="Student offer text" className="rounded-xl border border-[#E5DDD2] px-3 py-2 text-xs sm:col-span-5" />
           </form>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {restaurants.map((r) => (
               <div key={r.id} className="flex flex-col justify-between gap-3 rounded-2xl border border-[#ECE6DE] bg-white p-4">
                 <div>
