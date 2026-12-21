@@ -205,7 +205,7 @@ export function CollegeAdminDashboardPage({
       liveDashboard?.college.campusCode ||
       ''
     : assignedCollege
-      ? `${assignedCollege.city}, ${assignedCollege.state} · ${assignedCollege.code}`
+      ? `${assignedCollege.city}, ${assignedCollege.state} · ${assignedCollege.campusCode}`
       : ''
 
   return (

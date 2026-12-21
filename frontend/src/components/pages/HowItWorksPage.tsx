@@ -56,7 +56,7 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
       subtitle: 'Single consolidated drop',
       text: 'Orders arrive together at the designated campus collection point, cutting 10–15 km last-mile delivery costs.',
       icon: Truck,
-      image: FOOD_PHOTOS.wrap1,
+      image: FOOD_PHOTOS.roll1,
       fallback: LOCAL_FALLBACKS.wrap,
     },
     {
