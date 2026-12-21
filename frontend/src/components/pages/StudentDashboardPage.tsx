@@ -16,6 +16,7 @@ import { useAuthStore } from '../../store/authStore'
 import { RestaurantCard } from '../layout/RestaurantCard'
 import { OrderStatusBadge } from '../ui/StatusBadge'
 import { RoleDashboards } from '../RoleDashboards'
+import { PortalAccessDenied } from '../ui/PortalAccessDenied'
 import type { RouteView } from '../../types/app'
 
 export function StudentDashboardPage({
@@ -39,6 +40,8 @@ export function StudentDashboardPage({
   const coupons = useWolfyStore((s) => s.coupons)
   const reorderItems = useWolfyStore((s) => s.reorderItems)
   const backendUser = useAuthStore((s) => s.user)
+  const activeRole = demoUser?.role ?? backendUser?.role ?? null
+  const isAuthorizedStudent = activeRole === 'STUDENT'
 
   const [tab, setTab] = useState<'overview' | 'profile' | 'favourites' | 'backend'>('overview')
   const [name, setName] = useState(demoUser?.fullName ?? 'Guest Student')
@@ -54,6 +57,18 @@ export function StudentDashboardPage({
   const handleSave = (e: FormEvent) => {
     e.preventDefault()
     updateDemoProfile({ fullName: name, phone, department, yearOfStudy })
+  }
+
+  if (!isAuthorizedStudent) {
+    return (
+      <PortalAccessDenied
+        portalName="Student Portal"
+        requiredRoleLabel="Student"
+        currentRole={activeRole}
+        description="The Student Dashboard, campus benefits wallet, and personal order controls are reserved for signed-in student accounts."
+        onNavigate={onNavigate}
+      />
+    )
   }
 
   return (

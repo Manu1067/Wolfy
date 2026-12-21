@@ -6,9 +6,7 @@ import {
   CheckCircle2,
   Clock,
   GraduationCap,
-  Lock,
   Search,
-  ShieldAlert,
   UserCheck,
   Users,
   XCircle,
@@ -23,6 +21,7 @@ import { useWolfyStore } from '../../store/wolfyStore'
 import type { CollegeAdminDashboardResponse } from '../../types/auth'
 import type { RouteView } from '../../types/app'
 import { RoleDashboards } from '../RoleDashboards'
+import { PortalAccessDenied } from '../ui/PortalAccessDenied'
 import { ApprovalBadge } from '../ui/StatusBadge'
 
 type StatusFilter = 'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'
@@ -42,7 +41,7 @@ export function CollegeAdminDashboardPage({
   const accessToken = useAuthStore((s) => s.accessToken)
   const ensureFreshAccessToken = useAuthStore((s) => s.ensureFreshAccessToken)
 
-  const isBackendCollegeAdmin = backendUser?.role === 'COLLEGE_ADMIN'
+  const isBackendCollegeAdmin = !demoUser && backendUser?.role === 'COLLEGE_ADMIN'
   const isDemoCollegeAdmin = demoUser?.role === 'COLLEGE_ADMIN'
   const isAuthorized = isBackendCollegeAdmin || isDemoCollegeAdmin
 
@@ -149,36 +148,13 @@ export function CollegeAdminDashboardPage({
 
   if (!isAuthorized) {
     return (
-      <div className="wolfy-page">
-        <div className="mx-auto max-w-xl rounded-[20px] border border-[#EAE2D8] bg-white p-8 text-center shadow-[0_8px_28px_rgba(23,35,61,0.06)]">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF3E8] text-[#FC8019]">
-            <Lock className="h-7 w-7" />
-          </div>
-          <span className="wolfy-kicker mx-auto">
-            <ShieldAlert className="h-3.5 w-3.5" /> College Administrator Access Only
-          </span>
-          <h1 className="wolfy-page-title mt-3">Dedicated College Admin Dashboard</h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            This portal is restricted strictly to authorized College Administrators managing their own campus&apos;s student identity verification. Students and external roles cannot access college verification controls.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('login')}
-              className="wolfy-btn-primary"
-            >
-              Sign In as College Admin
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="wolfy-btn-secondary"
-            >
-              Back to Home
-            </button>
-          </div>
-        </div>
-      </div>
+      <PortalAccessDenied
+        portalName="College Admin Portal"
+        requiredRoleLabel="College Administrator"
+        currentRole={demoUser?.role ?? backendUser?.role ?? null}
+        description="This portal is restricted strictly to authorized College Administrators managing their own campus's student identity verification. Students and external roles cannot access college verification controls."
+        onNavigate={onNavigate}
+      />
     )
   }
 

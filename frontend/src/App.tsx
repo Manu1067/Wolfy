@@ -189,7 +189,7 @@ function App() {
         )}
         {view === 'college-admin' && <CollegeAdminDashboardPage onNavigate={navigate} />}
         {view === 'admin' && <AdminDashboardPage onNavigate={navigate} />}
-        {view === 'partner' && <PartnerDashboardPage />}
+        {view === 'partner' && <PartnerDashboardPage onNavigate={navigate} />}
       </main>
 
       <Footer onNavigate={navigate} />

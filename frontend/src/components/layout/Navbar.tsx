@@ -80,6 +80,13 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
     { label: 'My Orders', view: 'orders' },
   ]
 
+  const portalItems: Array<{ label: string; view: RouteView; icon: typeof LayoutDashboard }> = [
+    { label: 'Student Portal', view: 'dashboard', icon: LayoutDashboard },
+    { label: 'College Admin Portal', view: 'college-admin', icon: Building2 },
+    { label: 'Platform Admin Portal', view: 'admin', icon: Shield },
+    { label: 'Restaurant Partner Portal', view: 'partner', icon: Store },
+  ]
+
   const go = (v: RouteView) => {
     setMobileMenuOpen(false)
     setCollegeOpen(false)
@@ -335,16 +342,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                       )}
                     </div>
                   </div>
-                  <div className="space-y-0.5 py-1">
-                    {activeUser.role === 'STUDENT' && (
-                      <button
-                        type="button"
-                        onClick={() => go('dashboard')}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        <LayoutDashboard className="h-4 w-4 text-[#FC8019]" /> My Dashboard
-                      </button>
-                    )}
+                  <div className="space-y-0.5 py-1.5">
                     <button
                       type="button"
                       onClick={() => go('orders')}
@@ -352,35 +350,42 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                     >
                       <Package className="h-4 w-4 text-[#FC8019]" /> My Orders & Tracking
                     </button>
-                    {activeUser.role === 'COLLEGE_ADMIN' && (
-                      <button
-                        type="button"
-                        onClick={() => go('college-admin')}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        <Building2 className="h-4 w-4 text-[#17233D]" /> College Admin Portal
-                      </button>
-                    )}
-                    {(activeUser.role === 'ADMIN' || activeUser.role === 'PLATFORM_ADMIN') && (
-                      <button
-                        type="button"
-                        onClick={() => go('admin')}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        <Shield className="h-4 w-4 text-[#17233D]" /> Platform Admin Console
-                      </button>
-                    )}
-                    {(activeUser.role === 'RESTAURANT_PARTNER' ||
-                      activeUser.role === 'ADMIN' ||
-                      activeUser.role === 'PLATFORM_ADMIN') && (
-                      <button
-                        type="button"
-                        onClick={() => go('partner')}
-                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        <Store className="h-4 w-4 text-[#17233D]" /> Partner Portal
-                      </button>
-                    )}
+                  </div>
+                  <div className="border-t border-slate-100 py-1.5">
+                    <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      Switch Portal
+                    </p>
+                    <div className="space-y-0.5">
+                      {portalItems.map(({ label, view, icon: Icon }) => {
+                        const isCurrentPortal = activeView === view
+                        return (
+                          <button
+                            key={view}
+                            type="button"
+                            onClick={() => go(view)}
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
+                              isCurrentPortal
+                                ? 'bg-[#FFF1E6] text-[#E06B0A]'
+                                : 'text-slate-700 hover:bg-slate-50'
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              <Icon
+                                className={`h-4 w-4 shrink-0 ${
+                                  isCurrentPortal ? 'text-[#FC8019]' : 'text-[#17233D]'
+                                }`}
+                              />
+                              <span className="truncate">{label}</span>
+                            </span>
+                            {isCurrentPortal && (
+                              <span className="shrink-0 rounded-full bg-[#FC8019] px-1.5 py-0.5 text-[9px] font-bold text-white">
+                                Active
+                              </span>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
                   </div>
                   <div className="border-t border-slate-100 pt-1">
                     <button
@@ -454,44 +459,38 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               >
                 Register College
               </button>
-              {activeUser?.role === 'COLLEGE_ADMIN' && (
-                <button
-                  type="button"
-                  onClick={() => go('college-admin')}
-                  className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
-                >
-                  College Admin Portal
-                </button>
-              )}
-              {(activeUser?.role === 'ADMIN' || activeUser?.role === 'PLATFORM_ADMIN') && (
-                <button
-                  type="button"
-                  onClick={() => go('admin')}
-                  className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
-                >
-                  Platform Admin
-                </button>
-              )}
-              {(activeUser?.role === 'RESTAURANT_PARTNER' ||
-                activeUser?.role === 'ADMIN' ||
-                activeUser?.role === 'PLATFORM_ADMIN') && (
-                <button
-                  type="button"
-                  onClick={() => go('partner')}
-                  className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
-                >
-                  Partner Portal
-                </button>
-              )}
-              {(!activeUser || activeUser.role === 'STUDENT') && (
-                <button
-                  type="button"
-                  onClick={() => go('dashboard')}
-                  className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
-                >
-                  Student Portal
-                </button>
-              )}
+            </div>
+            <div className="mt-3 border-t border-slate-100 pt-3">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Switch Portal
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {portalItems.map(({ label, view, icon: Icon }) => {
+                  const isCurrentPortal = activeView === view
+                  return (
+                    <button
+                      key={view}
+                      type="button"
+                      onClick={() => go(view)}
+                      className={`flex items-center justify-between gap-1.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold ${
+                        isCurrentPortal
+                          ? 'bg-[#FFF1E6] text-[#E06B0A]'
+                          : 'bg-slate-50 text-[#17233D]'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <Icon className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">{label}</span>
+                      </span>
+                      {isCurrentPortal && (
+                        <span className="shrink-0 rounded-full bg-[#FC8019] px-1.5 py-0.5 text-[9px] font-bold text-white">
+                          Active
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           </div>
         )}

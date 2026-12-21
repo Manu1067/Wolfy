@@ -12,12 +12,23 @@ import {
   XCircle,
 } from 'lucide-react'
 import { LOCAL_FALLBACKS } from '../../data/foodImages'
+import { useAuthStore } from '../../store/authStore'
 import { useWolfyStore } from '../../store/wolfyStore'
+import type { RouteView } from '../../types/app'
 import { BarChartCard } from '../ui/Charts'
 import { FoodImage } from '../ui/FoodImage'
+import { PortalAccessDenied } from '../ui/PortalAccessDenied'
 import { OrderStatusBadge, VegIndicator } from '../ui/StatusBadge'
 
-export function PartnerDashboardPage() {
+export function PartnerDashboardPage({
+  onNavigate,
+}: {
+  onNavigate?: (view: RouteView) => void
+}) {
+  const demoUser = useWolfyStore((s) => s.currentDemoUser)
+  const backendUser = useAuthStore((s) => s.user)
+  const isAuthorizedPartner = demoUser?.role === 'RESTAURANT_PARTNER'
+
   const restaurants = useWolfyStore((s) => s.restaurants)
   const menuItems = useWolfyStore((s) => s.menuItems)
   const orders = useWolfyStore((s) => s.orders)
@@ -48,6 +59,18 @@ export function PartnerDashboardPage() {
 
   const myOrders = orders.filter((o) => o.restaurantId === restaurant?.id)
   const revenue = myOrders.reduce((acc, o) => acc + o.subtotal, 0)
+
+  if (!isAuthorizedPartner) {
+    return (
+      <PortalAccessDenied
+        portalName="Restaurant Partner Portal"
+        requiredRoleLabel="Restaurant Partner"
+        currentRole={demoUser?.role ?? backendUser?.role ?? null}
+        description="Kitchen order acceptance, slot prep status updates, and menu stock controls are restricted to authorized Restaurant Partner accounts."
+        onNavigate={onNavigate}
+      />
+    )
+  }
 
   return (
     <div className="wolfy-page">

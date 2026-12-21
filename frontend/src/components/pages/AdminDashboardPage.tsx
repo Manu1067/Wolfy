@@ -4,12 +4,10 @@ import {
   Building2,
   CheckCircle2,
   IndianRupee,
-  Lock,
   Package,
   Plus,
   RefreshCw,
   Shield,
-  ShieldAlert,
   Sliders,
   Store,
   Trash2,
@@ -23,6 +21,7 @@ import { useWolfyStore } from '../../store/wolfyStore'
 import { FOOD_PHOTOS, LOCAL_FALLBACKS } from '../../data/foodImages'
 import { RoleDashboards } from '../RoleDashboards'
 import { BarChartCard, SparklineAreaCard } from '../ui/Charts'
+import { PortalAccessDenied } from '../ui/PortalAccessDenied'
 import { ApprovalBadge, BatchStatusBadge, OrderStatusBadge } from '../ui/StatusBadge'
 import type { BatchStatus, RouteView } from '../../types/app'
 
@@ -35,8 +34,9 @@ export function AdminDashboardPage({
 }) {
   const demoUser = useWolfyStore((s) => s.currentDemoUser)
   const backendUser = useAuthStore((s) => s.user)
+  const activeRole = demoUser?.role ?? backendUser?.role ?? null
   const isAuthorizedPlatformAdmin =
-    demoUser?.role === 'ADMIN' || backendUser?.role === 'PLATFORM_ADMIN'
+    activeRole === 'ADMIN' || activeRole === 'PLATFORM_ADMIN'
 
   const colleges = useWolfyStore((s) => s.colleges)
   const restaurants = useWolfyStore((s) => s.restaurants)
@@ -132,46 +132,13 @@ export function AdminDashboardPage({
 
   if (!isAuthorizedPlatformAdmin) {
     return (
-      <div className="wolfy-page">
-        <div className="mx-auto max-w-xl rounded-[20px] border border-[#EAE2D8] bg-white p-8 text-center shadow-[0_8px_28px_rgba(23,35,61,0.06)]">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF3E8] text-[#FC8019]">
-            <Lock className="h-7 w-7" />
-          </div>
-          <span className="wolfy-kicker mx-auto">
-            <ShieldAlert className="h-3.5 w-3.5" /> WOLFY Platform Admin Only
-          </span>
-          <h1 className="wolfy-page-title mt-3">Platform Operations Console Restricted</h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Platform-wide restaurant onboarding, batch controls, and college approvals require a WOLFY Platform Admin account. College Admins should use their dedicated College Admin Portal.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {demoUser?.role === 'COLLEGE_ADMIN' || backendUser?.role === 'COLLEGE_ADMIN' ? (
-              <button
-                type="button"
-                onClick={() => onNavigate?.('college-admin')}
-                className="wolfy-btn-primary"
-              >
-                Open College Admin Portal
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onNavigate?.('login')}
-                className="wolfy-btn-primary"
-              >
-                Sign In as Platform Admin
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onNavigate?.('home')}
-              className="wolfy-btn-secondary"
-            >
-              Back to Home
-            </button>
-          </div>
-        </div>
-      </div>
+      <PortalAccessDenied
+        portalName="Platform Admin Portal"
+        requiredRoleLabel="WOLFY Platform Administrator"
+        currentRole={demoUser?.role ?? backendUser?.role ?? null}
+        description="Platform-wide restaurant onboarding, batch controls, and college approvals require a WOLFY Platform Admin account. College Admins should use their dedicated College Admin Portal."
+        onNavigate={onNavigate}
+      />
     )
   }
 
