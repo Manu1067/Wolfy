@@ -1055,6 +1055,27 @@ export const useWolfyStore = create<WolfyStoreState>()(
     }),
     {
       name: 'wolfy-campus-store-v2',
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState as Partial<WolfyStoreState> | undefined) ?? {}
+        const mergedUsers = [...(persisted.users ?? currentState.users)]
+        for (const seedUser of INITIAL_DEMO_USERS) {
+          if (!mergedUsers.some((u) => u.id === seedUser.id || u.email.toLowerCase() === seedUser.email.toLowerCase())) {
+            mergedUsers.push(seedUser)
+          }
+        }
+        const mergedRequests = [...(persisted.verificationRequests ?? currentState.verificationRequests)]
+        for (const seedReq of INITIAL_VERIFICATION_REQUESTS) {
+          if (!mergedRequests.some((r) => r.id === seedReq.id)) {
+            mergedRequests.push(seedReq)
+          }
+        }
+        return {
+          ...currentState,
+          ...persisted,
+          users: mergedUsers,
+          verificationRequests: mergedRequests,
+        }
+      },
       partialize: (state) => ({
         selectedCollegeId: state.selectedCollegeId,
         colleges: state.colleges,

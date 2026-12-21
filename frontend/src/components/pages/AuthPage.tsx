@@ -28,6 +28,7 @@ export function AuthPage({
   const registerDemoStudent = useWolfyStore((s) => s.registerDemoStudent)
   const showToast = useWolfyStore((s) => s.showToast)
   const setAuthSession = useAuthStore((s) => s.setAuthSession)
+  const clearBackendSession = useAuthStore((s) => s.clearSession)
 
   const [tab, setTab] = useState<'login' | 'register' | 'forgot'>(initialTab)
   const [error, setError] = useState<string | null>(null)
@@ -61,6 +62,7 @@ export function AuthPage({
     // Check demo credentials first for seamless prototype usage
     const demoRes = demoLogin(email)
     if (demoRes.ok && demoRes.user) {
+      clearBackendSession()
       if (demoRes.user.role === 'ADMIN') onNavigate('admin')
       else if (demoRes.user.role === 'COLLEGE_ADMIN') onNavigate('college-admin')
       else if (demoRes.user.role === 'RESTAURANT_PARTNER') onNavigate('partner')
@@ -70,6 +72,7 @@ export function AuthPage({
     // Fall back to live Spring Boot backend login if available
     try {
       const response = await loginUser({ email: email.trim(), password })
+      useWolfyStore.setState({ currentDemoUser: null })
       setAuthSession(response)
       showToast('Signed in via live WOLFY backend!')
       if (response.user.role === 'COLLEGE_ADMIN') onNavigate('college-admin')
@@ -110,8 +113,14 @@ export function AuthPage({
   }
 
   const quickLogin = (demoEmail: string, target: RouteView) => {
+    setError(null)
     const res = demoLogin(demoEmail)
-    if (res.ok) onNavigate(target)
+    if (res.ok) {
+      clearBackendSession()
+      onNavigate(target)
+    } else {
+      setError(res.error ?? 'Unable to sign in with this demo account.')
+    }
   }
 
   return (

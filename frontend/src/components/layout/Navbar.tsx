@@ -57,6 +57,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
   const [notifOpen, setNotifOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [portalAccessNotice, setPortalAccessNotice] = useState<string | null>(null)
 
   const headerRef = useRef<HTMLElement | null>(null)
   useEffect(() => {
@@ -80,19 +81,47 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
     { label: 'My Orders', view: 'orders' },
   ]
 
-  const portalItems: Array<{ label: string; view: RouteView; icon: typeof LayoutDashboard }> = [
-    { label: 'Student Portal', view: 'dashboard', icon: LayoutDashboard },
-    { label: 'College Admin Portal', view: 'college-admin', icon: Building2 },
-    { label: 'Platform Admin Portal', view: 'admin', icon: Shield },
-    { label: 'Restaurant Partner Portal', view: 'partner', icon: Store },
+  const portalItems: Array<{ label: string; requiredRoleLabel: string; view: RouteView; icon: typeof LayoutDashboard }> = [
+    { label: 'Student Portal', requiredRoleLabel: 'Student', view: 'dashboard', icon: LayoutDashboard },
+    { label: 'College Admin Portal', requiredRoleLabel: 'College Admin', view: 'college-admin', icon: Building2 },
+    { label: 'Platform Admin Portal', requiredRoleLabel: 'Platform Admin', view: 'admin', icon: Shield },
+    { label: 'Restaurant Partner Portal', requiredRoleLabel: 'Restaurant Partner', view: 'partner', icon: Store },
   ]
+
+  const canAccessPortal = (portalView: RouteView, role: string | null | undefined): boolean => {
+    switch (portalView) {
+      case 'dashboard':
+        return role === 'STUDENT'
+      case 'college-admin':
+        return role === 'COLLEGE_ADMIN'
+      case 'admin':
+        return role === 'ADMIN' || role === 'PLATFORM_ADMIN'
+      case 'partner':
+        return role === 'RESTAURANT_PARTNER'
+      default:
+        return true
+    }
+  }
 
   const go = (v: RouteView) => {
     setMobileMenuOpen(false)
     setCollegeOpen(false)
     setNotifOpen(false)
     setProfileOpen(false)
+    setPortalAccessNotice(null)
     onNavigate(v)
+  }
+
+  const handlePortalSwitch = (portal: (typeof portalItems)[number]) => {
+    const role = activeUser?.role ?? null
+    if (!canAccessPortal(portal.view, role)) {
+      const currentRoleText = role ? role.replace(/_/g, ' ') : 'Guest'
+      const msg = `Access denied: ${portal.label} requires ${portal.requiredRoleLabel} permissions (signed in as ${currentRoleText}).`
+      setPortalAccessNotice(msg)
+      showToast(msg)
+      return
+    }
+    go(portal.view)
   }
 
   return (
@@ -303,6 +332,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   type="button"
                   onClick={() => {
                     setProfileOpen((v) => !v)
+                    setPortalAccessNotice(null)
                     setNotifOpen(false)
                     setCollegeOpen(false)
                   }}
@@ -356,13 +386,14 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                       Switch Portal
                     </p>
                     <div className="space-y-0.5">
-                      {portalItems.map(({ label, view, icon: Icon }) => {
+                      {portalItems.map((portal) => {
+                        const { label, view, icon: Icon } = portal
                         const isCurrentPortal = activeView === view
                         return (
                           <button
                             key={view}
                             type="button"
-                            onClick={() => go(view)}
+                            onClick={() => handlePortalSwitch(portal)}
                             className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition ${
                               isCurrentPortal
                                 ? 'bg-[#FFF1E6] text-[#E06B0A]'
@@ -386,6 +417,11 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                         )
                       })}
                     </div>
+                    {portalAccessNotice && (
+                      <p className="mx-1 mt-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium leading-snug text-amber-900">
+                        {portalAccessNotice}
+                      </p>
+                    )}
                   </div>
                   <div className="border-t border-slate-100 pt-1">
                     <button
@@ -465,13 +501,14 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                 Switch Portal
               </p>
               <div className="grid grid-cols-2 gap-2">
-                {portalItems.map(({ label, view, icon: Icon }) => {
+                {portalItems.map((portal) => {
+                  const { label, view, icon: Icon } = portal
                   const isCurrentPortal = activeView === view
                   return (
                     <button
                       key={view}
                       type="button"
-                      onClick={() => go(view)}
+                      onClick={() => handlePortalSwitch(portal)}
                       className={`flex items-center justify-between gap-1.5 rounded-xl px-3 py-2.5 text-left text-xs font-bold ${
                         isCurrentPortal
                           ? 'bg-[#FFF1E6] text-[#E06B0A]'
@@ -491,6 +528,11 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   )
                 })}
               </div>
+              {portalAccessNotice && (
+                <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900">
+                  {portalAccessNotice}
+                </p>
+              )}
             </div>
           </div>
         )}
