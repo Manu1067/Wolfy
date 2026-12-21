@@ -6,7 +6,7 @@ const CURRENT_YEAR = new Date().getFullYear()
 export function Footer({ onNavigate }: { onNavigate: (view: RouteView) => void }) {
   return (
     <footer className="mt-16 border-t border-[#233252] bg-[#17233D] pb-24 text-slate-300 md:pb-10">
-      <div className="mx-auto max-w-[1380px] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="wolfy-container py-12">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-4">

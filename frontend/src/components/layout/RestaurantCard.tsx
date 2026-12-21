@@ -17,27 +17,28 @@ export function RestaurantCard({
   return (
     <article
       onClick={() => onViewMenu(restaurant.id)}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#ECE6DE] bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#FC8019]/40 hover:shadow-lg"
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#EAE2D8] bg-white shadow-[0_2px_10px_rgba(23,35,61,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#FC8019]/50 hover:shadow-[0_10px_26px_rgba(23,35,61,0.09)]"
     >
-      <div className="relative h-48 overflow-hidden bg-slate-100">
+      {/* Strict 16:10 image ratio across every restaurant grid */}
+      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#F5EFE8]">
         <FoodImage
           src={restaurant.image}
           fallback={restaurant.fallbackImage}
           alt={restaurant.name}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-[1.04]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/15" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent" />
 
-        {/* Top badges */}
+        {/* Top badges & Save */}
         <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {restaurant.campusSpecial && (
-              <span className="rounded-full bg-[#FC8019] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-xs">
+              <span className="rounded-md bg-[#FC8019] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-xs">
                 Campus Special
               </span>
             )}
             {restaurant.vegOnly && (
-              <span className="rounded-full bg-emerald-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-xs">
+              <span className="rounded-md bg-[#0F8A5F] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-xs">
                 Pure Veg
               </span>
             )}
@@ -49,63 +50,64 @@ export function RestaurantCard({
               e.stopPropagation()
               toggleFavourite(restaurant.id)
             }}
-            className={`flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-sm transition ${
-              saved ? 'bg-[#FC8019] text-white' : 'bg-black/40 text-white hover:bg-black/60'
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full backdrop-blur-sm transition ${
+              saved ? 'bg-[#FC8019] text-white' : 'bg-black/40 text-white hover:bg-black/65'
             }`}
           >
             <Heart className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} />
           </button>
         </div>
 
-        {/* Bottom offer overlay */}
+        {/* Bottom offer strip */}
         {restaurant.studentOffer && (
           <div className="absolute bottom-2.5 left-3 right-3 flex items-center gap-1.5 text-white">
             <Tag className="h-3.5 w-3.5 shrink-0 text-[#FC8019]" />
-            <span className="truncate text-xs font-extrabold tracking-tight drop-shadow-sm">
+            <span className="truncate text-xs font-bold tracking-tight drop-shadow-xs">
               {restaurant.studentOffer}
             </span>
           </div>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display line-clamp-1 text-[16px] font-bold text-[#17233D] group-hover:text-[#FC8019]">
+      {/* Standardized card body */}
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-2.5">
+          <h3 className="wolfy-card-title line-clamp-1 transition group-hover:text-[#FC8019]">
             {restaurant.name}
           </h3>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-600 px-1.5 py-0.5 text-xs font-bold text-white">
+          <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-[#0F8A5F] px-1.5 text-[11px] font-bold text-white">
             <Star className="h-3 w-3 fill-white" />
             {restaurant.rating.toFixed(1)}
           </span>
         </div>
 
-        <p className="mt-1 line-clamp-1 text-xs font-medium text-slate-500">
+        <p className="mt-1 line-clamp-1 text-[13px] font-medium text-slate-500">
           {restaurant.cuisines.join(' · ')}
         </p>
 
-        <div className="mt-2.5 flex items-center gap-3 text-xs font-semibold text-slate-600">
+        <div className="mt-2.5 flex items-center gap-2 text-xs font-semibold text-slate-600">
           <span className="inline-flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5 text-[#FC8019]" /> {restaurant.prepTime}
+            <Clock className="h-3.5 w-3.5 shrink-0 text-[#FC8019]" /> {restaurant.prepTime}
           </span>
-          <span>·</span>
+          <span className="text-slate-300">•</span>
           <span>₹{restaurant.avgPriceForTwo} for two</span>
-          <span>·</span>
+          <span className="text-slate-300">•</span>
           <span className="text-slate-400">{restaurant.priceRange}</span>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex min-h-[24px] flex-wrap gap-1.5">
           {restaurant.availableSlots.slice(0, 3).map((slot) => (
             <span
               key={slot}
-              className="rounded-md bg-[#FFF1E6] px-2 py-0.5 text-[10px] font-bold text-[#D9660A]"
+              className="rounded-md bg-[#FFF1E6] px-2 py-0.5 text-[10.5px] font-semibold text-[#D9660A]"
             >
               {slot}
             </span>
           ))}
         </div>
 
-        <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3">
-          <span className="text-[11px] font-medium text-slate-400">
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#F1EBE3] pt-3.5">
+          <span className="truncate text-[11.5px] font-medium text-slate-500">
             {restaurant.area} · {restaurant.reviewsCount} ratings
           </span>
           <button
@@ -114,7 +116,7 @@ export function RestaurantCard({
               e.stopPropagation()
               onViewMenu(restaurant.id)
             }}
-            className="rounded-lg bg-[#17233D] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#FC8019]"
+            className="wolfy-btn-navy wolfy-btn-sm shrink-0 hover:bg-[#FC8019] hover:border-[#FC8019]"
           >
             View Menu
           </button>

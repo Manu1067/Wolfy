@@ -94,7 +94,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
         ref={headerRef}
         className="sticky top-0 z-40 border-b border-[#ECE6DE] bg-[#FFF9F3]/95 backdrop-blur-md"
       >
-        <div className="mx-auto flex h-[72px] max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="wolfy-container flex h-[68px] items-center justify-between gap-3">
           {/* Left: Brand + Campus Selector */}
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -126,7 +126,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   setNotifOpen(false)
                   setProfileOpen(false)
                 }}
-                className="flex items-center gap-2 rounded-xl border border-[#E5DDD2] bg-white px-3 py-1.5 text-left transition hover:border-[#FC8019]/50"
+                className="flex h-10 items-center gap-2 rounded-[10px] border border-[#DDD3C6] bg-white px-3 text-left transition hover:border-[#FC8019]/60"
               >
                 <MapPin className="h-4 w-4 shrink-0 text-[#FC8019]" />
                 <div className="max-w-[175px] leading-tight">
@@ -196,7 +196,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
           </div>
 
           {/* Center: Desktop Nav Links */}
-          <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary navigation">
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary navigation">
             {navItems.map((item) => {
               const isActive =
                 activeView === item.view ||
@@ -207,13 +207,13 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   key={item.view}
                   type="button"
                   onClick={() => go(item.view)}
-                  className={`rounded-lg px-3 py-2 text-[13px] font-semibold transition ${
+                  className={`h-9 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-semibold transition ${
                     isActive
                       ? 'bg-[#FFF1E6] text-[#E06B0A]'
                       : 'text-[#17233D]/80 hover:bg-[#17233D]/5 hover:text-[#17233D]'
                   }`}
                 >
-                  {item.label}
+                  {item.label === 'Explore Restaurants' ? 'Restaurants' : item.label}
                 </button>
               )
             })}
@@ -387,7 +387,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle menu"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5DDD2] bg-white text-[#17233D] xl:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[#DDD3C6] bg-white text-[#17233D] lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -396,7 +396,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="border-t border-[#ECE6DE] bg-white px-4 py-4 shadow-lg xl:hidden">
+          <div className="border-t border-[#EAE2D8] bg-white px-4 py-4 shadow-lg lg:hidden">
             <div className="mb-3">
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-400">
                 Delivering to campus

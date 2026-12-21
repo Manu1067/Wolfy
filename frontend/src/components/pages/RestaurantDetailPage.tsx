@@ -72,26 +72,26 @@ export function RestaurantDetailPage({
   }
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-6 pb-28 sm:px-6 lg:px-8">
+    <div className="wolfy-page pb-28">
       <button
         type="button"
         onClick={() => onNavigate('restaurants')}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#17233D] transition hover:text-[#FC8019]"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#17233D] transition hover:text-[#FC8019]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Restaurants
       </button>
 
       {/* Banner */}
-      <div className="overflow-hidden rounded-3xl border border-[#ECE6DE] bg-white shadow-sm">
-        <div className="relative h-56 sm:h-72">
+      <div className="overflow-hidden rounded-[20px] border border-[#EAE2D8] bg-white shadow-[0_2px_10px_rgba(23,35,61,0.04)]">
+        <div className="relative h-56 sm:h-64">
           <FoodImage
             src={restaurant.bannerImage}
             fallback={restaurant.fallbackImage}
             alt={restaurant.name}
             loading="eager"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#17233D]/90 via-[#17233D]/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#17233D]/85 via-[#17233D]/30 to-transparent" />
           <div className="absolute right-4 top-4 flex gap-2">
             <button
               type="button"
@@ -165,22 +165,22 @@ export function RestaurantDetailPage({
       </div>
 
       {/* Menu Filters */}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <div className="wolfy-card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             value={dishSearch}
             onChange={(e) => setDishSearch(e.target.value)}
             placeholder="Search menu items..."
-            className="w-full rounded-xl border border-[#E5DDD2] bg-white py-2.5 pl-10 pr-4 text-sm text-[#17233D] focus:border-[#FC8019] focus:outline-none"
+            className="wolfy-input pl-10"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
           <button
             type="button"
             onClick={() => setVegOnly((v) => !v)}
-            className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-              vegOnly ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-[#E5DDD2] bg-white text-[#17233D]'
+            className={`wolfy-chip h-9 ${
+              vegOnly ? 'border-[#0F8A5F] bg-[#0F8A5F] text-white hover:text-white' : ''
             }`}
           >
             Veg Only
@@ -190,11 +190,7 @@ export function RestaurantDetailPage({
               key={cat}
               type="button"
               onClick={() => setMenuCat(cat)}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-                menuCat === cat
-                  ? 'border-[#17233D] bg-[#17233D] text-white'
-                  : 'border-[#E5DDD2] bg-white text-[#17233D] hover:border-[#FC8019]'
-              }`}
+              className={`wolfy-chip h-9 ${menuCat === cat ? 'wolfy-chip-active' : ''}`}
             >
               {cat}
             </button>
@@ -203,7 +199,7 @@ export function RestaurantDetailPage({
       </div>
 
       {/* Menu List */}
-      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {visibleItems.map((item) => {
           const qty = cartQtyFor(item.id)
           return (

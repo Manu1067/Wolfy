@@ -25,6 +25,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useWolfyStore } from '../../store/wolfyStore'
+import { FOOD_PHOTOS, LOCAL_FALLBACKS } from '../../data/foodImages'
 import { RestaurantCard } from '../layout/RestaurantCard'
 import { CountdownTimer } from '../ui/CountdownTimer'
 import { BatchStatusBadge } from '../ui/StatusBadge'
@@ -67,8 +68,7 @@ export function HomePage({
 
   const college = colleges.find((c) => c.id === selectedCollegeId) ?? colleges[0]
   const collegeBatches = batches.filter((b) => b.collegeId === college.id && b.mode === 'SCHEDULED')
-  const featuredBatch =
-    collegeBatches.find((b) => b.slotName === 'Dinner') ?? collegeBatches[0]
+  const featuredBatch = collegeBatches.find((b) => b.slotName === 'Dinner') ?? collegeBatches[0]
 
   const joined = featuredBatch?.participants.length ?? 0
   const target = featuredBatch?.minParticipants ?? college.minParticipants
@@ -100,41 +100,40 @@ export function HomePage({
       {/* HERO SECTION */}
       <section className="relative overflow-hidden bg-[#17233D] text-white">
         <div
-          className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#FC8019]/15 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#FC8019]/15 blur-3xl"
           aria-hidden="true"
         />
-        <div className="mx-auto grid max-w-[1380px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
+        <div className="wolfy-container grid grid-cols-1 items-center gap-8 py-10 lg:grid-cols-12 lg:gap-10 lg:py-14">
           <div className="relative z-10 lg:col-span-6">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-amber-200 backdrop-blur-sm">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-amber-200">
               <MapPin className="h-3.5 w-3.5 text-[#FC8019]" />
               <span>Pilot Campus: {college.name}</span>
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             </div>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[54px]">
+            <h1 className="wolfy-hero-title text-white">
               Your Campus. Your Food.{' '}
               <span className="text-[#FC8019]">Delivered Together.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-300">
               Bringing your favourite restaurants closer to campus. Order together, save more and enjoy scheduled food delivery directly to your college.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => onNavigate('restaurants')}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FC8019] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#FC8019]/25 transition hover:bg-[#E06B0A]"
+                className="wolfy-btn-primary wolfy-btn-lg"
               >
-                <UtensilsCrossed className="h-4 w-4" /> Order Food
-                <ArrowRight className="h-4 w-4" />
+                <UtensilsCrossed className="h-4 w-4" /> Order Food <ArrowRight className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('campus-delivery')}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+                className="inline-flex h-[44px] items-center justify-center gap-2 rounded-[10px] border border-white/25 bg-white/10 px-5 text-sm font-semibold text-white transition hover:bg-white/20"
               >
                 <Users className="h-4 w-4 text-[#FC8019]" /> Explore Campus Delivery
               </button>
             </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-300">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-300">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" /> ₹12 flat verified delivery
               </span>
@@ -147,60 +146,60 @@ export function HomePage({
             </div>
           </div>
 
-          {/* Realistic Food Mosaic */}
+          {/* Authentic Restaurant Food Mosaic */}
           <div className="relative z-10 lg:col-span-6">
-            <div className="grid grid-cols-12 gap-3 sm:gap-4">
-              <div className="col-span-7 overflow-hidden rounded-2xl border border-white/10 shadow-2xl">
+            <div className="grid grid-cols-12 gap-3">
+              <div className="col-span-7 aspect-[4/4.2] overflow-hidden rounded-2xl border border-white/10 shadow-xl">
                 <FoodImage
-                  src="/food/hero-biryani.jpg"
-                  fallback="/food/biryani.jpg"
-                  alt="Authentic Hyderabadi biryani bowl"
+                  src={FOOD_PHOTOS.biryani1}
+                  fallback={LOCAL_FALLBACKS.biryani}
+                  alt="Authentic Hyderabadi chicken dum biryani"
                   loading="eager"
-                  className="h-64 w-full object-cover sm:h-80"
+                  className="h-full w-full object-cover object-center"
                 />
               </div>
-              <div className="col-span-5 flex flex-col gap-3 sm:gap-4">
-                <div className="overflow-hidden rounded-2xl border border-white/10 shadow-xl">
+              <div className="col-span-5 grid grid-rows-2 gap-3">
+                <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
                   <FoodImage
-                    src="/food/hero-pizza.jpg"
-                    fallback="/food/hero-pizza.jpg"
-                    alt="Wood-fired campus pizza"
+                    src={FOOD_PHOTOS.pizza1}
+                    fallback={LOCAL_FALLBACKS.pizza}
+                    alt="Wood-fired margherita pizza"
                     loading="eager"
-                    className="h-[122px] w-full object-cover sm:h-[152px]"
+                    className="h-full w-full object-cover object-center"
                   />
                 </div>
-                <div className="overflow-hidden rounded-2xl border border-white/10 shadow-xl">
+                <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
                   <FoodImage
-                    src="/food/hero-burger.jpg"
-                    fallback="/food/burger.jpg"
-                    alt="Smash cheeseburger"
+                    src={FOOD_PHOTOS.burger1}
+                    fallback={LOCAL_FALLBACKS.burger}
+                    alt="Double smash cheeseburger"
                     loading="eager"
-                    className="h-[122px] w-full object-cover sm:h-[152px]"
+                    className="h-full w-full object-cover object-center"
                   />
                 </div>
               </div>
             </div>
-            {/* Floating Live Batch Pill */}
+
             {featuredBatch && (
               <button
                 type="button"
                 onClick={() => onNavigate('campus-delivery')}
-                className="mt-4 flex w-full items-center justify-between gap-3 rounded-2xl border border-white/15 bg-white p-3.5 text-left text-[#17233D] shadow-xl transition hover:-translate-y-0.5 sm:absolute sm:-bottom-5 sm:left-4 sm:mt-0 sm:w-auto sm:min-w-[300px]"
+                className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-white/15 bg-white p-3.5 text-left text-[#17233D] shadow-lg transition hover:-translate-y-0.5 sm:absolute sm:-bottom-4 sm:left-3 sm:mt-0 sm:w-auto sm:min-w-[290px]"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#FC8019]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF1E6] text-[#FC8019]">
                     <Users className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                    <p className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">
                       Live {featuredBatch.slotName} Batch
                     </p>
-                    <p className="text-sm font-extrabold text-[#17233D]">
+                    <p className="text-sm font-bold text-[#17233D]">
                       {joined}/{target} students joined
                     </p>
                   </div>
                 </div>
-                <span className="rounded-lg bg-[#FFF1E6] px-2.5 py-1 text-xs font-bold text-[#E06B0A]">
+                <span className="rounded-md bg-[#FFF1E6] px-2.5 py-1 text-xs font-bold text-[#D9660A]">
                   {needed > 0 ? `${needed} more` : 'Confirmed'}
                 </span>
               </button>
@@ -209,49 +208,49 @@ export function HomePage({
         </div>
       </section>
 
-      {/* CAMPUS AVAILABILITY SECTION */}
-      <section className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-3xl border border-[#ECE6DE] bg-white shadow-sm">
+      {/* CAMPUS AVAILABILITY */}
+      <section className="wolfy-container">
+        <div className="overflow-hidden rounded-[20px] border border-[#EAE2D8] bg-white shadow-[0_2px_10px_rgba(23,35,61,0.04)]">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="border-b border-[#ECE6DE] p-6 sm:p-8 lg:col-span-7 lg:border-b-0 lg:border-r">
+            <div className="border-b border-[#EAE2D8] p-6 sm:p-7 lg:col-span-7 lg:border-b-0 lg:border-r">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                  <span className={`h-2 w-2 rounded-full ${college.campusDeliveryEnabled ? 'bg-emerald-500 animate-pulse-soft' : 'bg-amber-500'}`} />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#0F8A5F]">
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      college.campusDeliveryEnabled ? 'bg-[#0F8A5F] animate-pulse-soft' : 'bg-amber-500'
+                    }`}
+                  />
                   {college.campusDeliveryEnabled ? 'Campus delivery available' : 'Pending college approval'}
                 </span>
                 {featuredBatch && <BatchStatusBadge status={featuredBatch.status} />}
               </div>
 
-              <h2 className="font-display mt-4 text-2xl font-extrabold text-[#17233D] sm:text-3xl">
-                {college.name}
-              </h2>
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
-                <span className="inline-flex items-center gap-1">
+              <h2 className="wolfy-section-title mt-4">{college.name}</h2>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-600">
+                <span className="inline-flex items-center gap-1.5">
                   <MapPin className="h-4 w-4 text-[#FC8019]" /> {college.deliveryLocation}
                 </span>
-                <span>·</span>
-                <span className="inline-flex items-center gap-1 font-medium text-[#17233D]">
-                  <Clock className="h-4 w-4 text-[#FC8019]" /> Next delivery: {featuredBatch ? featuredBatch.windowLabel.split('–')[0].trim() : '8:00 PM'}
+                <span className="text-slate-300">•</span>
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#17233D]">
+                  <Clock className="h-4 w-4 text-[#FC8019]" /> Next delivery:{' '}
+                  {featuredBatch ? featuredBatch.windowLabel.split('–')[0].trim() : '8:00 PM'}
                 </span>
               </p>
 
-              {/* Progress Bar */}
-              <div className="mt-6 rounded-2xl border border-[#F4E6D8] bg-[#FFF9F3] p-5">
-                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+              <div className="mt-5 rounded-2xl border border-[#F3E5D7] bg-[#FFF9F3] p-5">
+                <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <span className="text-2xl font-extrabold tabular-nums text-[#17233D]">
+                    <span className="font-display text-2xl font-extrabold tabular-nums text-[#17233D]">
                       {joined} / {target}
                     </span>
-                    <span className="ml-2 text-sm font-semibold text-slate-600">
-                      participating students
-                    </span>
+                    <span className="ml-2 text-xs font-semibold text-slate-600">participating students</span>
                   </div>
-                  <span className={`text-sm font-bold ${needed > 0 ? 'text-[#FC8019]' : 'text-emerald-700'}`}>
-                    {needed > 0 ? `${needed} more orders needed` : 'Minimum threshold reached!'}
+                  <span className={`text-xs font-bold ${needed > 0 ? 'text-[#E06B0A]' : 'text-[#0F8A5F]'}`}>
+                    {needed > 0 ? `${needed} more orders needed` : 'Minimum threshold reached'}
                   </span>
                 </div>
                 <div
-                  className="h-3.5 w-full overflow-hidden rounded-full bg-[#EFE5DA]"
+                  className="h-3 w-full overflow-hidden rounded-full bg-[#EFE5DA]"
                   role="progressbar"
                   aria-valuenow={joined}
                   aria-valuemin={0}
@@ -259,26 +258,24 @@ export function HomePage({
                 >
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
-                      needed === 0 ? 'bg-emerald-500' : 'bg-[#FC8019]'
+                      needed === 0 ? 'bg-[#0F8A5F]' : 'bg-[#FC8019]'
                     }`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                   {featuredBatch && (
                     <CountdownTimer targetIso={featuredBatch.cutoffIso} className="font-semibold text-[#17233D]" />
                   )}
-                  <span className="font-semibold text-emerald-700">
-                    {college.studentOfferBanner}
-                  </span>
+                  <span className="font-semibold text-[#0F8A5F]">{college.studentOfferBanner}</span>
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   onClick={() => onNavigate('campus-delivery')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FC8019] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#E06B0A]"
+                  className="wolfy-btn-primary"
                 >
                   Open Campus Delivery Hub <ArrowRight className="h-4 w-4" />
                 </button>
@@ -289,7 +286,7 @@ export function HomePage({
                       const res = simulatePeerJoinBatch(featuredBatch.id)
                       showToast(res.message)
                     }}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#E5DDD2] bg-white px-4 py-2.5 text-xs font-bold text-[#17233D] transition hover:border-[#FC8019] hover:text-[#FC8019]"
+                    className="wolfy-btn-secondary"
                   >
                     + Simulate Student Join (Demo)
                   </button>
@@ -297,26 +294,28 @@ export function HomePage({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 bg-[#FFFDF9] p-6 sm:p-8 lg:col-span-5">
+            <div className="grid grid-cols-2 gap-3.5 bg-[#FFFDF9] p-6 sm:p-7 lg:col-span-5">
               {[
                 { label: 'Verified Students', value: college.verifiedStudents.toLocaleString('en-IN'), sub: `${college.registeredStudents} registered`, icon: BadgeCheck },
                 { label: 'Daily Orders', value: String(college.dailyOrders), sub: `${college.deliveryFrequency} schedule`, icon: UtensilsCrossed },
                 { label: 'Delivery Slots', value: String(college.scheduledSlots.length), sub: college.scheduledSlots.slice(0, 2).join(' & '), icon: CalendarClock },
                 { label: 'Batch Threshold', value: `${target} min`, sub: 'Unique students', icon: Users },
               ].map(({ label, value, sub, icon: Icon }) => (
-                <div key={label} className="rounded-2xl border border-[#ECE6DE] bg-white p-4">
-                  <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#FC8019]">
+                <div key={label} className="flex flex-col justify-between rounded-xl border border-[#EAE2D8] bg-white p-4">
+                  <div className="wolfy-stat-icon">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <p className="font-display text-xl font-extrabold text-[#17233D]">{value}</p>
-                  <p className="text-xs font-semibold text-slate-700">{label}</p>
-                  <p className="mt-0.5 text-[11px] text-slate-400">{sub}</p>
+                  <div className="mt-3">
+                    <p className="font-display text-xl font-bold tabular-nums text-[#17233D]">{value}</p>
+                    <p className="text-xs font-semibold text-slate-700">{label}</p>
+                    <p className="text-[11px] text-slate-500">{sub}</p>
+                  </div>
                 </div>
               ))}
               <button
                 type="button"
                 onClick={() => onNavigate('register-college')}
-                className="col-span-2 flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#FC8019]/50 bg-[#FFF1E6]/50 px-4 py-3 text-xs font-bold text-[#D9660A] transition hover:bg-[#FFF1E6]"
+                className="col-span-2 flex h-10 items-center justify-center gap-2 rounded-[10px] border border-dashed border-[#FC8019]/50 bg-[#FFF1E6]/50 px-4 text-xs font-semibold text-[#D9660A] transition hover:bg-[#FFF1E6]"
               >
                 <Building2 className="h-4 w-4" /> Don&apos;t see your college? Register your campus
               </button>
@@ -326,43 +325,39 @@ export function HomePage({
       </section>
 
       {/* RESTAURANT DISCOVERY */}
-      <section className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8" id="restaurants">
+      <section className="wolfy-container" id="restaurants">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-[#FC8019]">
-              Curated Campus Kitchens
-            </span>
-            <h2 className="font-display mt-1 text-2xl font-extrabold text-[#17233D] sm:text-3xl">
-              Discover Food Around You
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <span className="wolfy-kicker">Curated Campus Kitchens</span>
+            <h2 className="wolfy-section-title mt-1">Discover Food Around You</h2>
+            <p className="mt-1 text-sm text-slate-600">
               {restaurants.length} restaurants delivering to {college.name} via collective scheduled slots.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('restaurants')}
-            className="inline-flex w-fit items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-bold text-[#FC8019] border border-[#FCD5B5] transition hover:bg-[#FFF1E6]"
+            className="wolfy-btn-soft w-fit"
           >
             View All {restaurants.length} Restaurants <ArrowRight className="h-4 w-4" />
           </button>
         </div>
 
         {/* Search + Sort */}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search restaurants, biryani, dosa, pizza, student offers..."
-              className="w-full rounded-xl border border-[#E5DDD2] bg-white py-2.5 pl-10 pr-4 text-sm text-[#17233D] placeholder:text-slate-400 focus:border-[#FC8019] focus:outline-none"
+              className="wolfy-input pl-10"
             />
           </div>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="rounded-xl border border-[#E5DDD2] bg-white px-4 py-2.5 text-sm font-semibold text-[#17233D]"
+            className="wolfy-select sm:w-56"
           >
             <option value="popular">Sort: Campus Popular</option>
             <option value="rating">Sort: Highest Rated</option>
@@ -371,8 +366,8 @@ export function HomePage({
           </select>
         </div>
 
-        {/* Category Filter Strip */}
-        <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-2">
+        {/* Category Strip */}
+        <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
           {HOME_CATEGORIES.map(({ name, icon: Icon }) => {
             const active = category === name
             return (
@@ -380,11 +375,7 @@ export function HomePage({
                 key={name}
                 type="button"
                 onClick={() => setCategory(name)}
-                className={`flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
-                  active
-                    ? 'border-[#FC8019] bg-[#FC8019] text-white shadow-xs'
-                    : 'border-[#E5DDD2] bg-white text-[#17233D] hover:border-[#FC8019]/50'
-                }`}
+                className={`wolfy-chip ${active ? 'wolfy-chip-orange' : ''}`}
               >
                 <Icon className="h-3.5 w-3.5" />
                 {name}
@@ -395,22 +386,22 @@ export function HomePage({
 
         {/* Grid */}
         {visibleRestaurants.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-dashed border-[#E5DDD2] bg-white p-12 text-center">
-            <p className="font-bold text-[#17233D]">No matching restaurants found</p>
-            <p className="mt-1 text-sm text-slate-500">Try clearing your search or choosing another food category.</p>
+          <div className="wolfy-card mt-5 py-12 text-center">
+            <p className="font-semibold text-[#17233D]">No matching restaurants found</p>
+            <p className="mt-1 text-sm text-slate-500">Try clearing your search or selecting another category.</p>
             <button
               type="button"
               onClick={() => {
                 setCategory('All')
                 setSearchQuery('')
               }}
-              className="mt-4 rounded-xl bg-[#FC8019] px-4 py-2 text-xs font-bold text-white"
+              className="wolfy-btn-primary mt-4"
             >
               Reset Filters
             </button>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {visibleRestaurants.map((r) => (
               <RestaurantCard key={r.id} restaurant={r} onViewMenu={onOpenRestaurant} />
             ))}
@@ -419,37 +410,33 @@ export function HomePage({
       </section>
 
       {/* HOW CAMPUS DELIVERY WORKS */}
-      <section className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-[#ECE6DE] bg-white p-6 sm:p-10">
-          <div className="max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-widest text-[#FC8019]">
-              Collective Delivery Model
-            </span>
-            <h2 className="font-display mt-1 text-2xl font-extrabold text-[#17233D] sm:text-3xl">
-              How Campus Delivery Works
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
+      <section className="wolfy-container">
+        <div className="wolfy-card-lg">
+          <div className="max-w-xl">
+            <span className="wolfy-kicker">Collective Delivery Model</span>
+            <h2 className="wolfy-section-title mt-1">How Campus Delivery Works</h2>
+            <p className="mt-1.5 text-sm text-slate-600">
               One coordinated campus drop replaces 20 expensive long-distance rides — unlocking city restaurants for remote colleges.
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {[
               { step: '01', title: 'Register your college', desc: 'Colleges onboard their campus, timings, and drop point.', icon: Building2 },
-              { step: '02', title: 'Verify your student account', desc: 'Verify via college email or admin approval for perks.', icon: BadgeCheck },
-              { step: '03', title: 'Explore restaurants & order', desc: 'Browse curated kitchens and pick your meal slot.', icon: UtensilsCrossed },
-              { step: '04', title: 'Orders are grouped together', desc: 'Hit the student threshold before cutoff to confirm.', icon: Users },
-              { step: '05', title: 'Collect your food at campus', desc: 'Pick up at the campus gate with your 4-digit code.', icon: MapPin },
+              { step: '02', title: 'Verify student account', desc: 'Verify via college email or admin approval for perks.', icon: BadgeCheck },
+              { step: '03', title: 'Explore & order meals', desc: 'Browse partner kitchens and pick your meal slot.', icon: UtensilsCrossed },
+              { step: '04', title: 'Orders grouped together', desc: 'Hit the student threshold before cutoff to confirm.', icon: Users },
+              { step: '05', title: 'Collect food at campus', desc: 'Pick up at the campus gate with your 4-digit PIN.', icon: MapPin },
             ].map(({ step, title, desc, icon: Icon }) => (
               <div
                 key={step}
-                className="relative flex flex-col rounded-2xl border border-[#ECE6DE] bg-[#FFF9F3] p-5 transition hover:border-[#FC8019]/50"
+                className="flex h-full flex-col rounded-xl border border-[#EAE2D8] bg-[#FFF9F3] p-5 transition hover:border-[#FC8019]/50"
               >
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FC8019] text-white">
-                    <Icon className="h-5 w-5" />
+                <div className="mb-3.5 flex items-center justify-between">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FC8019] text-white">
+                    <Icon className="h-4 w-4" />
                   </div>
-                  <span className="font-display text-2xl font-extrabold text-[#17233D]/10">{step}</span>
+                  <span className="font-display text-lg font-extrabold text-[#17233D]/20">{step}</span>
                 </div>
                 <h3 className="text-sm font-bold text-[#17233D]">{title}</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{desc}</p>
@@ -460,87 +447,76 @@ export function HomePage({
       </section>
 
       {/* WHY WOLFY */}
-      <section className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-widest text-[#FC8019]">Built For Students</span>
-            <h2 className="font-display mt-1 text-2xl font-extrabold text-[#17233D] sm:text-3xl">
-              Why WOLFY?
-            </h2>
-          </div>
+      <section className="wolfy-container">
+        <div className="mb-5">
+          <span className="wolfy-kicker">Built For Students</span>
+          <h2 className="wolfy-section-title mt-1">Why WOLFY?</h2>
         </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { icon: Percent, title: 'Exclusive Student Discounts', desc: 'Verified students unlock flat ₹50 off, 10% campus savings, and free batch delivery codes.' },
-            { icon: Truck, title: 'Affordable Collective Deliveries', desc: 'Splitting logistics across 20+ orders drops campus delivery fees to as low as ₹10–₹12.' },
+            { icon: Truck, title: 'Affordable Collective Deliveries', desc: 'Splitting logistics across 20+ orders drops campus delivery fees to ₹10–₹12.' },
             { icon: Leaf, title: 'Restaurants Beyond Your Zone', desc: 'Brings top-rated city kitchens straight to remote campuses like IIIT Tiruchirappalli.' },
-            { icon: CalendarClock, title: 'Convenient Scheduled Delivery', desc: 'Predictable Breakfast, Lunch, Evening Snacks, and Dinner slots timed around classes.' },
+            { icon: CalendarClock, title: 'Convenient Scheduled Delivery', desc: 'Predictable Breakfast, Lunch, Snacks, and Dinner slots timed around classes.' },
           ].map(({ icon: Icon, title, desc }) => (
-            <div
-              key={title}
-              className="rounded-2xl border border-[#ECE6DE] bg-white p-6 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#FC8019]">
+            <div key={title} className="wolfy-card flex h-full flex-col">
+              <div className="wolfy-stat-icon mb-3.5">
                 <Icon className="h-5 w-5" />
               </div>
-              <h3 className="text-base font-bold text-[#17233D]">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{desc}</p>
+              <h3 className="text-[15px] font-bold text-[#17233D]">{title}</h3>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">{desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* FOXY AI SECTION */}
-      <section className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-8 overflow-hidden rounded-3xl bg-[#17233D] p-6 text-white sm:p-10 lg:grid-cols-12">
+      <section className="wolfy-container">
+        <div className="grid grid-cols-1 items-center gap-8 rounded-[20px] bg-[#17233D] p-7 text-white sm:p-9 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FC8019]/20 px-3 py-1 text-xs font-bold text-[#FC8019]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FC8019]/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FC8019]">
               <Sparkles className="h-3.5 w-3.5" /> Powered by Live Campus Data
             </span>
-            <h2 className="font-display mt-4 text-3xl font-extrabold sm:text-4xl">
+            <h2 className="font-display mt-3.5 text-2xl font-bold leading-tight sm:text-3xl">
               Meet FOXY – Your Campus Food Assistant
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-slate-300">
               Not sure what to eat? FOXY helps you discover restaurants, compare menus, find affordable meals and coordinate group orders.
             </p>
-            <div className="mt-6 flex flex-wrap gap-2 text-xs">
-              {['“I have ₹150. What can I order?”', '“Is biryani available tonight?”', '“How many more students are required?”'].map((chip) => (
+            <div className="mt-5 flex flex-wrap gap-2">
+              {['“I have ₹150. What can I order?”', '“Is biryani available tonight?”', '“How many more students needed?”'].map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   onClick={onOpenFoxy}
-                  className="rounded-full border border-white/15 bg-white/10 px-3.5 py-2 font-medium text-slate-100 transition hover:bg-[#FC8019] hover:border-[#FC8019]"
+                  className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-slate-100 transition hover:border-[#FC8019] hover:bg-[#FC8019]"
                 >
                   {chip}
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={onOpenFoxy}
-              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#FC8019] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#E06B0A]"
-            >
+            <button type="button" onClick={onOpenFoxy} className="wolfy-btn-primary wolfy-btn-lg mt-6">
               <Sparkles className="h-4 w-4" /> Chat with FOXY Now
             </button>
           </div>
           <div className="flex justify-center lg:col-span-5">
-            <div className="relative w-full max-w-sm rounded-3xl border border-white/10 bg-[#0B0F1A] p-6 shadow-2xl">
+            <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#0B0F1A] p-5 shadow-xl">
               <div className="mb-4 flex items-center gap-3">
                 <img
                   src="/brand/foxy-ai-logo.jpg"
                   alt="FOXY AI"
-                  className="h-14 w-14 rounded-2xl object-cover ring-2 ring-[#FC8019]/50"
+                  className="h-12 w-12 rounded-xl object-cover ring-2 ring-[#FC8019]/50"
                 />
                 <div>
-                  <p className="font-display text-lg font-bold text-white">FOXY AI</p>
-                  <p className="text-xs text-emerald-400">● Online · Grounded in {college.campusCode}</p>
+                  <p className="font-display text-base font-bold text-white">FOXY AI</p>
+                  <p className="text-[11px] text-emerald-400">● Online · Grounded in {college.campusCode}</p>
                 </div>
               </div>
-              <div className="space-y-3 text-xs">
-                <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-[#FC8019] px-3.5 py-2.5 font-medium text-white">
+              <div className="space-y-2.5 text-xs">
+                <div className="ml-auto max-w-[85%] rounded-xl rounded-tr-sm bg-[#FC8019] px-3 py-2 font-medium text-white">
                   How many more students are required for dinner?
                 </div>
-                <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-white/10 px-3.5 py-2.5 leading-relaxed text-slate-200">
+                <div className="max-w-[92%] rounded-xl rounded-tl-sm bg-white/10 px-3 py-2 leading-relaxed text-slate-200">
                   {college.name}&apos;s Dinner batch currently has <strong className="text-white">{joined}/{target}</strong> unique students.{' '}
                   {needed > 0 ? `Just ${needed} more to lock ₹12 delivery!` : 'Threshold reached!'}
                 </div>

@@ -57,53 +57,51 @@ export function StudentDashboardPage({
   }
 
   return (
-    <div className="mx-auto max-w-[1380px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="wolfy-page">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-3xl bg-[#17233D] p-6 text-white sm:flex-row sm:items-center sm:p-8">
-        <div>
+      <div className="wolfy-page-header">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[#FC8019] px-2.5 py-0.5 text-[11px] font-bold">
-              Student Dashboard
-            </span>
+            <span className="wolfy-kicker">Student Dashboard</span>
             {demoUser?.collegeVerified ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F8A5F]">
                 <BadgeCheck className="h-3.5 w-3.5" /> College Verified
               </span>
             ) : (
-              <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
-                {demoUser ? 'Verification Pending' : 'Preview Mode (Sign In for full access)'}
+              <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                {demoUser ? 'Verification Pending' : 'Preview Mode'}
               </span>
             )}
           </div>
-          <h1 className="font-display mt-3 text-2xl font-extrabold sm:text-3xl">
+          <h1 className="wolfy-page-title mt-1.5">
             Hi, {demoUser?.fullName ?? backendUser?.fullName ?? 'Campus Foodie'}!
           </h1>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-slate-300">
-            <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-[#FC8019]" /> {college.name}</span>
-            {demoUser && <span>· {demoUser.studentIdCode} · {demoUser.department}</span>}
+          <p className="mt-1 flex flex-wrap items-center gap-x-2.5 text-xs text-slate-600">
+            <span className="inline-flex items-center gap-1 font-medium"><MapPin className="h-3.5 w-3.5 text-[#FC8019]" /> {college.name}</span>
+            {demoUser && <span>• {demoUser.studentIdCode} • {demoUser.department}</span>}
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2.5">
           <button
             type="button"
             onClick={onOpenFoxy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/25"
+            className="wolfy-btn-secondary"
           >
             <Sparkles className="h-4 w-4 text-[#FC8019]" /> Ask FOXY
           </button>
           <button
             type="button"
             onClick={() => onNavigate('restaurants')}
-            className="rounded-xl bg-[#FC8019] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#E06B0A]"
+            className="wolfy-btn-primary"
           >
             Order Food
           </button>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2">
+      {/* Unified Underline Tabs */}
+      <div className="wolfy-tabs no-scrollbar">
         {[
           { id: 'overview' as const, label: 'Overview' },
           { id: 'favourites' as const, label: `Favourites (${favRestaurants.length})` },
@@ -114,9 +112,7 @@ export function StudentDashboardPage({
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-              tab === t.id ? 'bg-[#17233D] text-white' : 'border border-[#E5DDD2] bg-white text-[#17233D]'
-            }`}
+            className={`wolfy-tab ${tab === t.id ? 'wolfy-tab-active' : ''}`}
           >
             {t.label}
           </button>
@@ -127,31 +123,39 @@ export function StudentDashboardPage({
         <div className="space-y-6">
           {/* KPI Strip */}
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5">
-              <Wallet className="h-5 w-5 text-[#FC8019]" />
-              <p className="font-display mt-2 text-2xl font-extrabold text-[#17233D]">
-                ₹{demoUser?.walletBalance ?? 0}
-              </p>
-              <p className="text-xs text-slate-500">Campus Rewards Wallet</p>
+            <div className="wolfy-stat-card">
+              <div className="wolfy-stat-icon"><Wallet className="h-4 w-4" /></div>
+              <div>
+                <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">
+                  ₹{demoUser?.walletBalance ?? 0}
+                </p>
+                <p className="text-xs font-medium text-slate-500">Campus Rewards Wallet</p>
+              </div>
             </div>
-            <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5">
-              <Clock className="h-5 w-5 text-[#FC8019]" />
-              <p className="font-display mt-2 text-2xl font-extrabold text-[#17233D]">
-                {dinnerBatch ? `${dinnerBatch.participants.length}/${dinnerBatch.minParticipants}` : '—'}
-              </p>
-              <p className="text-xs text-slate-500">Tonight&apos;s Dinner Batch</p>
+            <div className="wolfy-stat-card">
+              <div className="wolfy-stat-icon"><Clock className="h-4 w-4" /></div>
+              <div>
+                <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">
+                  {dinnerBatch ? `${dinnerBatch.participants.length}/${dinnerBatch.minParticipants}` : '—'}
+                </p>
+                <p className="text-xs font-medium text-slate-500">Tonight&apos;s Dinner Batch</p>
+              </div>
             </div>
-            <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5">
-              <Package className="h-5 w-5 text-[#FC8019]" />
-              <p className="font-display mt-2 text-2xl font-extrabold text-[#17233D]">{myOrders.length}</p>
-              <p className="text-xs text-slate-500">Total Orders</p>
+            <div className="wolfy-stat-card">
+              <div className="wolfy-stat-icon"><Package className="h-4 w-4" /></div>
+              <div>
+                <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">{myOrders.length}</p>
+                <p className="text-xs font-medium text-slate-500">Total Orders</p>
+              </div>
             </div>
-            <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5">
-              <Tag className="h-5 w-5 text-[#FC8019]" />
-              <p className="font-display mt-2 text-2xl font-extrabold text-[#17233D]">
-                {coupons.filter((c) => c.active).length}
-              </p>
-              <p className="text-xs text-slate-500">Active Campus Offers</p>
+            <div className="wolfy-stat-card">
+              <div className="wolfy-stat-icon"><Tag className="h-4 w-4" /></div>
+              <div>
+                <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">
+                  {coupons.filter((c) => c.active).length}
+                </p>
+                <p className="text-xs font-medium text-slate-500">Active Campus Offers</p>
+              </div>
             </div>
           </div>
 

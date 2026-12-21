@@ -161,7 +161,7 @@ export function FoxyFloatingWidget({
   return (
     <aside
       aria-label="FOXY AI Campus Food Assistant"
-      className="fixed bottom-4 left-4 right-4 z-50 flex h-[min(560px,calc(100vh-32px))] flex-col overflow-hidden rounded-3xl border border-[#ECE6DE] bg-white shadow-2xl sm:left-auto sm:right-6 sm:w-[390px]"
+      className="fixed bottom-4 left-4 right-4 z-50 flex h-[min(540px,calc(100vh-32px))] flex-col overflow-hidden rounded-2xl border border-[#EAE2D8] bg-white shadow-[0_24px_52px_rgba(23,35,61,0.22)] sm:left-auto sm:right-6 sm:w-[380px]"
     >
       {/* Header */}
       <div className="flex items-center justify-between bg-[#17233D] px-4 py-3 text-white">

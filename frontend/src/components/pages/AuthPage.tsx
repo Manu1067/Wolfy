@@ -112,16 +112,16 @@ export function AuthPage({
   }
 
   return (
-    <div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 lg:px-8">
+    <div className="wolfy-page">
       <button
         type="button"
         onClick={() => onNavigate('home')}
-        className="mb-5 inline-flex items-center gap-1.5 text-sm font-bold text-[#17233D] hover:text-[#FC8019]"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#17233D] hover:text-[#FC8019]"
       >
         <ArrowLeft className="h-4 w-4" /> Back to Home
       </button>
 
-      <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-[#ECE6DE] bg-white shadow-lg lg:grid-cols-12">
+      <div className="mx-auto grid w-full max-w-[1040px] grid-cols-1 overflow-hidden rounded-[20px] border border-[#EAE2D8] bg-white shadow-[0_8px_30px_rgba(23,35,61,0.08)] lg:grid-cols-12">
         {/* Left brand panel */}
         <div className="flex flex-col justify-between bg-[#17233D] p-8 text-white lg:col-span-5">
           <div>

@@ -19,31 +19,31 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
   const expressConfig = useWolfyStore((s) => s.expressConfig)
 
   return (
-    <div className="mx-auto max-w-[1200px] space-y-12 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="rounded-3xl bg-[#17233D] p-8 text-white sm:p-12">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#FC8019]">
-          The WOLFY Collective Model
-        </span>
-        <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
-          How Scheduled Campus Delivery Unlocks Remote Colleges
-        </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-          Many premier residential campuses like <strong>IIIT Tiruchirappalli</strong> sit 10–15 km outside city centres. Individual deliveries cost too much for students and make poor unit economics for partners. WOLFY groups orders together into predictable daily campus batches.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+    <div className="wolfy-page">
+      <div className="wolfy-page-header">
+        <div className="min-w-0 flex-1">
+          <span className="wolfy-kicker">The WOLFY Collective Model</span>
+          <h1 className="wolfy-page-title mt-1.5">
+            How Scheduled Campus Delivery Unlocks Remote Colleges
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+            Many premier residential campuses like <strong className="text-[#17233D]">IIIT Tiruchirappalli</strong> sit 10–15 km outside city centres. WOLFY groups orders together into predictable daily campus batches so deliveries stay affordable and reliable.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => onNavigate('campus-delivery')}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#FC8019] px-5 py-3 text-sm font-bold text-white hover:bg-[#E06B0A]"
+            className="wolfy-btn-primary"
           >
             View Live Campus Batch <ArrowRight className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => onNavigate('register-college')}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-white hover:bg-white/20"
+            className="wolfy-btn-secondary"
           >
-            <Building2 className="h-4 w-4 text-[#FC8019]" /> Register Your College
+            <Building2 className="h-4 w-4 text-[#FC8019]" /> Register College
           </button>
         </div>
       </div>

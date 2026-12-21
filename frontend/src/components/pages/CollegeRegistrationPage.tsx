@@ -56,17 +56,19 @@ export function CollegeRegistrationPage({ onNavigate }: { onNavigate: (view: Rou
   }
 
   return (
-    <div className="mx-auto max-w-[1320px] space-y-10 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="rounded-3xl bg-[#17233D] p-7 text-white sm:p-10">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FC8019]/20 px-3 py-1 text-xs font-bold text-[#FC8019]">
-          <Building2 className="h-3.5 w-3.5" /> Campus Onboarding
-        </span>
-        <h1 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">
-          Register Your College for WOLFY Delivery
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-300">
-          Bring scheduled collective food delivery to your campus — even if it sits outside regular Swiggy zones. Applications move through <strong>Pending Approval → Under Review → Approved / Rejected</strong>. Only approved colleges become active.
-        </p>
+    <div className="wolfy-page">
+      <div className="wolfy-page-header">
+        <div className="min-w-0 flex-1">
+          <span className="wolfy-kicker">
+            <Building2 className="h-3.5 w-3.5" /> Campus Onboarding
+          </span>
+          <h1 className="wolfy-page-title mt-1.5">
+            Register Your College for WOLFY Delivery
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
+            Bring scheduled collective food delivery to your campus — even outside regular Swiggy zones. Applications move through <strong className="text-[#17233D]">Pending Approval → Under Review → Approved / Rejected</strong>.
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">

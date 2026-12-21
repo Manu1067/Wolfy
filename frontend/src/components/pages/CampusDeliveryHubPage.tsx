@@ -62,25 +62,23 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
   }
 
   return (
-    <div className="mx-auto max-w-[1380px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="wolfy-page">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <div className="wolfy-page-header">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#FC8019]">
+          <span className="wolfy-kicker">
             <Users className="h-3.5 w-3.5" /> Live Campus Order Pooling
           </span>
-          <h1 className="font-display mt-1 text-3xl font-extrabold text-[#17233D] sm:text-4xl">
-            Campus Delivery Hub
-          </h1>
+          <h1 className="wolfy-page-title mt-1">Campus Delivery Hub</h1>
           <p className="mt-1 text-sm text-slate-600">
             Track real-time collective batches, unique student participation, cutoffs, and Express pool requests.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <select
             value={college.id}
             onChange={(e) => setSelectedCollege(e.target.value)}
-            className="rounded-xl border border-[#E5DDD2] bg-white px-4 py-2.5 text-xs font-bold text-[#17233D]"
+            className="wolfy-select w-auto min-w-[210px]"
           >
             {colleges.map((c) => (
               <option key={c.id} value={c.id}>
@@ -91,7 +89,7 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
           <button
             type="button"
             onClick={resetDemoData}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5DDD2] bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:border-[#FC8019]"
+            className="wolfy-btn-secondary"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Reset Demo (14/20)
           </button>
@@ -297,7 +295,7 @@ export function CampusDeliveryHubPage({ onNavigate }: { onNavigate: (view: Route
                 <button
                   type="button"
                   onClick={() => onNavigate('restaurants')}
-                  className="mt-auto w-full rounded-xl bg-[#FFF1E6] py-2 text-xs font-bold text-[#D9660A] transition hover:bg-[#FC8019] hover:text-white"
+                  className="wolfy-btn-soft mt-auto w-full"
                 >
                   Order for {slot.name}
                 </button>

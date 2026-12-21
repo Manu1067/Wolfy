@@ -59,30 +59,22 @@ export function OrdersPage({
       : null
 
   return (
-    <div className="mx-auto max-w-[1380px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div className="wolfy-page">
+      <div className="wolfy-page-header">
         <div>
-          <span className="text-xs font-bold uppercase tracking-widest text-[#FC8019]">
-            Live Order Tracking
-          </span>
-          <h1 className="font-display mt-1 text-3xl font-extrabold text-[#17233D]">
-            My Orders
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <span className="wolfy-kicker">Live Order Tracking</span>
+          <h1 className="wolfy-page-title mt-1">My Orders</h1>
+          <p className="mt-1 text-sm text-slate-600">
             Track individual meals inside collective campus batches and view your pickup PIN.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {(['ALL', 'ACTIVE', 'COMPLETED'] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-                filter === tab
-                  ? 'bg-[#17233D] text-white'
-                  : 'border border-[#E5DDD2] bg-white text-[#17233D]'
-              }`}
+              className={`wolfy-chip h-9 ${filter === tab ? 'wolfy-chip-active' : ''}`}
             >
               {tab === 'ALL' ? `All (${orders.length})` : tab === 'ACTIVE' ? 'Active' : 'Past'}
             </button>

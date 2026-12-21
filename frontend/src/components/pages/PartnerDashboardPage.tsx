@@ -57,25 +57,23 @@ export function PartnerDashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1380px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="wolfy-page">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-3xl bg-[#17233D] p-6 text-white sm:flex-row sm:items-center sm:p-8">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FC8019] px-3 py-0.5 text-[11px] font-bold">
+      <div className="wolfy-page-header">
+        <div className="min-w-0 flex-1">
+          <span className="wolfy-kicker">
             <Store className="h-3.5 w-3.5" /> Restaurant Partner Portal
           </span>
-          <h1 className="font-display mt-2.5 text-2xl font-extrabold sm:text-3xl">
-            {restaurant?.name}
-          </h1>
-          <p className="mt-1 text-xs text-slate-300">
+          <h1 className="wolfy-page-title mt-1.5">{restaurant?.name}</h1>
+          <p className="mt-1 text-sm text-slate-600">
             Manage menu availability, accept collective campus orders, and update kitchen preparation status.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           <select
             value={selectedRestId}
             onChange={(e) => setSelectedRestId(e.target.value)}
-            className="rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-[#17233D]"
+            className="wolfy-select w-auto min-w-[210px]"
           >
             {restaurants.map((r) => (
               <option key={r.id} value={r.id}>{r.name}</option>
@@ -85,9 +83,7 @@ export function PartnerDashboardPage() {
             <button
               type="button"
               onClick={() => updateRestaurant(restaurant.id, { isOpen: !restaurant.isOpen })}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold ${
-                restaurant.isOpen ? 'bg-emerald-500 text-white' : 'bg-slate-600 text-white'
-              }`}
+              className={restaurant.isOpen ? 'wolfy-btn-primary bg-[#0F8A5F] border-[#0F8A5F] hover:bg-emerald-700 hover:border-emerald-700' : 'wolfy-btn-secondary'}
             >
               {restaurant.isOpen ? '● Accepting Orders' : 'Paused'}
             </button>
@@ -97,27 +93,35 @@ export function PartnerDashboardPage() {
 
       {/* KPI */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5">
-          <Package className="h-5 w-5 text-[#FC8019]" />
-          <p className="font-display mt-2 text-2xl font-extrabold text-[#17233D]">{myOrders.length}</p>
-          <p className="text-xs text-slate-500">Incoming Orders</p>
+        <div className="wolfy-stat-card">
+          <div className="wolfy-stat-icon"><Package className="h-4 w-4" /></div>
+          <div>
+            <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">{myOrders.length}</p>
+            <p className="text-xs font-medium text-slate-500">Incoming Orders</p>
+          </div>
         </div>
-        <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5">
-          <IndianRupee className="h-5 w-5 text-[#FC8019]" />
-          <p className="font-display mt-2 text-2xl font-extrabold text-[#17233D]">₹{revenue.toLocaleString('en-IN')}</p>
-          <p className="text-xs text-slate-500">Order Subtotal</p>
+        <div className="wolfy-stat-card">
+          <div className="wolfy-stat-icon"><IndianRupee className="h-4 w-4" /></div>
+          <div>
+            <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">₹{revenue.toLocaleString('en-IN')}</p>
+            <p className="text-xs font-medium text-slate-500">Order Subtotal</p>
+          </div>
         </div>
-        <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5">
-          <ChefHat className="h-5 w-5 text-[#FC8019]" />
-          <p className="font-display mt-2 text-2xl font-extrabold text-[#17233D]">{myMenu.length}</p>
-          <p className="text-xs text-slate-500">Menu Dishes</p>
+        <div className="wolfy-stat-card">
+          <div className="wolfy-stat-icon"><ChefHat className="h-4 w-4" /></div>
+          <div>
+            <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">{myMenu.length}</p>
+            <p className="text-xs font-medium text-slate-500">Menu Dishes</p>
+          </div>
         </div>
-        <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-          <p className="font-display mt-2 text-2xl font-extrabold text-[#17233D]">
-            {myMenu.filter((m) => m.available).length}
-          </p>
-          <p className="text-xs text-slate-500">Items In Stock</p>
+        <div className="wolfy-stat-card">
+          <div className="wolfy-stat-icon bg-[#ECFDF5] text-[#0F8A5F]"><CheckCircle2 className="h-4 w-4" /></div>
+          <div>
+            <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">
+              {myMenu.filter((m) => m.available).length}
+            </p>
+            <p className="text-xs font-medium text-slate-500">Items In Stock</p>
+          </div>
         </div>
       </div>
 

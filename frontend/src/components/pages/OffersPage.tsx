@@ -24,42 +24,40 @@ export function OffersPage({ onNavigate }: { onNavigate: (view: RouteView) => vo
   }
 
   return (
-    <div className="mx-auto max-w-[1280px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col justify-between gap-4 rounded-3xl bg-[#17233D] p-7 text-white sm:flex-row sm:items-center sm:p-9">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FC8019]/20 px-3 py-1 text-xs font-bold text-[#FC8019]">
+    <div className="wolfy-page">
+      <div className="wolfy-page-header">
+        <div className="min-w-0 flex-1">
+          <span className="wolfy-kicker">
             <TicketPercent className="h-3.5 w-3.5" /> Exclusive Campus Deals
           </span>
-          <h1 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">
-            Student Offers & Coupons
-          </h1>
-          <p className="mt-2 max-w-xl text-sm text-slate-300">
-            Save on every collective delivery at <strong>{college.name}</strong>. Prototype sample coupons validated dynamically against verification status, order value, and college eligibility.
+          <h1 className="wolfy-page-title mt-1.5">Student Offers & Coupons</h1>
+          <p className="mt-1.5 max-w-xl text-sm text-slate-600">
+            Save on every collective delivery at <strong className="text-[#17233D]">{college.name}</strong>. Prototype sample coupons validated dynamically against student verification and college eligibility.
           </p>
         </div>
 
-        <div className="shrink-0 rounded-2xl border border-white/15 bg-white/10 p-4 text-xs backdrop-blur-sm">
+        <div className="shrink-0 rounded-xl border border-[#EAE2D8] bg-[#FFF9F3] p-4 text-xs">
           {verified ? (
-            <div className="flex items-center gap-2 text-emerald-300">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="flex items-center gap-2.5 text-[#0F8A5F]">
+              <ShieldCheck className="h-5 w-5 shrink-0" />
               <div>
-                <p className="font-bold text-white">Verified Student Active</p>
-                <p>All eligible campus coupons unlocked</p>
+                <p className="font-bold text-[#17233D]">Verified Student Active</p>
+                <p className="text-slate-600">All eligible campus coupons unlocked</p>
               </div>
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-amber-200">
+              <div className="flex items-center gap-2 text-amber-800">
                 <Lock className="h-4 w-4" />
                 <span className="font-bold">Verification Required</span>
               </div>
-              <p className="max-w-[220px] text-slate-300">
+              <p className="max-w-[230px] text-slate-600">
                 Sign in with a verified student account to redeem exclusive codes.
               </p>
               <button
                 type="button"
                 onClick={() => onNavigate('login')}
-                className="rounded-lg bg-[#FC8019] px-3 py-1.5 text-xs font-bold text-white"
+                className="wolfy-btn-primary wolfy-btn-sm"
               >
                 Sign In to Unlock
               </button>
@@ -77,7 +75,7 @@ export function OffersPage({ onNavigate }: { onNavigate: (view: RouteView) => vo
           return (
             <article
               key={coupon.id}
-              className="flex flex-col rounded-2xl border border-[#ECE6DE] bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#FC8019]/50 hover:shadow-md"
+              className="wolfy-card flex h-full flex-col transition hover:-translate-y-0.5 hover:border-[#FC8019]/50 hover:shadow-[0_10px_26px_rgba(23,35,61,0.09)]"
             >
               <div className="flex items-start justify-between gap-2">
                 <span className="rounded-full bg-[#FFF1E6] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#D9660A]">

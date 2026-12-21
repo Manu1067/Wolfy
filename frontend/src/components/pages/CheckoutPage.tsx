@@ -139,23 +139,25 @@ export function CheckoutPage({
   }
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
+    <div className="wolfy-page">
       <button
         type="button"
         onClick={() => onNavigate('restaurants')}
-        className="mb-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#17233D] hover:text-[#FC8019]"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#17233D] hover:text-[#FC8019]"
       >
         <ArrowLeft className="h-4 w-4" /> Continue Browsing
       </button>
 
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="wolfy-page-header">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-[#17233D]">Checkout</h1>
-          <p className="text-sm text-slate-500">
-            Ordering from <strong>{cart[0].restaurantName}</strong> to <strong>{college.name}</strong>
+          <span className="wolfy-kicker">Transparent Sandbox Checkout</span>
+          <h1 className="wolfy-page-title mt-1">Checkout</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Ordering from <strong className="text-[#17233D]">{cart[0].restaurantName}</strong> to{' '}
+            <strong className="text-[#17233D]">{college.name}</strong>
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
           <ShieldCheck className="h-3.5 w-3.5" /> Razorpay Test Mode / Sandbox
         </span>
       </div>

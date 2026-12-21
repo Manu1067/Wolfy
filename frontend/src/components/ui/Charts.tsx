@@ -17,7 +17,7 @@ export function BarChartCard({
   const max = Math.max(1, ...data.map((d) => d.value))
 
   return (
-    <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5 shadow-xs">
+    <div className="wolfy-card flex h-full min-h-[268px] flex-col justify-between">
       <div className="mb-4 flex items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-[#17233D]">{title}</h3>
@@ -88,7 +88,7 @@ export function SparklineAreaCard({
   const areaPath = `${linePath} L ${pts[pts.length - 1]?.x ?? padX} ${padY + innerH} L ${padX} ${padY + innerH} Z`
 
   return (
-    <div className="rounded-2xl border border-[#ECE6DE] bg-white p-5 shadow-xs">
+    <div className="wolfy-card flex h-full min-h-[268px] flex-col justify-between">
       <div className="mb-3">
         <h3 className="text-sm font-bold text-[#17233D]">{title}</h3>
         {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}

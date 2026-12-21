@@ -121,36 +121,36 @@ export function AdminDashboardPage() {
     orderCollegeFilter === 'ALL' ? orders : orders.filter((o) => o.collegeId === orderCollegeFilter)
 
   return (
-    <div className="mx-auto max-w-[1380px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className="wolfy-page">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-3xl bg-[#17233D] p-6 text-white sm:flex-row sm:items-center sm:p-8">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FC8019] px-3 py-0.5 text-[11px] font-bold">
+      <div className="wolfy-page-header">
+        <div className="min-w-0 flex-1">
+          <span className="wolfy-kicker">
             <Shield className="h-3.5 w-3.5" /> Administrator Operations Console
           </span>
-          <h1 className="font-display mt-2.5 text-2xl font-extrabold sm:text-3xl">
+          <h1 className="wolfy-page-title mt-1.5">
             WOLFY Platform Admin Dashboard
           </h1>
-          <p className="mt-1 text-xs text-slate-300">
+          <p className="mt-1 text-sm text-slate-600">
             Manage colleges, verify students, control restaurants, configure thresholds, and simulate batch progress.
           </p>
         </div>
         <button
           type="button"
           onClick={resetDemoData}
-          className="inline-flex items-center gap-2 self-start rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 sm:self-center"
+          className="wolfy-btn-secondary shrink-0"
         >
           <RefreshCw className="h-4 w-4" /> Reset Hackathon Demo Data
         </button>
       </div>
 
-      {/* Tabs */}
-      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+      {/* Unified Underline Tabs */}
+      <div className="wolfy-tabs no-scrollbar">
         {[
           { id: 'overview' as AdminTab, label: 'Overview & Analytics', icon: BarChart3 },
           { id: 'colleges' as AdminTab, label: `Colleges (${colleges.length})`, icon: Building2 },
-          { id: 'students' as AdminTab, label: `Student Verifications (${verificationRequests.filter((r) => r.status === 'PENDING').length})`, icon: BadgeCheck },
-          { id: 'batches' as AdminTab, label: `Delivery Batches (${batches.length})`, icon: Truck },
+          { id: 'students' as AdminTab, label: `Verifications (${verificationRequests.filter((r) => r.status === 'PENDING').length})`, icon: BadgeCheck },
+          { id: 'batches' as AdminTab, label: `Batches (${batches.length})`, icon: Truck },
           { id: 'restaurants' as AdminTab, label: `Restaurants (${restaurants.length})`, icon: Store },
           { id: 'orders' as AdminTab, label: `Orders (${orders.length})`, icon: Package },
           { id: 'settings' as AdminTab, label: 'Slots & Express Rules', icon: Sliders },
@@ -159,11 +159,7 @@ export function AdminDashboardPage() {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
-              tab === id
-                ? 'bg-[#FC8019] text-white shadow-xs'
-                : 'border border-[#E5DDD2] bg-white text-[#17233D] hover:border-[#FC8019]'
-            }`}
+            className={`wolfy-tab ${tab === id ? 'wolfy-tab-active' : ''}`}
           >
             <Icon className="h-3.5 w-3.5" /> {label}
           </button>
@@ -180,13 +176,15 @@ export function AdminDashboardPage() {
               { label: 'Active Batches', value: String(batches.length), sub: `${batchCompletionPct}% threshold met`, icon: Truck },
               { label: 'Total Order Value', value: `₹${totalOrderValue.toLocaleString('en-IN')}`, sub: `AOV ₹${avgOrderValue}`, icon: IndianRupee },
             ].map(({ label, value, sub, icon: Icon }) => (
-              <div key={label} className="rounded-2xl border border-[#ECE6DE] bg-white p-5 shadow-xs">
-                <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#FC8019]">
+              <div key={label} className="wolfy-stat-card">
+                <div className="wolfy-stat-icon">
                   <Icon className="h-4 w-4" />
                 </div>
-                <p className="font-display text-2xl font-extrabold text-[#17233D]">{value}</p>
-                <p className="text-xs font-semibold text-slate-700">{label}</p>
-                <p className="text-[11px] text-slate-400">{sub}</p>
+                <div>
+                  <p className="font-display text-2xl font-bold tabular-nums text-[#17233D]">{value}</p>
+                  <p className="text-xs font-semibold text-slate-700">{label}</p>
+                  <p className="text-[11px] text-slate-500">{sub}</p>
+                </div>
               </div>
             ))}
           </div>
