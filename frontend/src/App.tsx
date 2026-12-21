@@ -1,229 +1,220 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Building2, GraduationCap, LogIn } from 'lucide-react'
-import { fetchPublicColleges } from './api/authApi'
-import { AuthViews } from './components/AuthViews'
-import {
-  FoodCategories,
-  FoxyAssistant,
-  HeroSection,
-  Navbar,
-  RestaurantGrid,
-  ScheduledDeliverySection,
-  StudentBenefits,
-} from './components/HomeSections'
-import { RoleDashboards } from './components/RoleDashboards'
-import type { PendingSwiggyCallback } from './components/SwiggyConnectPanel'
+import { CheckCircle2, Info, X } from 'lucide-react'
+import { Navbar } from './components/layout/Navbar'
+import { Footer } from './components/layout/Footer'
+import { CartDrawer } from './components/layout/CartDrawer'
+import { FoxyFloatingWidget } from './components/FoxyFloatingWidget'
+import { HomePage } from './components/pages/HomePage'
+import { RestaurantsPage } from './components/pages/RestaurantsPage'
+import { RestaurantDetailPage } from './components/pages/RestaurantDetailPage'
+import { CampusDeliveryHubPage } from './components/pages/CampusDeliveryHubPage'
+import { HowItWorksPage } from './components/pages/HowItWorksPage'
+import { OffersPage } from './components/pages/OffersPage'
+import { CheckoutPage } from './components/pages/CheckoutPage'
+import { OrdersPage } from './components/pages/OrdersPage'
+import { AuthPage } from './components/pages/AuthPage'
+import { CollegeRegistrationPage } from './components/pages/CollegeRegistrationPage'
+import { StudentDashboardPage } from './components/pages/StudentDashboardPage'
+import { AdminDashboardPage } from './components/pages/AdminDashboardPage'
+import { PartnerDashboardPage } from './components/pages/PartnerDashboardPage'
 import { useAuthStore } from './store/authStore'
-import type { AppView, CollegeSummary } from './types/auth'
-import './App.css'
+import { useWolfyStore } from './store/wolfyStore'
+import type { RouteView } from './types/app'
 
-const FALLBACK_COLLEGE: CollegeSummary = {
-  id: '11111111-1111-4111-8111-111111111101',
-  name: 'IIIT Tiruchirappalli',
-  campusCode: 'IIIT-TRICHY',
-  city: 'Tiruchirappalli',
-  state: 'Tamil Nadu',
-  deliveryPoint: 'Main Academic Gate',
-  onboardingStatus: 'VERIFIED',
-  serviceabilityStatus: 'UNSERVICED',
-}
-
-function getInitialRouteFromUrl(): {
-  view: AppView
-  token: string
-  swiggyCallback: PendingSwiggyCallback | null
-} {
-  if (typeof window === 'undefined') {
-    return { view: 'home', token: '', swiggyCallback: null }
-  }
-  const params = new URLSearchParams(window.location.search)
-  if (params.get('swiggy_callback') === '1' || (params.has('code') && params.has('state'))) {
-    const swiggyCallback: PendingSwiggyCallback = {
-      code: params.get('code') ?? undefined,
-      state: params.get('state') ?? undefined,
-      error: params.get('error') ?? undefined,
-      errorDescription: params.get('error_description') ?? undefined,
-    }
-    window.history.replaceState({}, document.title, window.location.pathname)
-    return { view: 'dashboard', token: '', swiggyCallback }
-  }
-  const auth = params.get('auth') ?? viewFromPath(window.location.pathname)
-  const token = params.get('token') ?? ''
-  if (auth === 'verify-email') return { view: 'verify-email', token, swiggyCallback: null }
-  if (auth === 'reset-password') return { view: 'reset-password', token, swiggyCallback: null }
-  if (auth === 'login') return { view: 'login', token: '', swiggyCallback: null }
-  if (auth === 'register-student') return { view: 'register-student', token: '', swiggyCallback: null }
-  if (auth === 'register-college-admin') return { view: 'register-college-admin', token: '', swiggyCallback: null }
-  if (auth === 'register' || auth === 'forgot-password' || auth === 'dashboard') {
-    return { view: auth, token: '', swiggyCallback: null }
-  }
-  if (auth === 'register-student' || auth === 'register-college-admin') {
-    return { view: auth, token: '', swiggyCallback: null }
-  }
-  return { view: 'home', token: '', swiggyCallback: null }
-}
-
-const PATHS: Record<AppView, string> = {
+const ROUTE_PATHS: Record<RouteView, string> = {
   home: '/',
+  restaurants: '/restaurants',
+  'restaurant-detail': '/restaurants',
+  'campus-delivery': '/campus-delivery',
+  'how-it-works': '/how-it-works',
+  offers: '/offers',
+  orders: '/orders',
+  'order-detail': '/orders',
+  checkout: '/checkout',
+  'register-college': '/register-college',
   login: '/login',
   register: '/register',
-  'register-student': '/register/student',
-  'register-college-admin': '/register/college-admin',
+  'register-student': '/register',
+  'register-college-admin': '/register-college',
   'verify-email': '/verify-email',
   'forgot-password': '/forgot-password',
   'reset-password': '/reset-password',
   dashboard: '/dashboard',
+  admin: '/admin',
+  partner: '/partner',
 }
 
-function viewFromPath(path: string): AppView {
-  const clean = path.replace(/\/+$/, '') || '/'
-  return (Object.keys(PATHS) as AppView[]).find((key) => PATHS[key] === clean) ?? 'home'
+function parseInitialRoute(): { view: RouteView; param: string | null } {
+  if (typeof window === 'undefined') return { view: 'home', param: null }
+  const clean = window.location.pathname.replace(/\/+$/, '') || '/'
+  if (clean.startsWith('/restaurants/')) {
+    return { view: 'restaurant-detail', param: clean.replace('/restaurants/', '') }
+  }
+  if (clean.startsWith('/orders/')) {
+    return { view: 'order-detail', param: clean.replace('/orders/', '') }
+  }
+  const match = (Object.keys(ROUTE_PATHS) as RouteView[]).find((k) => ROUTE_PATHS[k] === clean)
+  return { view: match ?? 'home', param: null }
 }
 
 function App() {
-  const initialRoute = getInitialRouteFromUrl()
-  const [view, setView] = useState<AppView>(initialRoute.view)
-  const [urlToken] = useState<string>(initialRoute.token)
-  const [pendingSwiggyCallback, setPendingSwiggyCallback] = useState<PendingSwiggyCallback | null>(
-    initialRoute.swiggyCallback,
+  const initial = parseInitialRoute()
+  const [view, setView] = useState<RouteView>(initial.view)
+  const [activeRestaurantId, setActiveRestaurantId] = useState<string>(
+    initial.view === 'restaurant-detail' && initial.param ? initial.param : 'rest-nawab-biryani',
   )
-  const [activeCategory, setActiveCategory] = useState('All')
-  const [colleges, setColleges] = useState<CollegeSummary[]>([FALLBACK_COLLEGE])
-  const [selectedCollege, setSelectedCollege] = useState<CollegeSummary | null>(FALLBACK_COLLEGE)
+  const [activeOrderId, setActiveOrderId] = useState<string | null>(
+    initial.view === 'order-detail' ? initial.param : null,
+  )
+  const [foxyOpen, setFoxyOpen] = useState(false)
 
-  const user = useAuthStore((state) => state.user)
-  const syncCurrentUser = useAuthStore((state) => state.syncCurrentUser)
+  const syncCurrentUser = useAuthStore((s) => s.syncCurrentUser)
+  const toastMessage = useWolfyStore((s) => s.toastMessage)
+  const clearToast = useWolfyStore((s) => s.clearToast)
+  const demoBannerDismissed = useWolfyStore((s) => s.demoBannerDismissed)
+  const dismissDemoBanner = useWolfyStore((s) => s.dismissDemoBanner)
 
   useEffect(() => {
-    let cancelled = false
     void syncCurrentUser()
-    fetchPublicColleges()
-      .then((items) => {
-        if (!cancelled && items.length > 0) {
-          setColleges(items)
-          setSelectedCollege(items[0])
-        }
-      })
-      .catch(() => {
-        // Keep fallback summary when backend is offline
-      })
-    return () => {
-      cancelled = true
-    }
   }, [syncCurrentUser])
 
   useEffect(() => {
-    const onPopState = () => setView(viewFromPath(window.location.pathname))
-    window.addEventListener('popstate', onPopState)
-    return () => window.removeEventListener('popstate', onPopState)
+    const onPop = () => {
+      const parsed = parseInitialRoute()
+      setView(parsed.view)
+      if (parsed.view === 'restaurant-detail' && parsed.param) setActiveRestaurantId(parsed.param)
+      if (parsed.view === 'order-detail' && parsed.param) setActiveOrderId(parsed.param)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
   }, [])
 
-  // Signed-in users skip /login; signed-out users cannot stay on /dashboard.
-  useEffect(() => {
-    let target = view
-    if (view === 'login' && user) target = 'dashboard'
-    if (view === 'dashboard' && !user && !pendingSwiggyCallback) target = 'login'
-    if (target !== view) {
-      window.history.replaceState({}, '', PATHS[target])
-      setView(target)
-    } else if (window.location.pathname !== PATHS[view]) {
-      window.history.replaceState({}, '', PATHS[view] + window.location.search)
+  const navigate = useCallback((nextView: RouteView, param?: string) => {
+    let url = ROUTE_PATHS[nextView] ?? '/'
+    if (nextView === 'restaurant-detail' && param) {
+      setActiveRestaurantId(param)
+      url = `/restaurants/${encodeURIComponent(param)}`
+    } else if (nextView === 'order-detail' && param) {
+      setActiveOrderId(param)
+      url = `/orders/${encodeURIComponent(param)}`
     }
-  }, [view, user, pendingSwiggyCallback])
-
-  const navigate = useCallback((nextView: AppView) => {
-    window.history.pushState({}, '', PATHS[nextView])
+    window.history.pushState({}, '', url)
     setView(nextView)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
-  const handleSwiggyCallbackHandled = useCallback(() => {
-    setPendingSwiggyCallback(null)
-  }, [])
+  const openRestaurant = useCallback(
+    (id: string) => {
+      navigate('restaurant-detail', id)
+    },
+    [navigate],
+  )
+
+  const openOrder = useCallback(
+    (orderId: string) => {
+      navigate('order-detail', orderId)
+    },
+    [navigate],
+  )
 
   return (
-    <div className="app">
-      <Navbar
-        activeView={view}
-        onNavigate={navigate}
-        colleges={colleges}
-        selectedCollege={selectedCollege}
-        onSelectCollege={setSelectedCollege}
+    <div className="flex min-h-screen flex-col bg-[#FFF9F3] text-[#1F2937]">
+      {/* Subtle Honest Hackathon Demo Banner */}
+      {!demoBannerDismissed && (
+        <div className="flex items-center justify-center gap-2 bg-[#17233D] px-4 py-1.5 text-[11px] font-medium text-slate-200">
+          <Info className="h-3.5 w-3.5 shrink-0 text-[#FC8019]" />
+          <span>
+            Interactive Prototype · Pilot data for <strong>IIIT Tiruchirappalli (14/20 Dinner batch)</strong> · Sandbox payments & demo mode enabled.
+          </span>
+          <button
+            type="button"
+            onClick={dismissDemoBanner}
+            aria-label="Dismiss banner"
+            className="ml-2 rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      <Navbar activeView={view} onNavigate={navigate} />
+
+      <main className="flex-1 animate-fade-in-up">
+        {view === 'home' && (
+          <HomePage
+            onNavigate={navigate}
+            onOpenRestaurant={openRestaurant}
+            onOpenFoxy={() => setFoxyOpen(true)}
+          />
+        )}
+        {view === 'restaurants' && <RestaurantsPage onOpenRestaurant={openRestaurant} />}
+        {view === 'restaurant-detail' && (
+          <RestaurantDetailPage restaurantId={activeRestaurantId} onNavigate={navigate} />
+        )}
+        {view === 'campus-delivery' && <CampusDeliveryHubPage onNavigate={navigate} />}
+        {view === 'how-it-works' && <HowItWorksPage onNavigate={navigate} />}
+        {view === 'offers' && <OffersPage onNavigate={navigate} />}
+        {view === 'checkout' && <CheckoutPage onNavigate={navigate} onOrderCreated={openOrder} />}
+        {(view === 'orders' || view === 'order-detail') && (
+          <OrdersPage
+            selectedOrderId={activeOrderId}
+            onSelectOrder={openOrder}
+            onNavigate={navigate}
+          />
+        )}
+        {(view === 'login' || view === 'register' || view === 'register-student' || view === 'forgot-password' || view === 'reset-password' || view === 'verify-email') && (
+          <AuthPage
+            initialTab={
+              view === 'register' || view === 'register-student'
+                ? 'register'
+                : view === 'forgot-password' || view === 'reset-password'
+                  ? 'forgot'
+                  : 'login'
+            }
+            onNavigate={navigate}
+          />
+        )}
+        {(view === 'register-college' || view === 'register-college-admin') && (
+          <CollegeRegistrationPage onNavigate={navigate} />
+        )}
+        {view === 'dashboard' && (
+          <StudentDashboardPage
+            onNavigate={navigate}
+            onOpenRestaurant={openRestaurant}
+            onSelectOrder={openOrder}
+            onOpenFoxy={() => setFoxyOpen(true)}
+          />
+        )}
+        {view === 'admin' && <AdminDashboardPage />}
+        {view === 'partner' && <PartnerDashboardPage />}
+      </main>
+
+      <Footer onNavigate={navigate} />
+      <CartDrawer onNavigate={navigate} />
+      <FoxyFloatingWidget
+        open={foxyOpen}
+        onSetOpen={setFoxyOpen}
+        onOpenRestaurant={openRestaurant}
       />
 
-      {view === 'home' && (
-        <main id="top">
-          <HeroSection
-            onRegister={() => navigate('register')}
-            onLogin={() => navigate(user ? 'dashboard' : 'login')}
-          />
-          <FoodCategories active={activeCategory} onChange={setActiveCategory} />
-          <RestaurantGrid active={activeCategory} collegeName={selectedCollege?.name} />
-          <ScheduledDeliverySection />
-          <StudentBenefits />
-        </main>
+      {/* Global Toast */}
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed left-1/2 top-20 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-[#17233D] px-5 py-2.5 text-xs font-bold text-white shadow-2xl"
+        >
+          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <span>{toastMessage}</span>
+          <button
+            type="button"
+            onClick={clearToast}
+            className="ml-1 rounded-full p-0.5 text-slate-400 hover:text-white"
+            aria-label="Close notification"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
       )}
-
-      {view !== 'home' && view !== 'dashboard' && view !== 'register' && (
-        <main>
-          <AuthViews view={view} initialToken={urlToken} onNavigate={navigate} />
-        </main>
-      )}
-
-      {view === 'dashboard' && (
-        <main>
-          <RoleDashboards
-            onNavigate={navigate}
-            pendingSwiggyCallback={pendingSwiggyCallback}
-            onSwiggyCallbackHandled={handleSwiggyCallbackHandled}
-          />
-        </main>
-      )}
-
-      {view === 'register' && (
-        <main style={{ display: 'grid', placeItems: 'center', padding: '48px 16px' }}>
-          <section className="registration-modal" aria-labelledby="registration-title">
-            <span className="section-kicker">Campus onboarding</span>
-            <h2 id="registration-title">Join Wolfy</h2>
-            <p>
-              Colleges can register for scheduled campus delivery even before Swiggy serviceability is active, and
-              students can create an account to verify their campus identity.
-            </p>
-            <div className="modal-choice-stack">
-              <button
-                className="primary-action modal-action"
-                type="button"
-                onClick={() => {
-                  navigate('register-college-admin')
-                }}
-              >
-                <Building2 size={17} /> Register Your College (College Admin)
-              </button>
-              <button
-                className="secondary-dark-action modal-action"
-                type="button"
-                onClick={() => {
-                  navigate('register-student')
-                }}
-              >
-                <GraduationCap size={17} /> Create Student Account
-              </button>
-              <button
-                className="text-link-action"
-                type="button"
-                onClick={() => {
-                  navigate('login')
-                }}
-              >
-                <LogIn size={15} /> Already registered? Sign In
-              </button>
-            </div>
-          </section>
-        </main>
-      )}
-
-      <FoxyAssistant onNavigate={navigate} />
-
     </div>
   )
 }

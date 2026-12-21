@@ -1,0 +1,495 @@
+import { useState, useRef, useEffect } from 'react'
+import {
+  Bell,
+  Building2,
+  CheckCircle2,
+  ChevronDown,
+  Compass,
+  Home,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  MapPin,
+  Menu,
+  Package,
+  Shield,
+  ShoppingBag,
+  Store,
+  Tag,
+  UserRound,
+  Users,
+  X,
+} from 'lucide-react'
+import { useWolfyStore } from '../../store/wolfyStore'
+import { useAuthStore } from '../../store/authStore'
+import type { RouteView } from '../../types/app'
+
+interface NavbarProps {
+  activeView: RouteView
+  onNavigate: (view: RouteView, param?: string) => void
+}
+
+export function Navbar({ activeView, onNavigate }: NavbarProps) {
+  const colleges = useWolfyStore((s) => s.colleges)
+  const selectedCollegeId = useWolfyStore((s) => s.selectedCollegeId)
+  const setSelectedCollege = useWolfyStore((s) => s.setSelectedCollege)
+  const cart = useWolfyStore((s) => s.cart)
+  const setCartDrawerOpen = useWolfyStore((s) => s.setCartDrawerOpen)
+  const notifications = useWolfyStore((s) => s.notifications)
+  const markAllNotificationsRead = useWolfyStore((s) => s.markAllNotificationsRead)
+  const demoUser = useWolfyStore((s) => s.currentDemoUser)
+  const demoLogout = useWolfyStore((s) => s.demoLogout)
+  const showToast = useWolfyStore((s) => s.showToast)
+
+  const backendUser = useAuthStore((s) => s.user)
+  const backendLogout = useAuthStore((s) => s.logout)
+
+  const selectedCollege = colleges.find((c) => c.id === selectedCollegeId) ?? colleges[0]
+  const cartCount = cart.reduce((acc, item) => acc + item.quantity, 0)
+  const unreadCount = notifications.filter((n) => !n.read).length
+  const activeUser = demoUser
+    ? { name: demoUser.fullName, email: demoUser.email, role: demoUser.role, verified: demoUser.collegeVerified }
+    : backendUser
+      ? { name: backendUser.fullName, email: backendUser.email, role: backendUser.role, verified: backendUser.collegeVerified }
+      : null
+
+  const [collegeOpen, setCollegeOpen] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const headerRef = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setCollegeOpen(false)
+        setNotifOpen(false)
+        setProfileOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onClickOutside)
+    return () => document.removeEventListener('mousedown', onClickOutside)
+  }, [])
+
+  const navItems: Array<{ label: string; view: RouteView }> = [
+    { label: 'Home', view: 'home' },
+    { label: 'Explore Restaurants', view: 'restaurants' },
+    { label: 'Campus Delivery', view: 'campus-delivery' },
+    { label: 'How It Works', view: 'how-it-works' },
+    { label: 'Offers', view: 'offers' },
+    { label: 'My Orders', view: 'orders' },
+  ]
+
+  const go = (v: RouteView) => {
+    setMobileMenuOpen(false)
+    setCollegeOpen(false)
+    setNotifOpen(false)
+    setProfileOpen(false)
+    onNavigate(v)
+  }
+
+  return (
+    <>
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-40 border-b border-[#ECE6DE] bg-[#FFF9F3]/95 backdrop-blur-md"
+      >
+        <div className="mx-auto flex h-[72px] max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          {/* Left: Brand + Campus Selector */}
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => go('home')}
+              className="flex shrink-0 items-center gap-2.5 rounded-xl pr-1 text-left transition hover:opacity-90"
+            >
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-[#0B0F1A] shadow-xs">
+                <img src="/brand/wolfy-logo.jpg" alt="WOLFY" className="h-10 w-10 object-cover" />
+              </div>
+              <div className="leading-tight">
+                <span className="font-display block text-[17px] font-extrabold tracking-tight text-[#17233D]">
+                  WOLF<span className="text-[#FC8019]">Y</span>
+                </span>
+                <span className="hidden text-[10px] font-semibold tracking-wide text-slate-500 sm:block">
+                  CAMPUS CONNECT
+                </span>
+              </div>
+            </button>
+
+            <div className="hidden h-7 w-px bg-[#E5DDD2] md:block" />
+
+            {/* Campus Selector */}
+            <div className="relative hidden md:block">
+              <button
+                type="button"
+                onClick={() => {
+                  setCollegeOpen((v) => !v)
+                  setNotifOpen(false)
+                  setProfileOpen(false)
+                }}
+                className="flex items-center gap-2 rounded-xl border border-[#E5DDD2] bg-white px-3 py-1.5 text-left transition hover:border-[#FC8019]/50"
+              >
+                <MapPin className="h-4 w-4 shrink-0 text-[#FC8019]" />
+                <div className="max-w-[175px] leading-tight">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                    Delivering to
+                  </span>
+                  <span className="block truncate text-xs font-bold text-[#17233D]">
+                    {selectedCollege?.name ?? 'Select Campus'}
+                  </span>
+                </div>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+              </button>
+
+              {collegeOpen && (
+                <div className="absolute left-0 top-[calc(100%+8px)] w-80 rounded-2xl border border-[#ECE6DE] bg-white p-2 shadow-xl">
+                  <div className="px-3 py-2">
+                    <p className="text-xs font-bold text-[#17233D]">Select your college campus</p>
+                    <p className="text-[11px] text-slate-500">Affects restaurants, delivery slots & batch progress</p>
+                  </div>
+                  <div className="max-h-72 space-y-1 overflow-y-auto px-1">
+                    {colleges.map((c) => {
+                      const active = c.id === selectedCollege?.id
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedCollege(c.id)
+                            setCollegeOpen(false)
+                            showToast(`Switched campus to ${c.name}`)
+                          }}
+                          className={`flex w-full items-start justify-between gap-2 rounded-xl px-3 py-2.5 text-left transition ${
+                            active ? 'bg-[#FFF1E6] text-[#17233D]' : 'hover:bg-slate-50 text-slate-700'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-bold">{c.name}</p>
+                            <p className="truncate text-[11px] text-slate-500">
+                              {c.city}, {c.state} · {c.deliveryLocation}
+                            </p>
+                          </div>
+                          <span
+                            className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              c.approvalStatus === 'APPROVED'
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-amber-50 text-amber-700'
+                            }`}
+                          >
+                            {c.approvalStatus === 'APPROVED' ? 'Active' : 'Pending'}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                  <div className="mt-2 border-t border-slate-100 px-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => go('register-college')}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FFF9F3] py-2 text-xs font-bold text-[#FC8019] transition hover:bg-[#FFF1E6]"
+                    >
+                      <Building2 className="h-3.5 w-3.5" /> Register Your College
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Center: Desktop Nav Links */}
+          <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary navigation">
+            {navItems.map((item) => {
+              const isActive =
+                activeView === item.view ||
+                (item.view === 'restaurants' && activeView === 'restaurant-detail') ||
+                (item.view === 'orders' && activeView === 'order-detail')
+              return (
+                <button
+                  key={item.view}
+                  type="button"
+                  onClick={() => go(item.view)}
+                  className={`rounded-lg px-3 py-2 text-[13px] font-semibold transition ${
+                    isActive
+                      ? 'bg-[#FFF1E6] text-[#E06B0A]'
+                      : 'text-[#17233D]/80 hover:bg-[#17233D]/5 hover:text-[#17233D]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              )
+            })}
+          </nav>
+
+          {/* Right: Actions */}
+          <div className="flex items-center gap-2">
+            {/* Notifications */}
+            <div className="relative hidden sm:block">
+              <button
+                type="button"
+                aria-label="Notifications"
+                onClick={() => {
+                  setNotifOpen((v) => !v)
+                  setCollegeOpen(false)
+                  setProfileOpen(false)
+                }}
+                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5DDD2] bg-white text-[#17233D] transition hover:border-[#FC8019]/50"
+              >
+                <Bell className="h-[18px] w-[18px]" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#FC8019] px-1 text-[10px] font-bold text-white">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 top-[calc(100%+8px)] w-80 rounded-2xl border border-[#ECE6DE] bg-white p-3 shadow-xl">
+                  <div className="mb-2 flex items-center justify-between px-1">
+                    <p className="text-xs font-bold text-[#17233D]">Campus Updates</p>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllNotificationsRead}
+                        className="text-[11px] font-semibold text-[#FC8019] hover:underline"
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-72 space-y-2 overflow-y-auto">
+                    {notifications.slice(0, 6).map((n) => (
+                      <div
+                        key={n.id}
+                        className={`rounded-xl border p-2.5 text-xs ${
+                          n.read ? 'border-slate-100 bg-white' : 'border-[#FCD5B5] bg-[#FFF9F3]'
+                        }`}
+                      >
+                        <p className="font-bold text-[#17233D]">{n.title}</p>
+                        <p className="mt-0.5 leading-relaxed text-slate-600">{n.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Cart Icon */}
+            <button
+              type="button"
+              onClick={() => setCartDrawerOpen(true)}
+              aria-label="Open cart"
+              className="relative flex h-10 items-center gap-2 rounded-xl border border-[#E5DDD2] bg-white px-3 text-[#17233D] transition hover:border-[#FC8019]"
+            >
+              <ShoppingBag className="h-[18px] w-[18px] text-[#FC8019]" />
+              <span className="hidden text-xs font-bold sm:inline">Cart</span>
+              {cartCount > 0 && (
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FC8019] px-1.5 text-[11px] font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </button>
+
+            {/* Auth / Profile */}
+            <div className="relative">
+              {activeUser ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileOpen((v) => !v)
+                    setNotifOpen(false)
+                    setCollegeOpen(false)
+                  }}
+                  className="flex h-10 items-center gap-2 rounded-xl bg-[#17233D] px-3 text-white transition hover:bg-[#223254]"
+                >
+                  <UserRound className="h-4 w-4 shrink-0" />
+                  <span className="hidden max-w-[96px] truncate text-xs font-bold sm:inline">
+                    {activeUser.name.split(' ')[0]}
+                  </span>
+                  <ChevronDown className="hidden h-3.5 w-3.5 sm:inline" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => go('login')}
+                  className="flex h-10 items-center gap-1.5 rounded-xl bg-[#FC8019] px-3.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#E06B0A]"
+                >
+                  <LogIn className="h-4 w-4" />
+                  <span className="hidden sm:inline">Login / Sign Up</span>
+                  <span className="sm:hidden">Login</span>
+                </button>
+              )}
+
+              {profileOpen && activeUser && (
+                <div className="absolute right-0 top-[calc(100%+8px)] w-64 rounded-2xl border border-[#ECE6DE] bg-white p-2 shadow-xl">
+                  <div className="border-b border-slate-100 px-3 py-2.5">
+                    <p className="truncate text-sm font-bold text-[#17233D]">{activeUser.name}</p>
+                    <p className="truncate text-xs text-slate-500">{activeUser.email}</p>
+                    <div className="mt-1.5 flex items-center gap-1.5">
+                      <span className="rounded-full bg-[#FFF1E6] px-2 py-0.5 text-[10px] font-bold text-[#E06B0A]">
+                        {activeUser.role.replace('_', ' ')}
+                      </span>
+                      {activeUser.verified && (
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                          <CheckCircle2 className="h-3 w-3" /> Verified
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="space-y-0.5 py-1">
+                    <button
+                      type="button"
+                      onClick={() => go('dashboard')}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-[#FC8019]" /> My Dashboard
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => go('orders')}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <Package className="h-4 w-4 text-[#FC8019]" /> My Orders & Tracking
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => go('admin')}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <Shield className="h-4 w-4 text-[#17233D]" /> Admin Console
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => go('partner')}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <Store className="h-4 w-4 text-[#17233D]" /> Partner Portal
+                    </button>
+                  </div>
+                  <div className="border-t border-slate-100 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false)
+                        if (demoUser) demoLogout()
+                        if (backendUser) void backendLogout()
+                        onNavigate('home')
+                      }}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+                    >
+                      <LogOut className="h-4 w-4" /> Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Mobile Hamburger */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Toggle menu"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5DDD2] bg-white text-[#17233D] xl:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Dropdown Menu */}
+        {mobileMenuOpen && (
+          <div className="border-t border-[#ECE6DE] bg-white px-4 py-4 shadow-lg xl:hidden">
+            <div className="mb-3">
+              <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                Delivering to campus
+              </label>
+              <select
+                value={selectedCollege?.id ?? ''}
+                onChange={(e) => {
+                  setSelectedCollege(e.target.value)
+                  showToast('Campus updated')
+                }}
+                className="w-full rounded-xl border border-[#E5DDD2] bg-[#FFF9F3] px-3 py-2.5 text-sm font-semibold text-[#17233D]"
+              >
+                {colleges.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.approvalStatus === 'APPROVED' ? 'Active' : 'Pending'})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {navItems.map((item) => (
+                <button
+                  key={item.view}
+                  type="button"
+                  onClick={() => go(item.view)}
+                  className={`rounded-xl px-3 py-2.5 text-left text-xs font-bold ${
+                    activeView === item.view ? 'bg-[#FFF1E6] text-[#E06B0A]' : 'bg-slate-50 text-[#17233D]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => go('register-college')}
+                className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
+              >
+                Register College
+              </button>
+              <button
+                type="button"
+                onClick={() => go('admin')}
+                className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
+              >
+                Admin Console
+              </button>
+              <button
+                type="button"
+                onClick={() => go('partner')}
+                className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
+              >
+                Partner Portal
+              </button>
+              <button
+                type="button"
+                onClick={() => go('dashboard')}
+                className="rounded-xl bg-slate-50 px-3 py-2.5 text-left text-xs font-bold text-[#17233D]"
+              >
+                Student Portal
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#ECE6DE] bg-white/95 px-1 py-2 backdrop-blur-md md:hidden"
+      >
+        {[
+          { label: 'Home', view: 'home' as RouteView, icon: Home },
+          { label: 'Food', view: 'restaurants' as RouteView, icon: Compass },
+          { label: 'Hub', view: 'campus-delivery' as RouteView, icon: Users },
+          { label: 'Offers', view: 'offers' as RouteView, icon: Tag },
+          { label: 'Orders', view: 'orders' as RouteView, icon: Package },
+        ].map(({ label, view, icon: Icon }) => {
+          const active = activeView === view
+          return (
+            <button
+              key={view}
+              type="button"
+              onClick={() => go(view)}
+              className={`flex min-w-[56px] flex-col items-center gap-0.5 rounded-lg py-1 text-[10px] font-bold ${
+                active ? 'text-[#FC8019]' : 'text-slate-500'
+              }`}
+            >
+              <Icon className="h-5 w-5" />
+              <span>{label}</span>
+            </button>
+          )
+        })}
+      </nav>
+    </>
+  )
+}
