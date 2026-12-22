@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import {
   ArrowRight,
   BadgeCheck,
@@ -17,6 +18,14 @@ import {
 import { FOOD_PHOTOS, LOCAL_FALLBACKS } from '../../data/foodImages'
 import { useWolfyStore } from '../../store/wolfyStore'
 import { FoodImage } from '../ui/FoodImage'
+import { WOLFY_EASE } from '../ui/MotionPrimitives'
+import {
+  CampusGateIllustration,
+  CampusOrderingIllustration,
+  GroupKitchenIllustration,
+  ScheduledSlotIllustration,
+  StudentPickupIllustration,
+} from '../illustrations/CampusFlowIllustrations'
 import type { RouteView } from '../../types/app'
 
 export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) => void }) {
@@ -29,8 +38,7 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
       subtitle: 'College & kitchen curation',
       text: 'Colleges register pickup points and students browse verified city partner kitchens curated for campus slots.',
       icon: Building2,
-      image: FOOD_PHOTOS.dosa1,
-      fallback: LOCAL_FALLBACKS.dosa,
+      Illustration: CampusOrderingIllustration,
     },
     {
       num: '02',
@@ -38,8 +46,7 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
       subtitle: 'Predictable daily windows',
       text: 'Verified students place individual orders before cutoff for Breakfast, Lunch, Evening Snacks, or Dinner.',
       icon: UtensilsCrossed,
-      image: FOOD_PHOTOS.biryani1,
-      fallback: LOCAL_FALLBACKS.biryani,
+      Illustration: ScheduledSlotIllustration,
     },
     {
       num: '03',
@@ -47,8 +54,7 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
       subtitle: 'Fresh batched preparation',
       text: 'Partner kitchens receive organized campus slot orders together so meals are freshly packed on schedule.',
       icon: ChefHat,
-      image: FOOD_PHOTOS.pizza1,
-      fallback: LOCAL_FALLBACKS.pizza,
+      Illustration: GroupKitchenIllustration,
     },
     {
       num: '04',
@@ -56,8 +62,7 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
       subtitle: 'Single consolidated drop',
       text: 'Orders arrive together at the designated campus collection point, cutting 10–15 km last-mile delivery costs.',
       icon: Truck,
-      image: FOOD_PHOTOS.roll1,
-      fallback: LOCAL_FALLBACKS.wrap,
+      Illustration: CampusGateIllustration,
     },
     {
       num: '05',
@@ -65,8 +70,7 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
       subtitle: 'Privacy-safe collection',
       text: 'Verified students unlock flat campus delivery fees (₹10–₹12) and collect sealed meals using a private pickup code.',
       icon: BadgeCheck,
-      image: FOOD_PHOTOS.burger1,
-      fallback: LOCAL_FALLBACKS.burger,
+      Illustration: StudentPickupIllustration,
     },
   ]
 
@@ -181,19 +185,18 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
         </div>
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
-          {journeySteps.map(({ num, title, subtitle, text, icon: Icon, image, fallback }) => (
-            <article
+          {journeySteps.map(({ num, title, subtitle, text, icon: Icon, Illustration }, index) => (
+            <motion.article
               key={num}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-[#ECE6DE] bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#FC8019]/40 hover:shadow-md"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.36, delay: index * 0.08, ease: WOLFY_EASE }}
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#ECE6DE] bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#FC8019]/40 hover:shadow-md"
             >
-              <div className="relative h-32 w-full overflow-hidden bg-[#FFF3E8]">
-                <FoodImage
-                  src={image}
-                  fallback={fallback}
-                  alt={title}
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                />
-                <span className="absolute top-2.5 left-2.5 rounded-full bg-[#17233D]/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white">
+              <div className="relative h-40 w-full shrink-0 overflow-hidden border-b border-[#F2E6D8] bg-[#FFF6EC]">
+                <Illustration />
+                <span className="pointer-events-none absolute top-2.5 left-2.5 rounded-full bg-[#17233D]/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white shadow-xs">
                   STEP {num}
                 </span>
               </div>
@@ -209,7 +212,7 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
                 </div>
                 <p className="text-xs leading-relaxed text-slate-600">{text}</p>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       </section>
