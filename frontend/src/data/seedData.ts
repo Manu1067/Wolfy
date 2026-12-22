@@ -226,8 +226,8 @@ export const INITIAL_RESTAURANTS: RestaurantRecord[] = [
     prepTimeMins: 22,
     priceRange: '₹₹',
     avgPriceForTwo: 420,
-    image: FOOD_PHOTOS.biryani1,
-    bannerImage: FOOD_PHOTOS.biryani2,
+    image: FOOD_PHOTOS.biryani2,
+    bannerImage: FOOD_PHOTOS.biryani1,
     fallbackImage: LOCAL_FALLBACKS.biryani,
     availableSlots: ['Lunch', 'Dinner'],
     studentOffer: '₹50 OFF above ₹249 · Code WOLFY50',
@@ -331,7 +331,7 @@ export const INITIAL_RESTAURANTS: RestaurantRecord[] = [
     priceRange: '₹',
     avgPriceForTwo: 190,
     image: FOOD_PHOTOS.dosa1,
-    bannerImage: FOOD_PHOTOS.idli1,
+    bannerImage: FOOD_PHOTOS.southMeals,
     fallbackImage: LOCAL_FALLBACKS.dosa,
     availableSlots: ['Breakfast', 'Lunch', 'Evening Snacks', 'Dinner'],
     studentOffer: '10% Student Discount on Tiffin Combos',
@@ -384,7 +384,7 @@ export const INITIAL_RESTAURANTS: RestaurantRecord[] = [
     avgPriceForTwo: 400,
     image: FOOD_PHOTOS.north1,
     bannerImage: FOOD_PHOTOS.north2,
-    fallbackImage: LOCAL_FALLBACKS.biryani,
+    fallbackImage: LOCAL_FALLBACKS.curry,
     availableSlots: ['Lunch', 'Dinner'],
     studentOffer: '15% OFF Student Thali Meals',
     description: 'Smoky tandoori starters, creamy paneer lababdar, dal makhani simmered 18 hours, and fluffy garlic naans.',
@@ -409,8 +409,8 @@ export const INITIAL_RESTAURANTS: RestaurantRecord[] = [
     priceRange: '₹₹',
     avgPriceForTwo: 320,
     image: FOOD_PHOTOS.paneer1,
-    bannerImage: FOOD_PHOTOS.paneer2,
-    fallbackImage: LOCAL_FALLBACKS.biryani,
+    bannerImage: FOOD_PHOTOS.vegThali,
+    fallbackImage: LOCAL_FALLBACKS.curry,
     availableSlots: ['Lunch', 'Dinner'],
     studentOffer: 'Flat ₹40 OFF on Veg Combos',
     description: '100% vegetarian homestyle North Indian thalis, kadai paneer, rajma chawal bowls, and warm phulkas.',
@@ -566,7 +566,7 @@ export const INITIAL_RESTAURANTS: RestaurantRecord[] = [
     avgPriceForTwo: 350,
     image: FOOD_PHOTOS.healthy1,
     bannerImage: FOOD_PHOTOS.healthy2,
-    fallbackImage: LOCAL_FALLBACKS.dosa,
+    fallbackImage: LOCAL_FALLBACKS.healthy,
     availableSlots: ['Breakfast', 'Lunch', 'Dinner'],
     studentOffer: '₹40 OFF on Protein Bowls',
     description: 'Calorie-counted quinoa bowls, grilled chicken salads, sprout chaats, and cold-pressed juices.',
@@ -591,8 +591,8 @@ export const INITIAL_RESTAURANTS: RestaurantRecord[] = [
     priceRange: '₹',
     avgPriceForTwo: 140,
     image: FOOD_PHOTOS.chai1,
-    bannerImage: FOOD_PHOTOS.coffee1,
-    fallbackImage: LOCAL_FALLBACKS.burger,
+    bannerImage: FOOD_PHOTOS.filterCoffee,
+    fallbackImage: LOCAL_FALLBACKS.beverage,
     availableSlots: ['Breakfast', 'Evening Snacks'],
     studentOffer: 'Flask of 4 Chais @ ₹99',
     description: 'Hot ginger masala chai flasks, strong filter coffee, bun butter jam, and crisp evening samosas.',
@@ -618,7 +618,7 @@ export const INITIAL_RESTAURANTS: RestaurantRecord[] = [
     avgPriceForTwo: 200,
     image: FOOD_PHOTOS.shake1,
     bannerImage: FOOD_PHOTOS.juice1,
-    fallbackImage: LOCAL_FALLBACKS.pizza,
+    fallbackImage: LOCAL_FALLBACKS.beverage,
     availableSlots: ['Lunch', 'Evening Snacks', 'Dinner'],
     studentOffer: '10% OFF on Summer Coolers',
     description: 'Zero-concentrate fruit juices, Oreo Belgian thick shakes, mango mastani, and chilled tender coconut coolers.',
@@ -644,7 +644,7 @@ export const INITIAL_RESTAURANTS: RestaurantRecord[] = [
     avgPriceForTwo: 280,
     image: FOOD_PHOTOS.brownie1,
     bannerImage: FOOD_PHOTOS.waffle1,
-    fallbackImage: LOCAL_FALLBACKS.pizza,
+    fallbackImage: LOCAL_FALLBACKS.dessert,
     availableSlots: ['Evening Snacks', 'Dinner'],
     studentOffer: 'FREE Ice Cream Scoop on ₹249+',
     description: 'Fudgy triple-chocolate brownies, warm Nutella waffles, cheesecakes, and late-night celebration tubs.',
@@ -669,8 +669,8 @@ export const INITIAL_RESTAURANTS: RestaurantRecord[] = [
     priceRange: '₹',
     avgPriceForTwo: 220,
     image: FOOD_PHOTOS.icecream1,
-    bannerImage: FOOD_PHOTOS.gelato2,
-    fallbackImage: LOCAL_FALLBACKS.burger,
+    bannerImage: FOOD_PHOTOS.sundae1,
+    fallbackImage: LOCAL_FALLBACKS.dessert,
     availableSlots: ['Evening Snacks', 'Dinner'],
     studentOffer: 'Buy 2 Scoops Get 1 Mini Cone Free',
     description: 'Malai matka kulfis, Alphonso mango gelato, royal rose falooda, and insulated cold-pack campus delivery.',
@@ -704,97 +704,97 @@ export const INITIAL_MENU_ITEMS: MenuItemRecord[] = [
   // Dindigul Thalappakatti Kitchen
   mkItem('mi-1', 'rest-nawab-biryani', 'Chicken Dum Biryani', 'Biryani', 'Fragrant seeraga samba rice cooked with spiced country chicken, served with raita & salan.', 199, false, true, FOOD_PHOTOS.biryani1, LOCAL_FALLBACKS.biryani),
   mkItem('mi-2', 'rest-nawab-biryani', 'Mutton Seeraga Samba Biryani', 'Biryani', 'Tender bone-in mutton simmered with freshly ground Dindigul masala.', 289, false, true, FOOD_PHOTOS.biryani2, LOCAL_FALLBACKS.biryani),
-  mkItem('mi-3', 'rest-nawab-biryani', 'Paneer Pepper Dum Biryani', 'Biryani', 'Char-grilled paneer cubes layered in aromatic herb biryani rice.', 179, true, false, FOOD_PHOTOS.biryani3, LOCAL_FALLBACKS.biryani),
-  mkItem('mi-4', 'rest-nawab-biryani', 'Egg Biryani Special', 'Biryani', 'Flavourful biryani topped with two spiced masala boiled eggs.', 149, false, true, FOOD_PHOTOS.biryani1, LOCAL_FALLBACKS.biryani),
-  mkItem('mi-5', 'rest-nawab-biryani', 'Chicken 65 (Boneless)', 'Starters', 'Crisp curry-leaf tossed spicy chicken bites.', 169, false, true, FOOD_PHOTOS.north2, LOCAL_FALLBACKS.biryani),
-  mkItem('mi-6', 'rest-nawab-biryani', 'Rose Milk Chilled', 'Beverages', 'Sweet aromatic chilled rose milk bottle.', 59, true, false, FOOD_PHOTOS.shake1, LOCAL_FALLBACKS.pizza),
+  mkItem('mi-3', 'rest-nawab-biryani', 'Paneer Pepper Dum Biryani', 'Biryani', 'Char-grilled paneer cubes layered in aromatic herb biryani rice.', 179, true, false, FOOD_PHOTOS.biryaniPot, LOCAL_FALLBACKS.biryani),
+  mkItem('mi-4', 'rest-nawab-biryani', 'Egg Biryani Special', 'Biryani', 'Flavourful biryani topped with two spiced masala boiled eggs.', 149, false, true, FOOD_PHOTOS.eggBiryani, LOCAL_FALLBACKS.biryani),
+  mkItem('mi-5', 'rest-nawab-biryani', 'Chicken 65 (Boneless)', 'Starters', 'Crisp curry-leaf tossed spicy chicken bites.', 169, false, true, FOOD_PHOTOS.chicken65, LOCAL_FALLBACKS.curry),
+  mkItem('mi-6', 'rest-nawab-biryani', 'Rose Milk Chilled', 'Beverages', 'Sweet aromatic chilled rose milk bottle.', 59, true, false, FOOD_PHOTOS.roseMilk, LOCAL_FALLBACKS.beverage),
 
   // Deccan Handi Biryani
   mkItem('mi-7', 'rest-hyderabadi-handi', 'Hyderabadi Chicken Handi', 'Biryani', 'Slow-dum layered basmati rice with saffron and caramelized onions.', 215, false, true, FOOD_PHOTOS.biryani3, LOCAL_FALLBACKS.biryani),
-  mkItem('mi-8', 'rest-hyderabadi-handi', 'Subz Dum Biryani', 'Biryani', 'Garden vegetables and paneer steamed in earthen handi masala.', 145, true, true, FOOD_PHOTOS.biryani1, LOCAL_FALLBACKS.biryani),
+  mkItem('mi-8', 'rest-hyderabadi-handi', 'Subz Dum Biryani', 'Biryani', 'Garden vegetables and paneer steamed in earthen handi masala.', 145, true, true, FOOD_PHOTOS.biryaniPot, LOCAL_FALLBACKS.biryani),
   mkItem('mi-9', 'rest-hyderabadi-handi', 'Chicken Tikka Roll', 'Rolls', 'Smoky chicken tikka wrapped with mint chutney inside flaky paratha.', 139, false, false, FOOD_PHOTOS.roll1, LOCAL_FALLBACKS.wrap),
-  mkItem('mi-10', 'rest-hyderabadi-handi', 'Double Ka Meetha', 'Desserts', 'Warm saffron bread pudding topped with roasted nuts.', 89, true, false, FOOD_PHOTOS.dessert1, LOCAL_FALLBACKS.pizza),
+  mkItem('mi-10', 'rest-hyderabadi-handi', 'Double Ka Meetha', 'Desserts', 'Warm saffron bread pudding topped with roasted nuts.', 89, true, false, FOOD_PHOTOS.gulabJamun, LOCAL_FALLBACKS.dessert),
 
   // OvenCraft Campus Pizza
   mkItem('mi-11', 'rest-oven-story-lab', 'Margherita Wood-Fired', 'Pizza', 'San Marzano tomato sauce, fresh basil leaves, and creamy mozzarella.', 189, true, true, FOOD_PHOTOS.pizza2, LOCAL_FALLBACKS.pizza),
   mkItem('mi-12', 'rest-oven-story-lab', 'Smoky Paneer Tikka Pizza', 'Pizza', 'Tandoori paneer, charred bell peppers, red onions & mint drizzle.', 249, true, true, FOOD_PHOTOS.pizza1, LOCAL_FALLBACKS.pizza),
   mkItem('mi-13', 'rest-oven-story-lab', 'Peri-Peri Chicken Feast', 'Pizza', 'Fiery peri-peri chicken, jalapeños, sweet corn & extra cheese.', 279, false, true, FOOD_PHOTOS.pizza3, LOCAL_FALLBACKS.pizza),
-  mkItem('mi-14', 'rest-oven-story-lab', 'Cheesy Garlic Breadsticks', 'Sides', 'Warm oven-baked garlic sticks with herb butter dip.', 119, true, false, FOOD_PHOTOS.fastfood1, LOCAL_FALLBACKS.pizza),
+  mkItem('mi-14', 'rest-oven-story-lab', 'Cheesy Garlic Breadsticks', 'Sides', 'Warm oven-baked garlic sticks with herb butter dip.', 119, true, false, FOOD_PHOTOS.garlicBread, LOCAL_FALLBACKS.pizza),
 
   // Brickhouse Smash Burgers
   mkItem('mi-15', 'rest-brickhouse-burger', 'Classic Crispy Veg Burger', 'Burgers', 'Golden herb patty, cheddar melt, pickles & house slaw.', 119, true, true, FOOD_PHOTOS.burger2, LOCAL_FALLBACKS.burger),
   mkItem('mi-16', 'rest-brickhouse-burger', 'Double Smash Chicken Burger', 'Burgers', 'Two juicy seared patties, melted cheese & smoky chipotle sauce.', 179, false, true, FOOD_PHOTOS.burger1, LOCAL_FALLBACKS.burger),
   mkItem('mi-17', 'rest-brickhouse-burger', 'Loaded Peri-Peri Fries', 'Sides', 'Skin-on fries drizzled with nacho cheese and peri-peri seasoning.', 99, true, true, FOOD_PHOTOS.fastfood1, LOCAL_FALLBACKS.burger),
-  mkItem('mi-18', 'rest-brickhouse-burger', 'Belgian Chocolate Shake', 'Beverages', 'Rich dark chocolate blended thick shake.', 129, true, false, FOOD_PHOTOS.shake1, LOCAL_FALLBACKS.burger),
+  mkItem('mi-18', 'rest-brickhouse-burger', 'Belgian Chocolate Shake', 'Beverages', 'Rich dark chocolate blended thick shake.', 129, true, false, FOOD_PHOTOS.shake1, LOCAL_FALLBACKS.beverage),
 
   // Sri Sangeetha Tiffin House
   mkItem('mi-19', 'rest-sri-sangeetha', 'Ghee Podi Masala Dosa', 'Dosa', 'Crisp golden roast dosa coated in roasted lentil gun-powder & pure ghee.', 95, true, true, FOOD_PHOTOS.dosa1, LOCAL_FALLBACKS.dosa),
   mkItem('mi-20', 'rest-sri-sangeetha', 'Mini Idli Sambar (10 pcs)', 'Breakfast', 'Soft button idlis immersed in hot aromatic tiffin sambar.', 75, true, true, FOOD_PHOTOS.idli1, LOCAL_FALLBACKS.dosa),
-  mkItem('mi-21', 'rest-sri-sangeetha', 'South Indian Mini Meals', 'Meals', 'Sambar rice, curd rice, poriyal, appalam & sweet.', 125, true, true, FOOD_PHOTOS.north1, LOCAL_FALLBACKS.dosa),
-  mkItem('mi-22', 'rest-sri-sangeetha', 'Kumbakonam Filter Coffee', 'Beverages', 'Froth-topped brass filtered chicory decoction coffee.', 45, true, true, FOOD_PHOTOS.coffee1, LOCAL_FALLBACKS.dosa),
+  mkItem('mi-21', 'rest-sri-sangeetha', 'South Indian Mini Meals', 'Meals', 'Sambar rice, curd rice, poriyal, appalam & sweet.', 125, true, true, FOOD_PHOTOS.southMeals, LOCAL_FALLBACKS.dosa),
+  mkItem('mi-22', 'rest-sri-sangeetha', 'Kumbakonam Filter Coffee', 'Beverages', 'Froth-topped brass filtered chicory decoction coffee.', 45, true, true, FOOD_PHOTOS.filterCoffee, LOCAL_FALLBACKS.beverage),
   mkItem('mi-23', 'rest-sri-sangeetha', 'Rava Onion Roast', 'Dosa', 'Lacy crispy semolina dosa studded with green chillies and onions.', 105, true, false, FOOD_PHOTOS.dosa1, LOCAL_FALLBACKS.dosa),
 
   // Madurai Bun Parotta Co.
   mkItem('mi-24', 'rest-madurai-parotta', 'Madurai Bun Parotta (2 pcs)', 'Parotta', 'Soft fluffy layered parottas served with spicy salna.', 89, true, true, FOOD_PHOTOS.parotta1, LOCAL_FALLBACKS.dosa),
-  mkItem('mi-25', 'rest-madurai-parotta', 'Chicken Kothu Parotta', 'Kothu', 'Minced flaky parotta wok-chopped with egg, chicken & pepper gravy.', 149, false, true, FOOD_PHOTOS.parotta1, LOCAL_FALLBACKS.dosa),
-  mkItem('mi-26', 'rest-madurai-parotta', 'Veg Kothu Parotta', 'Kothu', 'Chopped parotta tossed with spiced vegetables and curry leaves.', 119, true, false, FOOD_PHOTOS.parotta1, LOCAL_FALLBACKS.dosa),
+  mkItem('mi-25', 'rest-madurai-parotta', 'Chicken Kothu Parotta', 'Kothu', 'Minced flaky parotta wok-chopped with egg, chicken & pepper gravy.', 149, false, true, FOOD_PHOTOS.parotta2, LOCAL_FALLBACKS.dosa),
+  mkItem('mi-26', 'rest-madurai-parotta', 'Veg Kothu Parotta', 'Kothu', 'Chopped parotta tossed with spiced vegetables and curry leaves.', 119, true, false, FOOD_PHOTOS.parotta2, LOCAL_FALLBACKS.dosa),
 
   // Punjab Grill & Tandoor
-  mkItem('mi-27', 'rest-punjab-tandoor', 'Butter Chicken + 2 Naan', 'Combos', 'Velvety tomato cashew gravy with smoky chicken and butter naan.', 229, false, true, FOOD_PHOTOS.north2, LOCAL_FALLBACKS.biryani),
-  mkItem('mi-28', 'rest-punjab-tandoor', 'Dal Makhani Rice Bowl', 'Bowls', '18-hour slow simmered black lentils with jeera basmati rice.', 145, true, true, FOOD_PHOTOS.north1, LOCAL_FALLBACKS.biryani),
-  mkItem('mi-29', 'rest-punjab-tandoor', 'Paneer Tikka Platter', 'Starters', 'Char-grilled cottage cheese marinated in spiced yoghurt.', 199, true, false, FOOD_PHOTOS.paneer1, LOCAL_FALLBACKS.biryani),
+  mkItem('mi-27', 'rest-punjab-tandoor', 'Butter Chicken + 2 Naan', 'Combos', 'Velvety tomato cashew gravy with smoky chicken and butter naan.', 229, false, true, FOOD_PHOTOS.north2, LOCAL_FALLBACKS.curry),
+  mkItem('mi-28', 'rest-punjab-tandoor', 'Dal Makhani Rice Bowl', 'Bowls', '18-hour slow simmered black lentils with jeera basmati rice.', 145, true, true, FOOD_PHOTOS.dalMakhani, LOCAL_FALLBACKS.curry),
+  mkItem('mi-29', 'rest-punjab-tandoor', 'Paneer Tikka Platter', 'Starters', 'Char-grilled cottage cheese marinated in spiced yoghurt.', 199, true, false, FOOD_PHOTOS.paneer2, LOCAL_FALLBACKS.curry),
 
   // Saffron Pure Veg Kitchen
-  mkItem('mi-30', 'rest-paneer-republic', 'Student Deluxe Veg Thali', 'Thali', 'Paneer gravy, dal tadka, 3 phulkas, jeera rice, salad & sweet.', 159, true, true, FOOD_PHOTOS.north1, LOCAL_FALLBACKS.biryani),
-  mkItem('mi-31', 'rest-paneer-republic', 'Rajma Chawal Comfort Bowl', 'Bowls', 'Homestyle Punjabi rajma served over steamed basmati rice.', 125, true, true, FOOD_PHOTOS.paneer1, LOCAL_FALLBACKS.biryani),
-  mkItem('mi-32', 'rest-paneer-republic', 'Kadai Paneer', 'Curries', 'Bell peppers & paneer tossed in freshly pounded coriander masala.', 175, true, false, FOOD_PHOTOS.paneer1, LOCAL_FALLBACKS.biryani),
+  mkItem('mi-30', 'rest-paneer-republic', 'Student Deluxe Veg Thali', 'Thali', 'Paneer gravy, dal tadka, 3 phulkas, jeera rice, salad & sweet.', 159, true, true, FOOD_PHOTOS.vegThali, LOCAL_FALLBACKS.curry),
+  mkItem('mi-31', 'rest-paneer-republic', 'Rajma Chawal Comfort Bowl', 'Bowls', 'Homestyle Punjabi rajma served over steamed basmati rice.', 125, true, true, FOOD_PHOTOS.rajmaChawal, LOCAL_FALLBACKS.curry),
+  mkItem('mi-32', 'rest-paneer-republic', 'Kadai Paneer', 'Curries', 'Bell peppers & paneer tossed in freshly pounded coriander masala.', 175, true, false, FOOD_PHOTOS.paneer1, LOCAL_FALLBACKS.curry),
 
   // Dragon Wok Express
-  mkItem('mi-33', 'rest-wok-and-roll', 'Veg Hakka Noodles & Manchurian', 'Combos', 'High-flame tossed noodles paired with garlic manchurian gravy.', 149, true, true, FOOD_PHOTOS.chinese1, LOCAL_FALLBACKS.wrap),
-  mkItem('mi-34', 'rest-wok-and-roll', 'Schezwan Chicken Fried Rice', 'Rice', 'Fiery wok-tossed rice with diced chicken & spring onions.', 159, false, true, FOOD_PHOTOS.chinese2, LOCAL_FALLBACKS.wrap),
-  mkItem('mi-35', 'rest-wok-and-roll', 'Honey Chilli Potato', 'Starters', 'Crispy potato fingers glazed with sesame honey chilli sauce.', 129, true, false, FOOD_PHOTOS.fastfood1, LOCAL_FALLBACKS.wrap),
+  mkItem('mi-33', 'rest-wok-and-roll', 'Veg Hakka Noodles & Manchurian', 'Combos', 'High-flame tossed noodles paired with garlic manchurian gravy.', 149, true, true, FOOD_PHOTOS.chinese1, LOCAL_FALLBACKS.noodles),
+  mkItem('mi-34', 'rest-wok-and-roll', 'Schezwan Chicken Fried Rice', 'Rice', 'Fiery wok-tossed rice with diced chicken & spring onions.', 159, false, true, FOOD_PHOTOS.friedRice, LOCAL_FALLBACKS.noodles),
+  mkItem('mi-35', 'rest-wok-and-roll', 'Honey Chilli Potato', 'Starters', 'Crispy potato fingers glazed with sesame honey chilli sauce.', 129, true, false, FOOD_PHOTOS.chilliPotato, LOCAL_FALLBACKS.noodles),
 
   // Summit Momo & Bowl Co.
-  mkItem('mi-36', 'rest-himalayan-momos', 'Steamed Veg Momos (8 pcs)', 'Momos', 'Hand-folded Himalayan momos with spicy tomato sesame chutney.', 99, true, true, FOOD_PHOTOS.momos1, LOCAL_FALLBACKS.wrap),
-  mkItem('mi-37', 'rest-himalayan-momos', 'Kurkure Chicken Momos (6 pcs)', 'Momos', 'Crunchy batter-coated fried chicken momos with chipotle dip.', 139, false, true, FOOD_PHOTOS.momos1, LOCAL_FALLBACKS.wrap),
-  mkItem('mi-38', 'rest-himalayan-momos', 'Thukpa Noodle Soup', 'Soups', 'Warm comforting mountain noodle broth with herbs.', 119, true, false, FOOD_PHOTOS.chinese2, LOCAL_FALLBACKS.wrap),
+  mkItem('mi-36', 'rest-himalayan-momos', 'Steamed Veg Momos (8 pcs)', 'Momos', 'Hand-folded Himalayan momos with spicy tomato sesame chutney.', 99, true, true, FOOD_PHOTOS.momos1, LOCAL_FALLBACKS.noodles),
+  mkItem('mi-37', 'rest-himalayan-momos', 'Kurkure Chicken Momos (6 pcs)', 'Momos', 'Crunchy batter-coated fried chicken momos with chipotle dip.', 139, false, true, FOOD_PHOTOS.momos1, LOCAL_FALLBACKS.noodles),
+  mkItem('mi-38', 'rest-himalayan-momos', 'Thukpa Noodle Soup', 'Soups', 'Warm comforting mountain noodle broth with herbs.', 119, true, false, FOOD_PHOTOS.chinese2, LOCAL_FALLBACKS.noodles),
 
   // Kathi Roll Factory
-  mkItem('mi-39', 'rest-kathi-junction', 'Paneer Tikka Kathi Roll', 'Rolls', 'Charred paneer cubes, mint chutney & crisp onions in lachha paratha.', 119, true, true, FOOD_PHOTOS.roll1, LOCAL_FALLBACKS.wrap),
+  mkItem('mi-39', 'rest-kathi-junction', 'Paneer Tikka Kathi Roll', 'Rolls', 'Charred paneer cubes, mint chutney & crisp onions in lachha paratha.', 119, true, true, FOOD_PHOTOS.roll2, LOCAL_FALLBACKS.wrap),
   mkItem('mi-40', 'rest-kathi-junction', 'Double Egg Chicken Roll', 'Rolls', 'Street-style Kolkata roll packed with juicy chicken and two eggs.', 139, false, true, FOOD_PHOTOS.roll1, LOCAL_FALLBACKS.wrap),
-  mkItem('mi-41', 'rest-kathi-junction', 'Classic Aloo Masala Wrap', 'Rolls', 'Spiced potato masala with tangy tamarind drizzle.', 89, true, false, FOOD_PHOTOS.roll1, LOCAL_FALLBACKS.wrap),
+  mkItem('mi-41', 'rest-kathi-junction', 'Classic Aloo Masala Wrap', 'Rolls', 'Spiced potato masala with tangy tamarind drizzle.', 89, true, false, FOOD_PHOTOS.roll2, LOCAL_FALLBACKS.wrap),
 
   // Toasted Melt & Deli
   mkItem('mi-42', 'rest-melt-sandwich', 'Bombay Masala Grilled Sandwich', 'Sandwiches', 'Three-layered butter-toasted sandwich with spiced potato & chutney.', 99, true, true, FOOD_PHOTOS.sandwich1, LOCAL_FALLBACKS.wrap),
-  mkItem('mi-43', 'rest-melt-sandwich', 'Smoked Chicken Club Sandwich', 'Sandwiches', 'Grilled chicken, egg, lettuce, cheddar & garlic aioli.', 149, false, true, FOOD_PHOTOS.sandwich1, LOCAL_FALLBACKS.wrap),
-  mkItem('mi-44', 'rest-melt-sandwich', 'Iced Hazelnut Cold Brew', 'Beverages', 'Smooth 18-hour cold brew with roasted hazelnut notes.', 109, true, false, FOOD_PHOTOS.coffee1, LOCAL_FALLBACKS.wrap),
+  mkItem('mi-43', 'rest-melt-sandwich', 'Smoked Chicken Club Sandwich', 'Sandwiches', 'Grilled chicken, egg, lettuce, cheddar & garlic aioli.', 149, false, true, FOOD_PHOTOS.sandwich2, LOCAL_FALLBACKS.wrap),
+  mkItem('mi-44', 'rest-melt-sandwich', 'Iced Hazelnut Cold Brew', 'Beverages', 'Smooth 18-hour cold brew with roasted hazelnut notes.', 109, true, false, FOOD_PHOTOS.icedCoffee, LOCAL_FALLBACKS.beverage),
 
   // Slice Society 99
-  mkItem('mi-45', 'rest-crust-pizza', 'Classic Cheese Burst Personal', 'Pizza', 'Budget cheesy pizza baked fresh for hostel study nights.', 99, true, true, FOOD_PHOTOS.pizza3, LOCAL_FALLBACKS.pizza),
-  mkItem('mi-46', 'rest-crust-pizza', 'Farmhouse Veggie Thin Crust', 'Pizza', 'Crunchy capsicum, sweet corn, olives & jalapenos.', 149, true, true, FOOD_PHOTOS.pizza1, LOCAL_FALLBACKS.pizza),
+  mkItem('mi-45', 'rest-crust-pizza', 'Classic Cheese Burst Personal', 'Pizza', 'Budget cheesy pizza baked fresh for hostel study nights.', 99, true, true, FOOD_PHOTOS.pizza4, LOCAL_FALLBACKS.pizza),
+  mkItem('mi-46', 'rest-crust-pizza', 'Farmhouse Veggie Thin Crust', 'Pizza', 'Crunchy capsicum, sweet corn, olives & jalapenos.', 149, true, true, FOOD_PHOTOS.pizza3, LOCAL_FALLBACKS.pizza),
 
   // NutriBowl Fitness Kitchen
-  mkItem('mi-47', 'rest-green-bowl', 'Millet Rajma Protein Bowl', 'Bowls', 'Foxtail millet, rajma, cucumber-corn salsa & yoghurt herb dressing.', 145, true, true, FOOD_PHOTOS.healthy1, LOCAL_FALLBACKS.dosa),
-  mkItem('mi-48', 'rest-green-bowl', 'Grilled Chicken Quinoa Bowl', 'Bowls', '38g protein bowl with herb chicken, avocado slaw & roasted seeds.', 219, false, true, FOOD_PHOTOS.healthy2, LOCAL_FALLBACKS.dosa),
-  mkItem('mi-49', 'rest-green-bowl', 'Fresh Watermelon Mint Cooler', 'Beverages', 'Cold-pressed zero-sugar watermelon cooler.', 69, true, false, FOOD_PHOTOS.juice1, LOCAL_FALLBACKS.dosa),
+  mkItem('mi-47', 'rest-green-bowl', 'Millet Rajma Protein Bowl', 'Bowls', 'Foxtail millet, rajma, cucumber-corn salsa & yoghurt herb dressing.', 145, true, true, FOOD_PHOTOS.healthy1, LOCAL_FALLBACKS.healthy),
+  mkItem('mi-48', 'rest-green-bowl', 'Grilled Chicken Quinoa Bowl', 'Bowls', '38g protein bowl with herb chicken, avocado slaw & roasted seeds.', 219, false, true, FOOD_PHOTOS.healthy2, LOCAL_FALLBACKS.healthy),
+  mkItem('mi-49', 'rest-green-bowl', 'Fresh Watermelon Mint Cooler', 'Beverages', 'Cold-pressed zero-sugar watermelon cooler.', 69, true, false, FOOD_PHOTOS.watermelon, LOCAL_FALLBACKS.beverage),
 
   // Campus Chai & Coffee Bar
-  mkItem('mi-50', 'rest-chai-filter', 'Masala Chai Flask (Serves 4)', 'Beverages', 'Insulated thermal flask of fresh ginger-cardamom campus chai.', 99, true, true, FOOD_PHOTOS.chai1, LOCAL_FALLBACKS.burger),
-  mkItem('mi-51', 'rest-chai-filter', 'Bun Butter Jam (2 pcs)', 'Snacks', 'Warm bakery buns generously smeared with butter and mixed fruit jam.', 65, true, true, FOOD_PHOTOS.sandwich1, LOCAL_FALLBACKS.burger),
-  mkItem('mi-52', 'rest-chai-filter', 'Punjabi Samosa Trio', 'Snacks', 'Crisp potato-pea samosas with sweet tamarind chutney.', 59, true, false, FOOD_PHOTOS.parotta1, LOCAL_FALLBACKS.burger),
+  mkItem('mi-50', 'rest-chai-filter', 'Masala Chai Flask (Serves 4)', 'Beverages', 'Insulated thermal flask of fresh ginger-cardamom campus chai.', 99, true, true, FOOD_PHOTOS.chai1, LOCAL_FALLBACKS.beverage),
+  mkItem('mi-51', 'rest-chai-filter', 'Bun Butter Jam (2 pcs)', 'Snacks', 'Warm bakery buns generously smeared with butter and mixed fruit jam.', 65, true, true, FOOD_PHOTOS.pavBhaji, LOCAL_FALLBACKS.burger),
+  mkItem('mi-52', 'rest-chai-filter', 'Punjabi Samosa Trio', 'Snacks', 'Crisp potato-pea samosas with sweet tamarind chutney.', 59, true, false, FOOD_PHOTOS.samosa, LOCAL_FALLBACKS.burger),
 
   // Mango & Shake Lab
-  mkItem('mi-53', 'rest-berry-blends', 'Oreo Crumble Thick Shake', 'Shakes', 'Creamy vanilla gelato spun with crushed Oreo cookies.', 129, true, true, FOOD_PHOTOS.shake1, LOCAL_FALLBACKS.pizza),
-  mkItem('mi-54', 'rest-berry-blends', 'Alphonso Mango Mastani', 'Shakes', 'Thick Ratnagiri mango shake topped with ice cream & dry fruits.', 139, true, true, FOOD_PHOTOS.juice1, LOCAL_FALLBACKS.pizza),
+  mkItem('mi-53', 'rest-berry-blends', 'Oreo Crumble Thick Shake', 'Shakes', 'Creamy vanilla gelato spun with crushed Oreo cookies.', 129, true, true, FOOD_PHOTOS.shake1, LOCAL_FALLBACKS.beverage),
+  mkItem('mi-54', 'rest-berry-blends', 'Alphonso Mango Mastani', 'Shakes', 'Thick Ratnagiri mango shake topped with ice cream & dry fruits.', 139, true, true, FOOD_PHOTOS.juice1, LOCAL_FALLBACKS.beverage),
 
   // Brownie & Waffle Loft
-  mkItem('mi-55', 'rest-sugar-crumb', 'Triple Chocolate Waffle', 'Waffles', 'Crisp Belgian waffle loaded with dark, milk & white chocolate.', 149, true, true, FOOD_PHOTOS.dessert1, LOCAL_FALLBACKS.pizza),
-  mkItem('mi-56', 'rest-sugar-crumb', 'Hot Fudge Walnut Brownie', 'Brownies', 'Gooey chocolate brownie warmed with silky fudge drizzle.', 119, true, true, FOOD_PHOTOS.brownie1, LOCAL_FALLBACKS.pizza),
-  mkItem('mi-57', 'rest-sugar-crumb', 'Red Velvet Jar Cake', 'Cakes', 'Layered cream cheese frosting inside a reusable glass jar.', 135, true, false, FOOD_PHOTOS.dessert1, LOCAL_FALLBACKS.pizza),
+  mkItem('mi-55', 'rest-sugar-crumb', 'Triple Chocolate Waffle', 'Waffles', 'Crisp Belgian waffle loaded with dark, milk & white chocolate.', 149, true, true, FOOD_PHOTOS.waffle1, LOCAL_FALLBACKS.dessert),
+  mkItem('mi-56', 'rest-sugar-crumb', 'Hot Fudge Walnut Brownie', 'Brownies', 'Gooey chocolate brownie warmed with silky fudge drizzle.', 119, true, true, FOOD_PHOTOS.brownie1, LOCAL_FALLBACKS.dessert),
+  mkItem('mi-57', 'rest-sugar-crumb', 'Red Velvet Jar Cake', 'Cakes', 'Layered cream cheese frosting inside a reusable glass jar.', 135, true, false, FOOD_PHOTOS.redVelvet, LOCAL_FALLBACKS.dessert),
 
   // Kulfi & Gelato Studio
-  mkItem('mi-58', 'rest-scoop-heaven', 'Malai Matka Kulfi', 'Kulfi', 'Slow-reduced saffron cardamom kulfi served in earthen pot.', 89, true, true, FOOD_PHOTOS.icecream1, LOCAL_FALLBACKS.burger),
-  mkItem('mi-59', 'rest-scoop-heaven', 'Royal Rose Falooda', 'Desserts', 'Chilled rose milk, basil seeds, vermicelli & two kulfi scoops.', 129, true, true, FOOD_PHOTOS.icecream1, LOCAL_FALLBACKS.burger),
+  mkItem('mi-58', 'rest-scoop-heaven', 'Malai Matka Kulfi', 'Kulfi', 'Slow-reduced saffron cardamom kulfi served in earthen pot.', 89, true, true, FOOD_PHOTOS.icecream1, LOCAL_FALLBACKS.dessert),
+  mkItem('mi-59', 'rest-scoop-heaven', 'Royal Rose Falooda', 'Desserts', 'Chilled rose milk, basil seeds, vermicelli & two kulfi scoops.', 129, true, true, FOOD_PHOTOS.sundae1, LOCAL_FALLBACKS.dessert),
 ]
 
 export const INITIAL_COUPONS: CouponRecord[] = [
@@ -1209,8 +1209,8 @@ export function createInitialOrders(): CampusOrderRecord[] {
           name: 'Rose Milk Chilled',
           price: 59,
           veg: true,
-          image: FOOD_PHOTOS.shake1,
-          fallbackImage: LOCAL_FALLBACKS.pizza,
+          image: FOOD_PHOTOS.roseMilk,
+          fallbackImage: LOCAL_FALLBACKS.beverage,
           quantity: 1,
         },
       ],

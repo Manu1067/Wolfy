@@ -129,17 +129,17 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
             <div className="space-y-3">
               <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
                 <FoodImage
-                  src="/food/hero-biryani.jpg"
+                  src={FOOD_PHOTOS.biryani1}
                   fallback={LOCAL_FALLBACKS.biryani}
-                  alt="Campus batch biryani bowls"
+                  alt="Authentic Hyderabadi chicken dum biryani"
                   className="h-36 w-full object-cover transition duration-300 hover:scale-105"
                 />
               </div>
               <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
                 <FoodImage
-                  src="/food/dosa.jpg"
+                  src={FOOD_PHOTOS.dosa1}
                   fallback={LOCAL_FALLBACKS.dosa}
-                  alt="South Indian campus breakfast"
+                  alt="Crispy masala dosa with chutneys"
                   className="h-28 w-full object-cover transition duration-300 hover:scale-105"
                 />
               </div>
@@ -147,17 +147,17 @@ export function HowItWorksPage({ onNavigate }: { onNavigate: (view: RouteView) =
             <div className="mt-4 space-y-3">
               <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
                 <FoodImage
-                  src="/food/hero-pizza.jpg"
+                  src={FOOD_PHOTOS.pizza1}
                   fallback={LOCAL_FALLBACKS.pizza}
-                  alt="Fresh oven pizza for evening campus slot"
+                  alt="Wood-fired margherita pizza"
                   className="h-28 w-full object-cover transition duration-300 hover:scale-105"
                 />
               </div>
               <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
                 <FoodImage
-                  src="/food/hero-wrap.jpg"
+                  src={FOOD_PHOTOS.roll1}
                   fallback={LOCAL_FALLBACKS.wrap}
-                  alt="Grilled wraps packed for campus pickup"
+                  alt="Flaky paratha chicken kathi roll"
                   className="h-36 w-full object-cover transition duration-300 hover:scale-105"
                 />
               </div>

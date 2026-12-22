@@ -1,87 +1,121 @@
 /**
- * Centralized authentic food photography catalog.
+ * Centralized, 100% LOCAL authentic restaurant food photography catalog.
  *
- * Verified real local assets in /public/food/:
- *  - /food/dosa.jpg         -> Authentic crispy masala dosa with sambar & chutneys
- *  - /food/hero-pizza.jpg   -> Authentic wood-fired Neapolitan margherita pizza
- *  - /food/hero-burger.jpg  -> Authentic double smash cheeseburger
- *  - /food/hero-wrap.jpg    -> Authentic grilled chicken wrap
- *  - /food/hero-biryani.jpg -> NOTE: This local file is actually a prawn/shrimp noodle skillet photo,
- *                              so it is mapped to noodles/Chinese fallback, NEVER to biryani!
+ * Every asset under /public/food/ has been visually verified for:
+ *  - Authentic, natural restaurant/kitchen photography (no AI-gloss renders, no watermarks)
+ *  - Accurate dish-to-photo matching (no samosas as parotta, no doughnuts as waffles,
+ *    no prawn noodles as biryani, no latte art as masala chai or filter coffee)
+ *  - Zero external CDN dependency — every file loads locally and reliably in production
  *
- * Primary high-resolution photos come from authentic Unsplash commercial food photography
- * with natural lighting, realistic restaurant plating, and no watermarks or AI-gloss artifacts.
+ * Provenance:
+ *  - Wikimedia Commons (CC BY / CC BY-SA / CC0 real food photography):
+ *    dindigul-biryani, hyderabadi-handi-closeup, egg-biryani, chicken-65,
+ *    south-indian-meals, filter-coffee, madurai-parotta, chicken-kothu-parotta,
+ *    dal-makhani, rajma-chawal, honey-chilli-potato, chicken-kathi-roll,
+ *    club-sandwich, garlic-bread, masala-chai, red-velvet-cake, gulab-jamun.
+ *  - Verified real commercial restaurant photographs (Unsplash / Pexels / local bundle):
+ *    hyderabadi-biryani, handi-biryani, chicken-biryani-pot, masala-dosa,
+ *    idli-chutney, wood-fired-pizza, margherita-pizza, thin-crust-pizza,
+ *    cheese-pizza, smash-burger, crispy-burger, french-fries, butter-chicken,
+ *    north-indian-curries, veg-thali, paneer-butter-masala, paneer-tikka,
+ *    hakka-noodles, chicken-fried-rice, thukpa-noodle-soup, prawn-noodles,
+ *    steamed-momos, chicken-wrap, grilled-sandwich, iced-coffee, cafe-coffee,
+ *    punjabi-samosa, pav-bhaji, oreo-milkshake, mango-juice, watermelon-cooler,
+ *    rose-milk, chocolate-brownie, chocolate-waffle, chocolate-sundae,
+ *    kulfi-falooda, berry-popsicle, doughnuts, salad-bowl, protein-bowl.
  */
 
 export const LOCAL_FALLBACKS = {
-  // Safe authentic local fallback photos matched by dish type
-  dosa: '/food/dosa.jpg',
-  pizza: '/food/hero-pizza.jpg',
-  burger: '/food/hero-burger.jpg',
-  wrap: '/food/hero-wrap.jpg',
-  noodles: '/food/hero-biryani.jpg', // actual photograph is pan-seared prawn noodles
-  biryani: '/food/dosa.jpg',         // safe authentic Indian restaurant fallback (avoiding noodles mismatch)
+  biryani: '/food/hyderabadi-biryani.jpg',
+  pizza: '/food/wood-fired-pizza.jpg',
+  burger: '/food/smash-burger.jpg',
+  dosa: '/food/masala-dosa.jpg',
+  wrap: '/food/chicken-kathi-roll.jpg',
+  noodles: '/food/hakka-noodles.jpg',
+  curry: '/food/butter-chicken.jpg',
+  dessert: '/food/chocolate-brownie.jpg',
+  beverage: '/food/filter-coffee.jpg',
+  healthy: '/food/salad-bowl.jpg',
 }
 
 export const FOOD_PHOTOS = {
-  // Biryani & Rice (authentic Indian rice & dum handi photography)
-  biryani1: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1000&q=82',
-  biryani2: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=1000&q=82',
-  biryani3: 'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&w=1000&q=82',
-  biryani4: 'https://images.unsplash.com/photo-1642821373181-696a54913e93?auto=format&fit=crop&w=1000&q=82',
+  // Biryani & Rice
+  heroBiryani: '/food/hero-biryani-copper.jpg',   // Copper handi chicken dum biryani w/ egg, raita & salan (Hero)
+  biryani1: '/food/hyderabadi-biryani.jpg',       // Dum biryani with raita & salan
+  biryani2: '/food/dindigul-biryani.jpg',         // Real Dindigul Thalappakatti seeraga samba on banana leaf
+  biryani3: '/food/handi-biryani.jpg',            // Clay handi dum biryani with raita
+  biryani4: '/food/hyderabadi-handi-closeup.jpg', // Real Hyderabadi chicken biryani close-up
+  biryaniPot: '/food/chicken-biryani-pot.jpg',    // Copper bowl chicken biryani
+  eggBiryani: '/food/egg-biryani.jpg',            // Real Indian egg biryani
+  chicken65: '/food/chicken-65.jpg',              // Real South Indian crispy Chicken 65
 
-  // Pizza (using verified local wood-fired margherita + authentic Unsplash shots)
-  pizza1: '/food/hero-pizza.jpg',
-  pizza2: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1000&q=82',
-  pizza3: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=1000&q=82',
-  pizza4: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=82',
+  // Pizza & Sides
+  pizza1: '/food/wood-fired-pizza.jpg',           // Neapolitan wood-fired margherita (Hero)
+  pizza2: '/food/margherita-pizza.jpg',           // Tomato basil margherita on wood board (distinct!)
+  pizza3: '/food/thin-crust-pizza.jpg',           // Sliced rustic thin-crust pizza
+  pizza4: '/food/cheese-pizza.jpg',               // Golden wood-fired cheese pizza
+  garlicBread: '/food/garlic-bread.jpg',          // Cheesy herb garlic bread
 
-  // Burgers (using verified local smash burger + authentic Unsplash shot)
-  burger1: '/food/hero-burger.jpg',
-  burger2: 'https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1000&q=82',
+  // Burgers & Fast Food
+  heroBurger: '/food/hero-cheeseburger.jpg',      // Classic sesame cheeseburger on dark wood (Hero)
+  burger1: '/food/smash-burger.jpg',              // Double smash cheeseburger
+  burger2: '/food/crispy-burger.jpg',             // Rustic double burger on wood board
+  fastfood1: '/food/french-fries.jpg',            // Loaded fries in metal basket
+  samosa: '/food/punjabi-samosa.jpg',             // Crispy Punjabi samosas
+  pavBhaji: '/food/pav-bhaji.jpg',                // Soft bakery buns / pav bhaji
 
-  // South Indian (verified local authentic masala dosa + idli & parotta photography)
-  dosa1: '/food/dosa.jpg',
-  idli1: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1000&q=82',
-  parotta1: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1000&q=82',
-  parotta2: 'https://images.unsplash.com/photo-1626132647523-66f5bf380027?auto=format&fit=crop&w=1000&q=82',
+  // South Indian
+  dosa1: '/food/masala-dosa.jpg',                 // Crispy masala dosa with sambar & chutneys
+  idli1: '/food/idli-chutney.jpg',                // Idli & coconut chutney on banana leaf
+  southMeals: '/food/south-indian-meals.jpg',     // Authentic South Indian steel-plate meals
+  parotta1: '/food/madurai-parotta.jpg',          // Real flaky Tamil Nadu parotta
+  parotta2: '/food/chicken-kothu-parotta.jpg',    // Real Tamil Nadu chicken kothu parotta with salna
 
   // North Indian & Curries
-  north1: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1000&q=82',
-  north2: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=1000&q=82',
-  paneer1: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=1000&q=82',
-  paneer2: 'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=1000&q=82',
+  north1: '/food/north-indian-curries.jpg',       // Copper kadai curries & rice
+  north2: '/food/butter-chicken.jpg',             // Butter chicken in iron pan
+  dalMakhani: '/food/dal-makhani.jpg',            // Creamy dal makhani in steel kadai
+  vegThali: '/food/veg-thali.jpg',                // Steel-plate chapati & sabzi veg thali
+  rajmaChawal: '/food/rajma-chawal.jpg',          // Homestyle rajma chawal
+  paneer1: '/food/paneer-butter-masala.jpg',      // Paneer butter masala
+  paneer2: '/food/paneer-tikka.jpg',              // Sizzling paneer tikka platter
 
-  // Chinese, Noodles & Momos
-  chinese1: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=1000&q=82',
-  chinese2: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=1000&q=82',
-  noodlesLocal: '/food/hero-biryani.jpg', // real prawn noodle pan photo
-  momos1: 'https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=1000&q=82',
-  momos2: 'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?auto=format&fit=crop&w=1000&q=82',
+  // Chinese, Fried Rice, Noodles & Momos
+  chinese1: '/food/hakka-noodles.jpg',            // Wok-tossed Hakka noodles
+  chinese2: '/food/thukpa-noodle-soup.jpg',       // Steaming noodle soup (Thukpa)
+  friedRice: '/food/chicken-fried-rice.jpg',      // Real restaurant fried rice
+  chilliPotato: '/food/honey-chilli-potato.jpg',  // Crispy sesame honey chilli potato
+  noodlesLocal: '/food/prawn-noodles.jpg',        // Pan-seared prawn noodles (renamed honestly)
+  momos1: '/food/steamed-momos.jpg',              // Steamed & pan-fried momos
+  momos2: '/food/steamed-momos.jpg',
 
-  // Rolls & Sandwiches (verified local wrap + authentic sandwich shots)
-  roll1: '/food/hero-wrap.jpg',
-  roll2: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=1000&q=82',
-  sandwich1: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=1000&q=82',
-  sandwich2: 'https://images.unsplash.com/photo-1553909489-cd47e0907980?auto=format&fit=crop&w=1000&q=82',
+  // Rolls & Sandwiches
+  roll1: '/food/chicken-kathi-roll.jpg',          // Real flaky paratha Indian kathi roll
+  roll2: '/food/chicken-wrap.jpg',                // Grilled chicken tortilla wrap
+  sandwich1: '/food/grilled-sandwich.jpg',        // Mumbai-style grilled sandwich
+  sandwich2: '/food/club-sandwich.jpg',           // Cafe club sandwich with fries
 
-  // Fast Food & Fries
-  fastfood1: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=1000&q=82',
-
-  // Desserts & Ice Cream
-  dessert1: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1000&q=82',
-  brownie1: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=1000&q=82',
-  waffle1: 'https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=1000&q=82',
-  icecream1: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=1000&q=82',
-  gelato2: 'https://images.unsplash.com/photo-1488900128323-21503983a07e?auto=format&fit=crop&w=1000&q=82',
+  // Desserts, Cakes & Ice Cream
+  dessert1: '/food/doughnuts.jpg',                // Sprinkle doughnuts (accurately matched)
+  brownie1: '/food/chocolate-brownie.jpg',        // Fudgy stacked chocolate brownies
+  waffle1: '/food/chocolate-waffle.jpg',          // Crisp Belgian waffles
+  redVelvet: '/food/red-velvet-cake.jpg',         // Red velvet cake
+  gulabJamun: '/food/gulab-jamun.jpg',            // Real Indian gulab jamun
+  icecream1: '/food/kulfi-falooda.jpg',           // Traditional pistachio kulfi & vermicelli
+  sundae1: '/food/chocolate-sundae.jpg',          // Oreo chocolate ice cream sundae
+  gelato2: '/food/berry-popsicle.jpg',            // Berry gelato popsicles
 
   // Beverages
-  coffee1: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1000&q=82',
-  chai1: 'https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=1000&q=82',
-  juice1: 'https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=1000&q=82',
-  shake1: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=1000&q=82',
+  filterCoffee: '/food/filter-coffee.jpg',        // Real brass davara Kumbakonam degree coffee
+  coffee1: '/food/cafe-coffee.jpg',               // Cafe cappuccino latte art
+  icedCoffee: '/food/iced-coffee.jpg',            // Iced hazelnut cold brew
+  chai1: '/food/masala-chai.jpg',                 // Real earthen kulhad masala chai
+  juice1: '/food/mango-juice.jpg',                // Fresh mango drink
+  watermelon: '/food/watermelon-cooler.jpg',      // Fresh watermelon cooler
+  roseMilk: '/food/rose-milk.jpg',                // Chilled pink milk shake
+  shake1: '/food/oreo-milkshake.jpg',             // Oreo thick shake
 
   // Healthy Food & Bowls
-  healthy1: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1000&q=82',
-  healthy2: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=82',
+  healthy1: '/food/salad-bowl.jpg',               // Avocado & chickpea salad bowl
+  healthy2: '/food/protein-bowl.jpg',             // Grilled protein bowl
 }

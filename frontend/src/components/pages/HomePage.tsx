@@ -113,12 +113,11 @@ export function HomePage({
   return (
     <div className="space-y-12 pb-8">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#17233D] text-white">
-        <div
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#FC8019]/15 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="wolfy-container grid grid-cols-1 items-center gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-14">
+      <section className="relative overflow-x-clip bg-[#17233D] text-white">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#FC8019]/15 blur-3xl" />
+        </div>
+        <div className="wolfy-container relative grid grid-cols-1 items-center gap-8 py-10 lg:grid-cols-12 lg:gap-12 lg:py-12">
           <div className="relative z-10 lg:col-span-5 xl:col-span-5">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -186,35 +185,37 @@ export function HomePage({
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.45, delay: 0.1, ease: WOLFY_EASE }}
-            className="relative z-10 lg:col-span-7 xl:col-span-7"
+            className="relative z-10 flex flex-col gap-4 lg:col-span-7 xl:col-span-7"
           >
-            <div className="wolfy-hero-float grid grid-cols-12 gap-3.5">
-              <div className="col-span-7 aspect-[16/13] overflow-hidden rounded-2xl border border-white/10 shadow-xl">
+            <div className="wolfy-hero-float relative z-0 grid shrink-0 grid-cols-12 gap-3.5 sm:h-[320px] sm:grid-rows-1 md:h-[350px] lg:h-[364px] xl:h-[380px]">
+              {/* Primary Biryani: copper handi dum biryani w/ egg, raita & salan */}
+              <div className="col-span-12 aspect-[3/2] min-h-0 overflow-hidden rounded-2xl border border-white/12 bg-[#111A2E] shadow-xl sm:col-span-8 sm:aspect-auto sm:h-full">
                 <FoodImage
-                  src={FOOD_PHOTOS.biryani1}
+                  src={FOOD_PHOTOS.heroBiryani}
                   fallback={LOCAL_FALLBACKS.biryani}
-                  alt="Authentic Hyderabadi chicken dum biryani"
+                  alt="Copper handi chicken dum biryani served with egg, raita and salan"
                   loading="eager"
-                  className="h-full w-full object-cover object-center"
+                  className="h-full w-full object-cover [object-position:50%_40%] [filter:brightness(1.03)_contrast(1.02)]"
                 />
               </div>
-              <div className="col-span-5 grid grid-rows-2 gap-3">
-                <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
+              {/* Secondary Stack: equal-height Pizza & Complete Burger */}
+              <div className="col-span-12 grid min-h-0 grid-cols-2 gap-3.5 sm:col-span-4 sm:h-full sm:grid-cols-1 sm:grid-rows-2">
+                <div className="aspect-[4/3] min-h-0 overflow-hidden rounded-2xl border border-white/12 bg-[#111A2E] shadow-lg sm:aspect-auto sm:h-full">
                   <FoodImage
                     src={FOOD_PHOTOS.pizza1}
                     fallback={LOCAL_FALLBACKS.pizza}
-                    alt="Wood-fired margherita pizza"
+                    alt="Wood-fired Neapolitan margherita pizza"
                     loading="eager"
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-cover [object-position:50%_58%] [filter:brightness(0.98)_contrast(1.03)]"
                   />
                 </div>
-                <div className="overflow-hidden rounded-2xl border border-white/10 shadow-lg">
+                <div className="aspect-[4/3] min-h-0 overflow-hidden rounded-2xl border border-white/12 bg-[#111A2E] shadow-lg sm:aspect-auto sm:h-full">
                   <FoodImage
-                    src={FOOD_PHOTOS.burger1}
+                    src={FOOD_PHOTOS.heroBurger}
                     fallback={LOCAL_FALLBACKS.burger}
-                    alt="Double smash cheeseburger"
+                    alt="Double cheeseburger served with fries on dark wooden board"
                     loading="eager"
-                    className="h-full w-full object-cover object-center"
+                    className="h-full w-full object-cover [object-position:42%_50%] [filter:brightness(1.02)_contrast(1.02)]"
                   />
                 </div>
               </div>
@@ -224,22 +225,22 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onNavigate('campus-delivery')}
-                className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-white/15 bg-white p-3.5 text-left text-[#17233D] shadow-lg transition hover:-translate-y-0.5 sm:absolute sm:-bottom-4 sm:left-3 sm:mt-0 sm:w-auto sm:min-w-[290px]"
+                className="relative z-10 flex w-full shrink-0 items-center justify-between gap-3 rounded-2xl border border-[#EAE2D8] bg-white px-4 py-3.5 text-left text-[#17233D] shadow-[0_12px_28px_rgba(0,0,0,0.22)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_32px_rgba(0,0,0,0.26)] sm:px-5"
               >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF1E6] text-[#FC8019]">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF1E6] text-[#FC8019]">
                     <Users className="h-5 w-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">
                       Live {featuredBatch.slotName} Batch
                     </p>
-                    <p className="text-sm font-bold text-[#17233D]">
+                    <p className="truncate text-sm font-bold text-[#17233D]">
                       {joined}/{target} students joined
                     </p>
                   </div>
                 </div>
-                <span className="rounded-md bg-[#FFF1E6] px-2.5 py-1 text-xs font-bold text-[#D9660A]">
+                <span className="shrink-0 rounded-lg bg-[#FFF1E6] px-3 py-1.5 text-xs font-bold text-[#D9660A]">
                   {needed > 0 ? `${needed} more` : 'Confirmed'}
                 </span>
               </button>
